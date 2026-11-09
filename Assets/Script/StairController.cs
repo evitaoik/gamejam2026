@@ -3,63 +3,38 @@ using UnityEngine;
 public class StairController : MonoBehaviour
 {
     private PlayerController player;
+    [SerializeField] private StairLane[] lanes; // Λίστα με όλα τα lanes που υπάρχουν στις σκάλες
+    public int currentLane =1; // Προς το παρον by default 1
 
-    public int currentLane = 1; // 0 = left, 1 = middle, 2 = right
-    public float[] lanesPosition = {-2f, 0f, 2f}; // X positions for each lane
 
     private void Awake()
     {
-        player = GetComponent<PlayerController>();
+        player = FindAnyObjectByType<PlayerController>();
+        lanes = GetComponentsInChildren<StairLane>(); // Παίρνει όλα τα lanes που είναι παιδιά του StairController
     }
 
-    private void Update()
-    {   
-        if (player != null && player.currentMode == PlayerMode.Stair) // Controll the movement of the player only when in Stair mode
-            HandleInputAndMovement();
-    }
-
-    private void HandleInputAndMovement()
+    // Ελεγχος οτι υπαρχουν lanes δεξια-αριστερα για να μπορει ο παικτης να κινηθει και επιστρεφει την θεση x του lane που θα κινηθει ο παικτης
+    public float CanMoveLeft()
     {
-        MoveUp();
-        MoveToLeftLadder();
-        MoveToRightLadder();
-        ChangeLane();
+        if (currentLane > 0)
+            currentLane--;
+        
+        return lanes[currentLane].transform.position.x;
     }
 
-    private void MoveUp()
+    public float CanMoveRight()
     {
-        if (player.playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed())
-            player.transform.Translate(new Vector3(0f, player.movementSpeed.y * Time.deltaTime, 0f));
+        if (currentLane < lanes.Length - 1)
+            currentLane++;
+        
+        return lanes[currentLane].transform.position.x;
     }
 
-    private void MoveToLeftLadder()
-    {   
-        if (player.playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame())
-        {
-            if (currentLane > 0)
-                currentLane--;
-        }
-    }
-
-    private void MoveToRightLadder()
-    {   
-        if (player.playerInputSystem.StairsPlayerInputSystem.MoveToRightLadder.WasPressedThisFrame())
-        {
-            if (currentLane < lanesPosition.Length - 1)
-                currentLane++;
-        }
-    }
-
-    public void ChangeLane()
-    {
-        float targetX = lanesPosition[currentLane];
-
-        Vector3 targetPosition = new Vector3(targetX, player.transform.position.y, player.transform.position.z);
-        player.transform.position = Vector3.Lerp(player.transform.position, targetPosition, player.movementSpeed.x * Time.deltaTime);
-    }
+    // ------
 
     public void StartStair()
     {
+        player.SetStairController(this); // Αποθηκεύει το StairController που είναι ενεργό (σε περιπτωση που εχουμε πολλα σετ σκαλων)
         player.ChangeMode(PlayerMode.Stair);
 
         // implement any additional logic needed when the player starts climbing the stairs
