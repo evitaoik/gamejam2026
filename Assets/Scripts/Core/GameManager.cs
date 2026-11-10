@@ -1,0 +1,100 @@
+using UnityEngine;
+
+/*
+ * Συντονίζει την ροή του παιχνιδιού, διαχειρίζεται την αλλαγή Chapters και την ολοκλήρωση τους.
+ */
+
+public class GameManager : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private SceneLoader sceneLoader;
+    private Chapter currentChapter;
+
+    private void OnEnable() // Καλείται όταν το GameObject ενεργοποιείται. Συνδέει το GameManager με το SceneLoader.
+    {
+        if (sceneLoader != null)
+        {
+            // Όταν ο SceneLoader αναφέρει αλλαγή στο τρέχον chapter, καλεί αυτή την μέθοδο για να το χειριστεί ο GameManager.
+            sceneLoader.CurrentChapterChanged += HandleCurrentChapterChanged; // Πρακτικά εγγραφή στο event
+        }
+    }
+
+    private void Start()
+    {
+        if (sceneLoader == null)
+        {
+            Debug.LogError(
+                "SceneLoader is not assigned.",
+                this
+            );
+            return;
+        }
+
+        // Αν το SceneLoader πρόλαβε να φορτώσει το πρώτο Chapter, το συνδέουμε εδώ.
+        // Αυτό διασφαλίζει ότι ο GameManager είναι συνδεδεμένος με το πρώτο Chapter ακόμα και αν φορτώθηκε πριν το Start.
+        if (sceneLoader.CurrentChapter != null)
+        {
+            HandleCurrentChapterChanged(sceneLoader.CurrentChapter); 
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (sceneLoader != null)
+        {
+            sceneLoader.CurrentChapterChanged -= HandleCurrentChapterChanged; // Απεγγραφή από το event όταν το GameObject απενεργοποιείται.
+        }
+        UnsubscribeFromCurrentChapter();
+    }
+
+    // Καλείται κάθε φορά που το SceneLoader αναφέρει αλλαγή στο τρέχον Chapter.
+    // Απεγγράφει από το προηγούμενο Chapter και εγγράφει στο νέο.
+    private void HandleCurrentChapterChanged(Chapter newChapter)
+    {
+        UnsubscribeFromCurrentChapter(); // Απεγγραφή από το προηγούμενο Chapter πριν συνδεθούμε με το νέο.
+        currentChapter = newChapter; // Αποθήκευση του νέου Chapter ως τρέχον.
+
+        if (currentChapter == null)
+        {
+            Debug.LogError(
+                "Current Chapter is null.",
+                this
+            );
+            return;
+        }
+
+        currentChapter.ChapterCompleted += HandleChapterCompleted; // Εγγραφή στο event ολοκλήρωσης του Chapter.
+
+        Debug.Log(
+            $"GameManager connected to Chapter " +
+            $"{currentChapter.ChapterIndex}.",
+            this
+        );
+    }
+
+    private void HandleChapterCompleted(Chapter completedChapter)
+    {
+        if (completedChapter != currentChapter)
+        {
+            return;
+        }
+
+        Debug.Log(
+            $"GameManager received completion of Chapter " +
+            $"{completedChapter.ChapterIndex}.",
+            this
+        );
+
+        sceneLoader.LoadNextChapter(); // Ζητάμε από το SceneLoader να φορτώσει το επόμενο Chapter.
+    }
+
+    private void UnsubscribeFromCurrentChapter()
+    {
+        if (currentChapter == null)
+        {
+            return;
+        }
+
+        currentChapter.ChapterCompleted -= HandleChapterCompleted; // Απεγγραφή από το event ολοκλήρωσης του Chapter.
+    }
+}
