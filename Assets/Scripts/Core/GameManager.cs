@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private SceneLoader sceneLoader;
+    [SerializeField] private PlayerController player;
     private Chapter currentChapter;
 
     private void OnEnable() // Καλείται όταν το GameObject ενεργοποιείται. Συνδέει το GameManager με το SceneLoader.
@@ -64,7 +65,8 @@ public class GameManager : MonoBehaviour
         }
 
         currentChapter.ChapterCompleted += HandleChapterCompleted; // Εγγραφή στο event ολοκλήρωσης του Chapter.
-
+        currentChapter.StartChapter(player); // Ξεκινάμε το νέο κεφάλαιο με τον παίκτη.
+        
         Debug.Log(
             $"GameManager connected to Chapter " +
             $"{currentChapter.ChapterIndex}.",

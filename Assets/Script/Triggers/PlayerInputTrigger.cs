@@ -16,7 +16,7 @@ public class PlayerInputTrigger : MonoBehaviour
         }
         else
         {
-            stair.StartStair();
+           // stair.StartStair();
         }        
     }
 }

@@ -583,6 +583,7 @@ MonoBehaviour:
   exitPoint: {fileID: 8017277753356986565}
   stairSection: {fileID: 4305261665139161694}
   puzzleSection: {fileID: 2223553641322913793}
+  stairController: {fileID: 0}
 --- !u!1 &7955731093174228408
 GameObject:
   m_ObjectHideFlags: 0

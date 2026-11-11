@@ -23,6 +23,7 @@ public class Chapter : MonoBehaviour
     // Τα δυο τμήματα του κεφαλαίου δλδ η σκάλα και το παζλ. 
     [SerializeField] private GameObject stairSection;
     [SerializeField] private GameObject puzzleSection;
+    [SerializeField] private StairController stairController;
     private bool isCompleted; // Καταγράφει αν το κεφάλαιο έχει ολοκληρωθεί. 
 
     // Public properties
@@ -36,6 +37,23 @@ public class Chapter : MonoBehaviour
 
     public event Action<Chapter> ChapterCompleted; // Event για την ολοκλήρωση του κεφαλαίου.
 
+    public void StartChapter(PlayerController player)
+    {
+        if (player == null)
+        {
+            Debug.LogError("Player is null. Cannot start chapter.");
+            return;
+        }
+
+        if (stairController == null)
+        {
+            Debug.LogError("StairController is not assigned. Cannot start chapter.");
+            return;
+        }
+
+        stairController.StartStair(player);
+        Debug.Log("Chapter started: " + chapterIndex);
+    }
     public void CompleteChapter()
     {
         if (isCompleted)
@@ -46,7 +64,7 @@ public class Chapter : MonoBehaviour
         isCompleted = true;
         Debug.Log("Chapter completed: " + chapterIndex);
 
-        ChapterCompleted?.Invoke(this); // Ενεργοποιήση του event για την ολοκλήρωση του κεφαλαίου.
+        ChapterCompleted?.Invoke(this); // Ενεργοποιήση του event για την ολοκλήρωση του κεφαλαίου. Ο GameManager ακούει αυτό το event.
     }
 
     // Βοηθητική μέθοδος για την εμφάνιση των σημείων σύνδεσης στο scene view.

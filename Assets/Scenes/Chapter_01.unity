@@ -119,6 +119,18 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &419005020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8974626092565744914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1328e0e2d9e064ca48d7f21fcc8a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StairLane
 --- !u!1 &463573362
 GameObject:
   m_ObjectHideFlags: 0
@@ -586,6 +598,132 @@ MonoBehaviour:
       BarrelClipping: 0.25
       Anamorphism: 0
   BlendHint: 0
+--- !u!1 &1919499554
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1919499555}
+  - component: {fileID: 1919499559}
+  - component: {fileID: 1919499558}
+  - component: {fileID: 1919499557}
+  - component: {fileID: 1919499556}
+  m_Layer: 0
+  m_Name: StairStartTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1919499555
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919499554}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.21, z: 3.66}
+  m_LocalScale: {x: 10, y: 2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8974626092565744915}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1919499556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919499554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aff5cffb49fcee04799bd6a5b4f8d3ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StairStartTrigger
+  stairController: {fileID: 8974626092565744919}
+--- !u!65 &1919499557
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919499554}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &1919499558
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919499554}
+  m_Enabled: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1919499559
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919499554}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &2054362689
 GameObject:
   m_ObjectHideFlags: 0
@@ -620,6 +758,132 @@ Transform:
   - {fileID: 530091784}
   m_Father: {fileID: 8974626092565744912}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2103759527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2103759528}
+  - component: {fileID: 2103759532}
+  - component: {fileID: 2103759531}
+  - component: {fileID: 2103759530}
+  - component: {fileID: 2103759529}
+  m_Layer: 0
+  m_Name: StairTopTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2103759528
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103759527}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 13.08, z: 2.78}
+  m_LocalScale: {x: 10, y: 2, z: 6}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8974626092565744915}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2103759529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103759527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da344c3450f5759429b79c0e888df7de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StairTopTrigger
+  stairController: {fileID: 8974626092565744919}
+--- !u!65 &2103759530
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103759527}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &2103759531
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103759527}
+  m_Enabled: 0
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2103759532
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103759527}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &8974626092565744909
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -628,6 +892,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 865971498918273990, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      propertyPath: stairController
+      value: 
+      objectReference: {fileID: 8974626092565744919}
     - target: {fileID: 865971498918273990, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
       propertyPath: nextChapterSceneName
       value: Chapter_02
@@ -688,19 +956,47 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 13.96
       objectReference: {fileID: 0}
+    - target: {fileID: 8123742011471970627, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.0623
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123742011471970627, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8.9086
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 6419276518389825101, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+    - {fileID: 289042119232593940, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 7837791633763297350, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2054362690}
+    - targetCorrespondingSourceObject: {fileID: 7712306023232513622, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1919499555}
+    - targetCorrespondingSourceObject: {fileID: 7712306023232513622, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2103759528}
     - targetCorrespondingSourceObject: {fileID: 5307845615517004303, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 463573363}
     - targetCorrespondingSourceObject: {fileID: 8123742011471970627, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 518506567}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4305261665139161694, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8974626092565744919}
+    - targetCorrespondingSourceObject: {fileID: 3529220095405009329, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8974626092565744920}
+    - targetCorrespondingSourceObject: {fileID: 4015478897508066040, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8974626092565744921}
+    - targetCorrespondingSourceObject: {fileID: 7955731093174228408, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 419005020}
   m_SourcePrefab: {fileID: 100100000, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
 --- !u!114 &8974626092565744910 stripped
 MonoBehaviour:
@@ -728,6 +1024,72 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5307845615517004303, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
   m_PrefabInstance: {fileID: 8974626092565744909}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8974626092565744914 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7955731093174228408, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+  m_PrefabInstance: {fileID: 8974626092565744909}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8974626092565744915 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7712306023232513622, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+  m_PrefabInstance: {fileID: 8974626092565744909}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8974626092565744916 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4015478897508066040, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+  m_PrefabInstance: {fileID: 8974626092565744909}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8974626092565744917 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3529220095405009329, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+  m_PrefabInstance: {fileID: 8974626092565744909}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8974626092565744918 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4305261665139161694, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+  m_PrefabInstance: {fileID: 8974626092565744909}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8974626092565744919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8974626092565744918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea8a871578d3560498de76b8f9fe499a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StairController
+  lanes:
+  - {fileID: 8974626092565744921}
+  - {fileID: 8974626092565744920}
+  - {fileID: 419005020}
+  startingLane: 1
+--- !u!114 &8974626092565744920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8974626092565744917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1328e0e2d9e064ca48d7f21fcc8a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StairLane
+--- !u!114 &8974626092565744921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8974626092565744916}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1328e0e2d9e064ca48d7f21fcc8a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StairLane
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
