@@ -1,10 +1,10 @@
+using System;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    
+     
     [SerializeField] private PlayerMode currentMode = PlayerMode.Stair;
-
     [SerializeField] private float puzzleMoveSpeed = 15f; // Ταχύτητα κίνησης στο Puzzle Level
     [SerializeField] private float stairMoveSpeed = 5f; // Ταχύτητα κίνησης στις σκάλες
     [SerializeField] private float laneChangeSpeed = 15f; // Ταχύτητα αλλαγής lane στις σκάλες
@@ -14,10 +14,13 @@ public class PlayerController : MonoBehaviour
 
     public PlayerMode CurrentMode => currentMode;
 
+    [SerializeField] private PlayerAnimationController playerAnimationController;
+ 
     private void Awake()
     {   
         //currentMode = PlayerMode.Stair;
         playerInputSystem = new PlayerInputSystem();
+
     }
     private void OnEnable()
     {
@@ -50,6 +53,8 @@ public class PlayerController : MonoBehaviour
     public void ChangeMode(PlayerMode newMode)
     {
         currentMode = newMode;
+
+        
         Debug.Log("Player mode changed to: " + currentMode);
     }
 
@@ -67,6 +72,7 @@ public class PlayerController : MonoBehaviour
                 HandlePuzzleLevelMovement();
                 break;
             case PlayerMode.Transition:
+                HandleTransitionMovement();
                 break;
         }
     }
@@ -93,26 +99,66 @@ public class PlayerController : MonoBehaviour
         MoveToRightLadder();
         ChangeLane();
     }
+    
+    private void HandleTransitionMovement()
+    {
+        transform.Translate(new Vector3(0f, stairMoveSpeed * Time.deltaTime, 0f));
+    }
 
     private void MoveUp()
     {
-        if (playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed())
-            transform.Translate(new Vector3(0f, stairMoveSpeed * Time.deltaTime, 0f));
+        //if (playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed())
+        //    transform.Translate(new Vector3(0f, stairMoveSpeed * Time.deltaTime, 0f));
+
+        bool moveUpPressed = playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed();
+
+        if (playerAnimationController != null)
+        {
+            playerAnimationController.SetClimbing(moveUpPressed);
+        }
+
+        if (!moveUpPressed) return;
+        
+        transform.Translate(new Vector3(0f, stairMoveSpeed * Time.deltaTime, 0f));
     }
 
     private void MoveToLeftLadder()
     {   
-        if (playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame())
+        // if (playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame())
+        // {
+        //     targetX = stairController.MoveToLeftLane();
+        // }
+
+        bool moveToLeftPressed = playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame();
+
+        if (!moveToLeftPressed) return;
+
+        float previousTargetX = targetX;
+        targetX = stairController.MoveToLeftLane();
+
+        if (!Mathf.Approximately(previousTargetX, targetX)) // Παίζει το ανιμεσιον μόνο όταν αλλάζει η λωρίδα όντως
         {
-            targetX = stairController.MoveToLeftLane();
+            PlayerLadderJumpLeft();
         }
     }
 
     private void MoveToRightLadder()
     {   
-        if (playerInputSystem.StairsPlayerInputSystem.MoveToRightLadder.WasPressedThisFrame())
+        //if (playerInputSystem.StairsPlayerInputSystem.MoveToRightLadder.WasPressedThisFrame())
+        //{
+        //    targetX = stairController.MoveToRightLane();
+        //}
+
+        bool moveToRightPressed = playerInputSystem.StairsPlayerInputSystem.MoveToRightLadder.WasPressedThisFrame();
+
+        if (!moveToRightPressed) return;
+
+        float previousTargetX = targetX;
+        targetX = stairController.MoveToRightLane();
+
+        if (!Mathf.Approximately(previousTargetX, targetX)) // Παίζει το ανιμεσιον μόνο όταν αλλάζει η λωρίδα όντως
         {
-            targetX = stairController.MoveToRightLane();
+            PlayerLadderJumpRight();
         }
     }
 
@@ -129,4 +175,58 @@ public class PlayerController : MonoBehaviour
         // implement interaction logic here
     }
 
+    public void PlayerLadderIn()
+    {
+        if (playerAnimationController == null)
+        {
+            Debug.LogError("PlayerAnimationController is null");
+            return;
+        }
+        playerAnimationController.PlayerLadderIn();
+    }
+
+    public void PlayerLadderOut() 
+    {
+        if (playerAnimationController == null)
+        {
+            Debug.LogError("PlayerAnimationController is null");
+            return;
+        }
+        playerAnimationController.PlayerLadderOut();
+    }
+
+    public void CompleteLadderOut()
+    {
+       if (stairController == null)
+        {
+            Debug.LogError("StairController is null");
+            return;
+        }
+        stairController.CompleteStair();
+        Debug.Log("Player completed ladder out");
+    }
+
+    public void PlayerLadderJumpRight()
+    {
+        if (playerAnimationController == null)
+        {
+            Debug.LogError("PlayerAnimationController is null");
+            return;
+        }
+
+        playerAnimationController.PlayerLadderJumpRight();
+    }
+
+    public void PlayerLadderJumpLeft()
+    {
+        if (playerAnimationController == null)
+        {
+            Debug.LogError("PlayerAnimationController is null");
+            return;
+        }
+
+        playerAnimationController.PlayerLadderJumpLeft();
+    }
+
+  
 }

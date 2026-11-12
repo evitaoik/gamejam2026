@@ -17,7 +17,7 @@ public class SceneLoader : MonoBehaviour
     public event Action<Chapter> CurrentChapterChanged; // Event για την αλλαγή του τρέχοντος chapter. O GameManager ακούει αυτό το event.
 
     [Header("Chapter Transition Settings")]
-    [SerializeField] private float chapterTransitionDelay = 2f; // Καθυστέρηση πριν την εναλλαγή chapter.
+    [SerializeField] private float chapterTransitionDelay = 1f; // Καθυστέρηση πριν την εναλλαγή chapter.
 
     private IEnumerator Start()
     {

@@ -5,6 +5,10 @@ public class StairController : MonoBehaviour
 {
     [SerializeField] private StairLane[] lanes; // Λίστα με όλα τα lanes που υπάρχουν στις σκάλες
     [SerializeField] private int startingLane = 1; // Προς το παρον by default 1
+    [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
+    [SerializeField] private Transform puzzleEntryPoint; // Σημείο εισόδου στο puzzle
+    [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
+
 
     private PlayerController player;
     private int currentLane;
@@ -14,6 +18,20 @@ public class StairController : MonoBehaviour
     public bool IsActive => isActive;
 
     public event Action StairCompleted;
+
+    private void Update()
+    {
+        
+        if (!isActive || player == null) return;
+        Transform currentExitPoint = GetLadderExitPoint();
+
+        if (currentExitPoint == null) return;
+
+        if (player.transform.position.y >= currentExitPoint.position.y)
+        {
+            ReachTop();
+        }
+    }
 
     public void StartStair(PlayerController playerController)
     {
@@ -35,6 +53,9 @@ public class StairController : MonoBehaviour
 
         player.SetStairController(this); // Αποθηκεύει το StairController που είναι ενεργό (σε περιπτωση που εχουμε πολλα σετ σκαλων)
         player.EnterStairMode(GetCurrentLane());
+
+        player.PlayerLadderIn();
+        
 
         Debug.Log("Player started climbing the stairs on lane " + currentLane);
     }
@@ -106,14 +127,46 @@ public class StairController : MonoBehaviour
 
     public void ReachTop()
     {
-        if (!isActive) return;  
+        if (!isActive || player == null) return;
+        
+        Transform currentExitPoint = GetLadderExitPoint();
+        if (currentExitPoint == null) return;
 
-        isActive = false;
-        if (player != null)
+        isActive = false; // Απενεργοποιεί τη σκάλα μετά την επίτευξη της κορυφής
+
+        
+        player.transform.position = currentExitPoint.position;
+
+        player.ChangeMode(PlayerMode.Transition); // Μεταβαίνει τον παίκτη σε Transition mode πριν την έξοδο από τη σκάλα   
+
+        if (cameraController != null)
         {
-            player.ChangeMode(PlayerMode.Puzzle); // Or Puzzle mode?
+            cameraController.ShowPuzzleCamera(); // Εμφανίζει την κάμερα του puzzle
         }
 
+
+        player.PlayerLadderOut(); // Παίζει το animation εξόδου από τη σκάλα
+
+    }
+
+    public void CompleteStair()
+    {
+        if (player == null)
+        {
+            Debug.LogError("Player is null");
+            return;
+        }
+
+        if (puzzleEntryPoint == null)
+        {
+            Debug.LogError("Puzzle entry point is not assigned");
+            return;
+        }
+
+        player.transform.position = puzzleEntryPoint.position;
+
+        player.ChangeMode(PlayerMode.Puzzle); // Αλλάζει τον παίκτη σε Puzzle mode μετά την ολοκλήρωση της σκάλας
+        Debug.Log("Player completed the stair");
         StairCompleted?.Invoke();
     }
 
@@ -124,4 +177,19 @@ public class StairController : MonoBehaviour
         Debug.Log("Object hit player");
 
     }
+
+    // Βοηθητικές μέθοδοι για τη διαχείριση των σημείων εξόδου από τη σκάλα
+    private Transform GetLadderExitPoint()
+    {
+        if (ladderExitPoints == null || currentLane < 0 || currentLane >= ladderExitPoints.Length)
+        {
+            Debug.LogError("Invalid ladder exit point");
+            return null;
+        }
+
+        return ladderExitPoints[currentLane];
+    }
+
+   
+
 }
