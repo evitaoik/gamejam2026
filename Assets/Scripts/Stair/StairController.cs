@@ -140,6 +140,7 @@ public class StairController : MonoBehaviour
         player.ChangeMode(PlayerMode.Transition); // Μεταβαίνει τον παίκτη σε Transition mode πριν την έξοδο από τη σκάλα   
 
         player.PlayerLadderOut(); // Παίζει το animation εξόδου από τη σκάλα
+        
         if (cameraController != null)
         {
             cameraController.ShowPuzzleCamera(); // Εμφανίζει την κάμερα του puzzle
