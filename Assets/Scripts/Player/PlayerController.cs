@@ -72,7 +72,6 @@ public class PlayerController : MonoBehaviour
                 HandlePuzzleLevelMovement();
                 break;
             case PlayerMode.Transition:
-                HandleTransitionMovement();
                 break;
         }
     }
@@ -100,10 +99,7 @@ public class PlayerController : MonoBehaviour
         ChangeLane();
     }
     
-    private void HandleTransitionMovement()
-    {
-        transform.Translate(new Vector3(0f, stairMoveSpeed * Time.deltaTime, 0f));
-    }
+    
 
     private void MoveUp()
     {

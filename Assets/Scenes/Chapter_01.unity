@@ -833,7 +833,7 @@ Transform:
   m_GameObject: {fileID: 1560392603}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.8000001, y: 14.8, z: 4.03}
+  m_LocalPosition: {x: 1.8000001, y: 13.59, z: 4.03}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1048,7 +1048,7 @@ Transform:
   m_GameObject: {fileID: 1913742287}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.32, y: 14.8, z: 4.03}
+  m_LocalPosition: {x: -3.59, y: 13.59, z: 4.03}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1084,7 +1084,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.21, z: 4.33}
-  m_LocalScale: {x: 10, y: 2.03, z: 6.23}
+  m_LocalScale: {x: 18.32, y: 2.03, z: 6.23}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8974626092565744915}
@@ -1224,11 +1224,23 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 65860971841711706, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.2
+      value: -3.5
       objectReference: {fileID: 0}
     - target: {fileID: 65860971841711706, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
       propertyPath: m_LocalPosition.y
       value: 4.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 65860971841711706, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 65860971841711706, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 65860971841711706, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 865971498918273990, guid: 3534f44b8d0813a47a30de1f1957aa2a, type: 3}
       propertyPath: stairController

@@ -31,9 +31,9 @@ public class PlayerAnimationController : MonoBehaviour
     {
         if (animator == null) return;
 
-        animator.SetBool(IsClimbingHash, false);
-        animator.ResetTrigger(EnterLadderHash);
-        animator.SetTrigger(EnterLadderHash);
+        animator.SetBool(IsClimbingHash, false); // Απενεργοποίηση του climbing state πριν την είσοδο στη σκάλα για σίγουρα
+        animator.ResetTrigger(EnterLadderHash); // Απενεργοποίηση του trigger πριν την ενεργοποίηση για σίγουρα
+        animator.SetTrigger(EnterLadderHash); // Ενεργοποίηση του trigger για την είσοδο στη σκάλα
         Debug.Log("Player entered ladder animation play");
     }
     
