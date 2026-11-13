@@ -15,6 +15,12 @@ public class PlayerController : MonoBehaviour
     public PlayerMode CurrentMode => currentMode;
 
     [SerializeField] private PlayerAnimationController playerAnimationController;
+
+
+    ///
+    [SerializeField] float ladderOutMoveSpeed = 1f;
+    [SerializeField] float ladderOutForwardSpeed = 1f;
+    private bool isPlayLadderOut;
  
     private void Awake()
     {   
@@ -35,6 +41,10 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         Move();
+        if (isPlayLadderOut)
+        {
+            MoveDuringLadderOut();
+        }
     }
 
     public void SetStairController(StairController activeStair)
@@ -188,12 +198,15 @@ public class PlayerController : MonoBehaviour
             Debug.LogError("PlayerAnimationController is null");
             return;
         }
+        isPlayLadderOut = true;
         playerAnimationController.PlayerLadderOut();
     }
 
     public void CompleteLadderOut()
     {
-       if (stairController == null)
+        isPlayLadderOut = false;
+        
+        if (stairController == null)
         {
             Debug.LogError("StairController is null");
             return;
@@ -222,6 +235,12 @@ public class PlayerController : MonoBehaviour
         }
 
         playerAnimationController.PlayerLadderJumpLeft();
+    }
+
+    public void MoveDuringLadderOut()
+    {
+        Vector3 movement = Vector3.up * ladderOutMoveSpeed + Vector3.forward * ladderOutForwardSpeed;
+        transform.position += movement * Time.deltaTime;
     }
 
   
