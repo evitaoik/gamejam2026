@@ -144,9 +144,10 @@ public class StairController : MonoBehaviour
         if (cameraController != null)
         {
             cameraController.ShowPuzzleCamera(); // Εμφανίζει την κάμερα του puzzle
+        } else
+        {
+            Debug.LogWarning("Camera controller is not assigned");
         }
-
-
 
     }
 
@@ -163,12 +164,15 @@ public class StairController : MonoBehaviour
             Debug.LogError("Puzzle entry point is not assigned");
             return;
         }
+        
 
         player.transform.position = puzzleEntryPoint.position;
+
 
         player.ChangeMode(PlayerMode.Puzzle); // Αλλάζει τον παίκτη σε Puzzle mode μετά την ολοκλήρωση της σκάλας
         Debug.Log("Player completed the stair");
         StairCompleted?.Invoke();
+        
     }
 
     public void PlayerHit()
