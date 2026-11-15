@@ -1,32 +1,45 @@
-using System;
+using System.Collections;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
-{
-     
+{ 
     [SerializeField] private PlayerMode currentMode = PlayerMode.Stair;
+    private PlayerInputSystem playerInputSystem;
+    private StairController stairController;
+    public PlayerMode CurrentMode => currentMode;
+
+
+    [Header("General Movement Settings")]
     [SerializeField] private float puzzleMoveSpeed = 15f; // Ταχύτητα κίνησης στο Puzzle Level
     [SerializeField] private float stairMoveSpeed = 5f; // Ταχύτητα κίνησης στις σκάλες
     [SerializeField] private float laneChangeSpeed = 15f; // Ταχύτητα αλλαγής lane στις σκάλες
-    private PlayerInputSystem playerInputSystem;
-    private StairController stairController;
     private float targetX; // Η θεση που θελουμε να παει ο παικτης στο x με βαση το lane που βρισκεται
 
-    public PlayerMode CurrentMode => currentMode;
 
+    [Header("Ladder Animation Settings")]
     [SerializeField] private PlayerAnimationController playerAnimationController;
-
-
-    ///
     [SerializeField] float ladderOutMoveSpeed = 1f;
     [SerializeField] float ladderOutForwardSpeed = 1f;
     private bool isPlayLadderOut;
- 
+
+
+    [Header("Player Lives Settings")]
+    [SerializeField] private int maxLives = 3;
+    private int currentLives;
+    private Vector3 initialStairsPosition; // Αρχική θέση του παίκτη για επαναφορά μετά από χτύπημα
+
+
+    [Header("When Player is Hit Settings")]
+    [SerializeField] private Renderer[] playerRenderers;
+    [SerializeField] private int numberOfFlashes = 5;
+    [SerializeField] private float flashDuration = 0.5f;
+    [SerializeField] private float slowMoveSpeed = 2f; // Ταχύτητα κίνησης όταν ο παίκτης είναι χτυπημένος
+    private bool isFlashing;
+
+
     private void Awake()
     {   
-        //currentMode = PlayerMode.Stair;
         playerInputSystem = new PlayerInputSystem();
-
     }
     private void OnEnable()
     {
@@ -41,7 +54,8 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         Move();
-        if (isPlayLadderOut)
+
+        if (isPlayLadderOut) // Αν ο παικτης ειναι στο animation του ladder out, τοτε τον μετακιναμε προς τα πανω και μπροστα
         {
             MoveDuringLadderOut();
         }
@@ -53,25 +67,24 @@ public class PlayerController : MonoBehaviour
     }
 
 
-    public void EnterStairMode(float startingTargetX)
+    public void EnterStairMode(float startingTargetX) 
     {
         currentMode = PlayerMode.Stair;
         targetX = startingTargetX; // Αρχικοποιεί την targetX με την τρέχουσα θέση του παίκτη στο X
+
+        initialStairsPosition = transform.position; // Αποθηκεύει την αρχική θέση του παίκτη στις σκάλες για επαναφορά μετά από χτύπημα
+        currentLives = maxLives; // Αρχικοποιεί τις ζωές του παίκτη στις σκάλες
+        
         Debug.Log("Player mode changed to: " + currentMode);
     }    
 
     public void ChangeMode(PlayerMode newMode)
     {
         currentMode = newMode;
-
-        
         Debug.Log("Player mode changed to: " + currentMode);
     }
 
-
-
-    // Ελέγχει το τρέχον mode του παίκτη και καλεί την αντίστοιχη μέθοδο κίνησης
-    private void Move()
+    private void Move()  // Ελέγχει το τρέχον mode του παίκτη και καλεί την αντίστοιχη μέθοδο κίνησης
     {
         switch (currentMode)
         {
@@ -86,7 +99,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // Κινηση του παίκτη στο Puzzle Level
+    // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΟ PUZZLE LEVEL --
     private void HandlePuzzleLevelMovement()
     {
         Vector2 moveInput = playerInputSystem.RoomPlayerInputSystem.Move.ReadValue<Vector2>();
@@ -94,29 +107,26 @@ public class PlayerController : MonoBehaviour
 
         transform.Translate(movement * puzzleMoveSpeed * Time.deltaTime);       
     }
+    // ------
     
-    // Κινηση του παίκτη στις σκάλες
+    // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΙΣ ΣΚΑΛΕΣ --
     private void HandleStairMovement()
     {
-        if (stairController == null)
+        if (stairController == null) 
         {
             Debug.LogError("StairController is null");
             return;
         }
+
         MoveUp();
         MoveToLeftLadder();
         MoveToRightLadder();
         ChangeLane();
     }
     
-    
-
     private void MoveUp()
     {
-        //if (playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed())
-        //    transform.Translate(new Vector3(0f, stairMoveSpeed * Time.deltaTime, 0f));
-
-        bool moveUpPressed = playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed();
+        bool moveUpPressed = playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed(); 
 
         if (playerAnimationController != null)
         {
@@ -124,16 +134,20 @@ public class PlayerController : MonoBehaviour
         }
 
         if (!moveUpPressed) return;
+
+        float currentSpeed = stairMoveSpeed;
+
+        if (isFlashing) // Αν ο παικτης ειναι χτυπημενος, μειωνουμε την ταχυτητα του
+        {
+            currentSpeed = slowMoveSpeed;
+        }
         
-        transform.Translate(new Vector3(0f, stairMoveSpeed * Time.deltaTime, 0f));
+        transform.Translate(new Vector3(0f, currentSpeed * Time.deltaTime, 0f));
     }
 
     private void MoveToLeftLadder()
     {   
-        // if (playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame())
-        // {
-        //     targetX = stairController.MoveToLeftLane();
-        // }
+        if (!Mathf.Approximately(transform.position.x, targetX)) return; // Μπλοκαρει την αλλαγη lane οσο ο παικτης ειναι στον αερα μεταξυ των lanes
 
         bool moveToLeftPressed = playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame();
 
@@ -150,11 +164,8 @@ public class PlayerController : MonoBehaviour
 
     private void MoveToRightLadder()
     {   
-        //if (playerInputSystem.StairsPlayerInputSystem.MoveToRightLadder.WasPressedThisFrame())
-        //{
-        //    targetX = stairController.MoveToRightLane();
-        //}
-
+        if (!Mathf.Approximately(transform.position.x, targetX)) return; // Μπλοκαρει την αλλαγη lane οσο ο παικτης ειναι στον αερα μεταξυ των lanes
+        
         bool moveToRightPressed = playerInputSystem.StairsPlayerInputSystem.MoveToRightLadder.WasPressedThisFrame();
 
         if (!moveToRightPressed) return;
@@ -173,7 +184,6 @@ public class PlayerController : MonoBehaviour
         Vector3 targetPosition = new Vector3(targetX, transform.position.y, transform.position.z);
         transform.position = Vector3.MoveTowards(transform.position, targetPosition, laneChangeSpeed * Time.deltaTime);
     }
-
     // -----
 
     public void Interact()
@@ -181,6 +191,8 @@ public class PlayerController : MonoBehaviour
         // implement interaction logic here
     }
 
+
+    // ΜΕΘΟΔΟΙ ΓΙΑ ΤΟ ANIMATION ΤΟΥ ΠΑΙΚΤΗ ΣΤΗ ΣΚΑΛΑ ---
     public void PlayerLadderIn()
     {
         if (playerAnimationController == null)
@@ -188,31 +200,8 @@ public class PlayerController : MonoBehaviour
             Debug.LogError("PlayerAnimationController is null");
             return;
         }
+
         playerAnimationController.PlayerLadderIn();
-    }
-
-    public void PlayerLadderOut() 
-    {
-        if (playerAnimationController == null)
-        {
-            Debug.LogError("PlayerAnimationController is null");
-            return;
-        }
-        isPlayLadderOut = true;
-        playerAnimationController.PlayerLadderOut();
-    }
-
-    public void CompleteLadderOut()
-    {
-        isPlayLadderOut = false;
-        
-        if (stairController == null)
-        {
-            Debug.LogError("StairController is null");
-            return;
-        }
-        stairController.CompleteStair();
-        Debug.Log("Player completed ladder out");
     }
 
     public void PlayerLadderJumpRight()
@@ -237,11 +226,110 @@ public class PlayerController : MonoBehaviour
         playerAnimationController.PlayerLadderJumpLeft();
     }
 
+    public void PlayerLadderOut() 
+    {
+        if (playerAnimationController == null)
+        {
+            Debug.LogError("PlayerAnimationController is null");
+            return;
+        }
+
+        isPlayLadderOut = true;
+        playerAnimationController.PlayerLadderOut();
+    }
+
     public void MoveDuringLadderOut()
     {
         Vector3 movement = Vector3.up * ladderOutMoveSpeed + Vector3.forward * ladderOutForwardSpeed;
         transform.position += movement * Time.deltaTime;
     }
 
-  
+    public void CompleteLadderOut()
+    {
+        isPlayLadderOut = false;
+        
+        if (stairController == null)
+        {
+            Debug.LogError("StairController is null");
+            return;
+        }
+
+        stairController.CompleteStair();
+        Debug.Log("Player completed ladder out");
+    }
+    // -----
+
+
+    // ΛΟΓΙΚΗ ΓΙΑ ΟΤΑΝ Ο ΠΑΙΚΤΗΣ ΧΤΥΠΗΘΕΙ ΑΠΟ ΑΝΤΙΚΕΙΜΕΝΟ ---
+    public void WhenPlayerIsHit()
+    {
+        if (isFlashing)
+            return; // Αν η Coroutine είναι ήδη σε εξέλιξη, δεν ξεκινάει ξανά
+
+        currentLives--;
+        Debug.Log("Χτύπημα! Απομένουν " + currentLives + " ζωές.");
+
+        StartCoroutine(FlashPlayerCo());
+
+        if (currentLives <= 0)
+        {
+            RestartStairLevel();
+            Debug.Log("Ο παίκτης έχασε όλες τις ζωές του. Επαναφορά του επιπέδου.");
+        }
+        
+        
+    }
+
+    private IEnumerator FlashPlayerCo()
+    {
+        isFlashing = true;
+
+        for (int i = 0; i < numberOfFlashes; i++)
+        {
+            foreach (Renderer renderer in playerRenderers)
+            {
+                renderer.enabled = false; // Κάνει τον παίκτη αόρατο
+            }
+            yield return new WaitForSeconds(flashDuration);
+
+            foreach (Renderer renderer in playerRenderers)
+            {
+                renderer.enabled = true; // Κάνει τον παίκτη ορατό
+            }
+            yield return new WaitForSeconds(flashDuration);
+        }
+
+        foreach (Renderer renderer in playerRenderers)
+        {
+            renderer.enabled = true; // Βεβαιώνεται ότι ο παίκτης είναι ορατός στο τέλος
+        }
+
+        isFlashing = false;
+    }
+
+    private void RestartStairLevel()
+    {
+        Vector3 resetPosition = new Vector3(targetX, initialStairsPosition.y, initialStairsPosition.z); // Επαναφέρει τον παίκτη στην αρχική θέση του στις σκάλες
+
+        CharacterController characterController = GetComponent<CharacterController>(); // Παίρνει το CharacterController του παίκτη για να απενεργοποιηθεί προσωρινά κατά την επαναφορά της θέσης
+
+        if (characterController != null)
+        {
+            characterController.enabled = false; 
+        }
+
+        transform.position = resetPosition; 
+
+        if (characterController != null)
+        {
+            characterController.enabled = true; 
+        }
+
+        currentLives = maxLives; // Επαναφέρει τις ζωές του παίκτη
+        
+        
+        Debug.Log("Ο παίκτης επαναφέρθηκε στην αρχική θέση με πλήρεις ζωές.");
+    }
+    // -----
+
 }
