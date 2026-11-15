@@ -32,7 +32,7 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Tpose
+      name: Tpose_model3
       takeName: Tpose
       internalID: -6712725380312225458
       firstFrame: 0
@@ -61,7 +61,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Idle
+      name: Idle_model3
       takeName: Idle
       internalID: -3100369314251171874
       firstFrame: 0
@@ -90,7 +90,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: walk
+      name: walk_model3
       takeName: walk
       internalID: -3419257869308726280
       firstFrame: 0
@@ -119,7 +119,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: turn
+      name: turn_model3
       takeName: turn
       internalID: -2420282054849679639
       firstFrame: 0
@@ -148,7 +148,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: ladder_in
+      name: ladder_in_model3
       takeName: ladder_in
       internalID: -4928798408777722612
       firstFrame: 0
@@ -177,7 +177,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: ladder_idle
+      name: ladder_idle_model3
       takeName: ladder_idle
       internalID: -220171080174045510
       firstFrame: 0
@@ -206,7 +206,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: ladder_climb
+      name: ladder_climb_model3
       takeName: ladder_climb
       internalID: 1096433461267345347
       firstFrame: 0
@@ -235,7 +235,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: ladder_hit
+      name: ladder_hit_model3
       takeName: ladder_hit
       internalID: 1420242466399193578
       firstFrame: 0
@@ -264,7 +264,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: ladder_jampR
+      name: ladder_jampR_model3
       takeName: ladder_jampR
       internalID: 7973753996096136860
       firstFrame: 0
@@ -293,7 +293,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: ladder_jumpL
+      name: ladder_jumpL_model3
       takeName: ladder_jumpL
       internalID: -1166441034968214584
       firstFrame: 0
@@ -322,7 +322,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: ladder_out
+      name: ladder_out_model3
       takeName: ladder_out
       internalID: 5743626647004062579
       firstFrame: 0

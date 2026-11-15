@@ -145,9 +145,6 @@ public class StairController : MonoBehaviour
         {
             cameraController.ShowPuzzleCamera(); // Εμφανίζει την κάμερα του puzzle
         }
-
-
-
     }
 
     public void CompleteStair()
@@ -171,13 +168,6 @@ public class StairController : MonoBehaviour
         StairCompleted?.Invoke();
     }
 
-    public void PlayerHit()
-    {
-        if (!isActive) return;
-
-        Debug.Log("Object hit player");
-
-    }
 
     // Βοηθητικές μέθοδοι για τη διαχείριση των σημείων εξόδου από τη σκάλα
     private Transform GetLadderExitPoint()
@@ -190,7 +180,12 @@ public class StairController : MonoBehaviour
 
         return ladderExitPoints[currentLane];
     }
+    public void PlayerHit()
+    {
+        if (!isActive) return;
 
-   
+        Debug.Log("Object hit player");
+        player.WhenPlayerIsHit(); // Καλεί τη μέθοδο του PlayerController για να χειριστεί το χτύπημα από το αντικείμενο
 
+    }
 }
