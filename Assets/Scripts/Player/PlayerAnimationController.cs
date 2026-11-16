@@ -8,6 +8,7 @@ public class PlayerAnimationController : MonoBehaviour
     private static readonly int ExitLadderHash = Animator.StringToHash("ExitLadder");
     private static readonly int JumpRightHash = Animator.StringToHash("JumpRight");
     private static readonly int JumpLeftHash = Animator.StringToHash("JumpLeft");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
 
     private void Awake()
     {
@@ -64,5 +65,14 @@ public class PlayerAnimationController : MonoBehaviour
         animator.ResetTrigger(JumpLeftHash);
         animator.SetTrigger(JumpLeftHash);
         Debug.Log("Player jumped left animation play");
+    }
+
+    public void PlayerHit()
+    {
+        if (animator == null) return;
+        animator.SetBool(IsClimbingHash, false);
+        animator.ResetTrigger(HitHash);
+        animator.SetTrigger(HitHash);
+        Debug.Log("Player hit animation play");
     }
 }

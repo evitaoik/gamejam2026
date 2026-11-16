@@ -20,6 +20,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerAnimationController playerAnimationController;
     [SerializeField] float ladderOutMoveSpeed = 1f;
     [SerializeField] float ladderOutForwardSpeed = 1f;
+    [SerializeField] private float jumpAnimationDuration = 0.5f; // Διάρκεια του animation του jump στις σκάλες
+    private bool isJumping; // Flag για να ελέγχει αν ο παίκτης είναι σε jump animation
     private bool isPlayLadderOut;
 
 
@@ -126,6 +128,8 @@ public class PlayerController : MonoBehaviour
     
     private void MoveUp()
     {
+        if (isJumping) return; // Αν ο παικτης ειναι σε jump animation, δεν τον μετακιναμε προς τα πανω
+        
         bool moveUpPressed = playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed(); 
 
         if (playerAnimationController != null)
@@ -147,6 +151,8 @@ public class PlayerController : MonoBehaviour
 
     private void MoveToLeftLadder()
     {   
+        if (isJumping) return;
+
         if (!Mathf.Approximately(transform.position.x, targetX)) return; // Μπλοκαρει την αλλαγη lane οσο ο παικτης ειναι στον αερα μεταξυ των lanes
 
         bool moveToLeftPressed = playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame();
@@ -164,6 +170,8 @@ public class PlayerController : MonoBehaviour
 
     private void MoveToRightLadder()
     {   
+        if (isJumping) return;
+
         if (!Mathf.Approximately(transform.position.x, targetX)) return; // Μπλοκαρει την αλλαγη lane οσο ο παικτης ειναι στον αερα μεταξυ των lanes
         
         bool moveToRightPressed = playerInputSystem.StairsPlayerInputSystem.MoveToRightLadder.WasPressedThisFrame();
@@ -213,6 +221,8 @@ public class PlayerController : MonoBehaviour
         }
 
         playerAnimationController.PlayerLadderJumpRight();
+
+        StartCoroutine(JumpAnimationCoroutine()); // Ξεκινάει την Coroutine για να μπλοκάρει την αλλαγή lane όσο διαρκεί το animation
     }
 
     public void PlayerLadderJumpLeft()
@@ -224,6 +234,15 @@ public class PlayerController : MonoBehaviour
         }
 
         playerAnimationController.PlayerLadderJumpLeft();
+
+        StartCoroutine(JumpAnimationCoroutine()); // Ξεκινάει την Coroutine για να μπλοκάρει την αλλαγή lane όσο διαρκεί το animation
+    }
+
+    private IEnumerator JumpAnimationCoroutine()
+    {
+        isJumping = true;
+        yield return new WaitForSeconds(jumpAnimationDuration);
+        isJumping = false;
     }
 
     public void PlayerLadderOut() 
@@ -266,6 +285,14 @@ public class PlayerController : MonoBehaviour
         if (isFlashing)
             return; // Αν η Coroutine είναι ήδη σε εξέλιξη, δεν ξεκινάει ξανά
 
+        if (playerAnimationController == null)
+        {
+           Debug.LogError("PlayerAnimationController is null");
+           return;
+        }
+
+        playerAnimationController.PlayerHit(); // Παίζει το animation του χτυπήματος
+        
         currentLives--;
         Debug.Log("Χτύπημα! Απομένουν " + currentLives + " ζωές.");
 
