@@ -8,16 +8,24 @@ public class StairController : MonoBehaviour
     [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
     [SerializeField] private Transform puzzleEntryPoint; // Σημείο εισόδου στο puzzle
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
-
+    [SerializeField] private float npcBlockDistance = 2f; // Ελάχιστη απόσταση για να θεωρηθεί ότι η λωρίδα είναι μπλοκαρισμένη από NPC
 
     private PlayerController player;
+    private StairNPCSpawner stairNPCSpawner;
     private int currentLane;
     private bool isActive;
 
     public int CurrentLane => currentLane;
     public bool IsActive => isActive;
+    public StairLane[] Lanes => lanes;
+    public StairNPCSpawner StairNPCSpawner => stairNPCSpawner;
 
     public event Action StairCompleted;
+
+    private void Awake()
+    {
+        stairNPCSpawner = GetComponent<StairNPCSpawner>();
+    }
 
     private void Update()
     {
@@ -60,11 +68,6 @@ public class StairController : MonoBehaviour
         Debug.Log("Player started climbing the stairs on lane " + currentLane);
     }
 
-    private void Awake()
-    {
-        //player = FindAnyObjectByType<PlayerController>();
-        //lanes = GetComponentsInChildren<StairLane>(); // Παίρνει όλα τα lanes που είναι παιδιά του StairController
-    }
 
     // Ελεγχος οτι υπαρχουν lanes δεξια-αριστερα για να μπορει ο παικτης να κινηθει και επιστρεφει την θεση x του lane που θα κινηθει ο παικτης
     // Δεν είναι έλεγχος, αλλάζει το currentLane
@@ -174,8 +177,37 @@ public class StairController : MonoBehaviour
         
     }
 
+    public void PlayerHit()
+    {
+        if (!isActive) return;
 
-    // Βοηθητικές μέθοδοι για τη διαχείριση των σημείων εξόδου από τη σκάλα
+        Debug.Log("Object hit player");
+        player.WhenPlayerIsHit(); // Καλεί τη μέθοδο του PlayerController για να χειριστεί το χτύπημα από το αντικείμενο
+
+    }
+
+    public bool IsLaneBlocked(int laneIndex, float playerY)
+    {
+        HesitantNPC[] npcs = GetActiveNPCs();
+
+        foreach (HesitantNPC npc in npcs)
+        {
+            if (npc.LaneIndex != laneIndex) continue;
+
+            float distanceToNPC = npc.transform.position.y - playerY;
+
+            Debug.Log("Distance to NPC" + distanceToNPC);
+
+            if (distanceToNPC > 0f && distanceToNPC < npcBlockDistance)
+            {
+                return true; // Η λωρίδα είναι μπλοκαρισμένη από NPC
+            }
+        }
+
+        return false; // Η λωρίδα δεν είναι μπλοκαρισμένη
+    }
+
+    // Βοηθητικές μέθοδοι
     private Transform GetLadderExitPoint()
     {
         if (ladderExitPoints == null || currentLane < 0 || currentLane >= ladderExitPoints.Length)
@@ -186,12 +218,13 @@ public class StairController : MonoBehaviour
 
         return ladderExitPoints[currentLane];
     }
-    public void PlayerHit()
+
+    public HesitantNPC[] GetActiveNPCs()
     {
-        if (!isActive) return;
-
-        Debug.Log("Object hit player");
-        player.WhenPlayerIsHit(); // Καλεί τη μέθοδο του PlayerController για να χειριστεί το χτύπημα από το αντικείμενο
-
+        if (stairNPCSpawner == null)
+        {
+            return System.Array.Empty<HesitantNPC>();
+        }
+        return stairNPCSpawner.ActiveNPCs;
     }
 }
