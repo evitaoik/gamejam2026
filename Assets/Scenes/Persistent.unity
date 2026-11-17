@@ -675,6 +675,7 @@ MonoBehaviour:
   playerAnimationController: {fileID: 1176195499}
   ladderOutMoveSpeed: 0.7
   ladderOutForwardSpeed: 0.4
+  jumpAnimationDuration: 1.1
   maxLives: 3
   playerRenderers:
   - {fileID: 615622267}
