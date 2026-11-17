@@ -100,7 +100,7 @@ public class PlayerController : MonoBehaviour
     }
 
     // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΟ PUZZLE LEVEL --
-    private void HandlePuzzleLevelMovement()
+    private void HandlePuzzleLevelMovement() 
     {
         Vector2 moveInput = playerInputSystem.RoomPlayerInputSystem.Move.ReadValue<Vector2>();
         Vector3 movement = new Vector3(moveInput.x, 0f, moveInput.y);
