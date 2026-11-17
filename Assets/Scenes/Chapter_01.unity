@@ -1901,7 +1901,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e53030c89e8ea642a191dcbb379eb94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  hesitantNPCPrefab: {fileID: 7069067772797370853, guid: 579e80f8e09222948a8e4c3619ee8b13, type: 3}
+  stairNPCPrefab: {fileID: 7069067772797370853, guid: 579e80f8e09222948a8e4c3619ee8b13, type: 3}
   stairController: {fileID: 8974626092565744919}
   npcCount: 3
   minDistanceBetweenNPCs: 2

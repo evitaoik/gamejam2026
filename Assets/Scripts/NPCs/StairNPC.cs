@@ -1,13 +1,17 @@
 using UnityEngine;
 
-public class StairNPC : MonoBehaviour
+public class StairNPC : NPC
 {
-    private int laneIndex;
-    public int LaneIndex => laneIndex;
-    public bool isActive = true; 
+    private StairLane assignedLane;
+    public StairLane AssignedLane => assignedLane;
 
-    public void SetLaneIndex(int index)
+    public void SetAssignedLane(StairLane lane)
     {
-        laneIndex = index;
+        assignedLane = lane;
+    }
+
+    public virtual bool BlocksPlayer(float palyerY, float blockDistance)
+    {
+        return false;
     }
 }

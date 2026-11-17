@@ -2,52 +2,70 @@ using UnityEngine;
 using System.Collections.Generic;
 public class StairNPCSpawner : MonoBehaviour
 {
-    [SerializeField] private HesitantNPC hesitantNPCPrefab;
+    [SerializeField] private StairNPC stairNPCPrefab;
     [SerializeField] private StairController stairController;
     [SerializeField] private int npcCount = 1;
     [SerializeField] private float minDistanceBetweenNPCs = 2f;
+    [SerializeField] private float minVerticalDistanceBetweenNPCs = 3f;
 
-    private readonly List<HesitantNPC> spawnedNPCs = new();
-    public HesitantNPC[] ActiveNPCs => spawnedNPCs.ToArray();
+    private readonly List<StairNPC> spawnedNPCs = new();
+    public StairNPC[] ActiveNPCs => spawnedNPCs.ToArray();
 
     private void Start()
     {
-        for (int i = 0; i < npcCount; i++)
+        int spawnedCount = 0;
+        int attemps = 0;
+
+        while (spawnedCount < npcCount && attemps < npcCount * 10)
         {
-            int randomLaneIndex = Random.Range(0, stairController.Lanes.Length);
-            StairLane selectedLane = stairController.Lanes[randomLaneIndex];
-            
-            float randomY = Random.Range(selectedLane.BottomSpawnPoint.position.y, selectedLane.TopSpawnPoint.position.y);
-            
-            Vector3 spawnPosition = new Vector3(selectedLane.transform.position.x, randomY, selectedLane.transform.position.z);
-
-            // Έλεγχος αν η θέση spawn είναι πολύ κοντά σε άλλο NPC
-            if (IsCloseToOtherNPC(spawnPosition))
+            if (TrySpawnNPC())
             {
-                continue;
+                spawnedCount++;
             }
-
-            HesitantNPC npc = Instantiate(hesitantNPCPrefab, spawnPosition, Quaternion.identity);
-
-            npc.SetLaneIndex(randomLaneIndex);
-
-            Debug.Log("NPC lane: " + npc.LaneIndex);
-            spawnedNPCs.Add(npc);
+            attemps++;
         }
     
     }
 
-
-    private bool IsCloseToOtherNPC(Vector3 spawnPosition)
+    private bool TrySpawnNPC()
     {
-        foreach (HesitantNPC npc in spawnedNPCs)
+        StairLane selectedLane = stairController.GetRandomLane();
+        Vector3 spawnPosition = selectedLane.GetRandomSpawnPosition();
+
+        // Έλεγχος αν η θέση spawn είναι πολύ κοντά σε άλλο NPC
+        if (!IsSpawnPositionValid(spawnPosition))
+        {
+            return false; // Αν υπάρχει NPC κοντά, δεν spawnάρουμε νέο NPC
+        }
+
+        StairNPC npc = Instantiate(stairNPCPrefab, spawnPosition, Quaternion.identity);
+
+        npc.SetAssignedLane(selectedLane);
+
+        spawnedNPCs.Add(npc);
+        return true;
+    }
+
+
+    private bool IsSpawnPositionValid(Vector3 spawnPosition)
+    {
+        foreach (StairNPC npc in spawnedNPCs)
         {
             float distance = Vector3.Distance(spawnPosition, npc.transform.position);
             if (distance < minDistanceBetweenNPCs)
             {
-                return true; // Υπάρχει NPC κοντά στη θέση spawn
+                return false; 
             }
         }
-        return false; // Δεν υπάρχει NPC κοντά στη θέση spawn
+
+        foreach (StairNPC npc in spawnedNPCs)
+        {
+            float yDistance = Mathf.Abs(spawnPosition.y - npc.transform.position.y);
+            if (yDistance < minVerticalDistanceBetweenNPCs)
+            {
+                return false;
+            }
+        }
+        return true; 
     }
 }

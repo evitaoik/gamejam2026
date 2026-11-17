@@ -12,13 +12,12 @@ public class StairController : MonoBehaviour
 
     private PlayerController player;
     private StairNPCSpawner stairNPCSpawner;
-    private int currentLane;
+    private int currentLaneIndex;
     private bool isActive;
 
-    public int CurrentLane => currentLane;
     public bool IsActive => isActive;
-    public StairLane[] Lanes => lanes;
-    public StairNPCSpawner StairNPCSpawner => stairNPCSpawner;
+    public StairLane CurrentLaneObject => lanes[currentLaneIndex];
+
 
     public event Action StairCompleted;
 
@@ -56,16 +55,16 @@ public class StairController : MonoBehaviour
         }
 
         player = playerController;
-        currentLane = Mathf.Clamp(startingLane, 0, lanes.Length - 1);
+        currentLaneIndex = Mathf.Clamp(startingLane, 0, lanes.Length - 1);
         isActive = true;
 
         player.SetStairController(this); // Αποθηκεύει το StairController που είναι ενεργό (σε περιπτωση που εχουμε πολλα σετ σκαλων)
-        player.EnterStairMode(GetCurrentLane());
+        player.EnterStairMode(GetCurrentLaneXPosition());
 
         player.PlayerLadderIn();
         
 
-        Debug.Log("Player started climbing the stairs on lane " + currentLane);
+        Debug.Log("Player started climbing the stairs on lane " + currentLaneIndex);
     }
 
 
@@ -75,31 +74,31 @@ public class StairController : MonoBehaviour
     {
         if (!isActive)
         {
-            return GetCurrentLane();
+        return GetCurrentLaneXPosition();
         }
-        if (currentLane > 0)
+        if (currentLaneIndex > 0)
         {
-            currentLane--;
+            currentLaneIndex--;
         }
         
-        return GetCurrentLane();
+        return GetCurrentLaneXPosition();
     }
 
     public float MoveToRightLane()
     {
         if (!isActive)
         {
-            return GetCurrentLane();
+            return GetCurrentLaneXPosition();
         }
-        if (currentLane < lanes.Length - 1)
+        if (currentLaneIndex < lanes.Length - 1)
         {
-            currentLane++;
+            currentLaneIndex++;
         }
         
-        return GetCurrentLane();
+        return GetCurrentLaneXPosition();
     }
 
-    private float GetCurrentLane()
+    private float GetCurrentLaneXPosition()
     {
         if (player == null)
         {
@@ -114,17 +113,17 @@ public class StairController : MonoBehaviour
         }
         
         // Έλεγχος ότι το currentLane είναι εντός των ορίων του πίνακα lanes
-        currentLane = Mathf.Clamp(currentLane, 0, lanes.Length - 1);
+        currentLaneIndex = Mathf.Clamp(currentLaneIndex, 0, lanes.Length - 1);
 
-        StairLane newLane = lanes[currentLane];
+        StairLane currentLane = CurrentLaneObject;
         // Έλεγχος ότι το currentLane είναι έγκυρο
-        if (newLane == null)
+        if (currentLane == null)
         {
             Debug.LogError("Current lane is null");
             return player.transform.position.x; // Επιστρέφει την τρέχουσα θέση του παίκτη αν το lane είναι null
         }
 
-        return newLane.transform.position.x; // Επιστρέφει την θέση x του τρέχοντος lane
+        return currentLane.transform.position.x; // Επιστρέφει την θέση x του τρέχοντος lane
     }
 
 
@@ -186,19 +185,15 @@ public class StairController : MonoBehaviour
 
     }
 
-    public bool IsLaneBlocked(int laneIndex, float playerY)
+    private bool IsLaneBlocked(StairLane lane, float playerY)
     {
-        HesitantNPC[] npcs = GetActiveNPCs();
+        StairNPC[] npcs = GetActiveNPCs();
 
-        foreach (HesitantNPC npc in npcs)
+        foreach (StairNPC npc in npcs)
         {
-            if (npc.LaneIndex != laneIndex) continue;
+            if (npc.AssignedLane != lane) continue;
 
-            float distanceToNPC = npc.transform.position.y - playerY;
-
-            Debug.Log("Distance to NPC" + distanceToNPC);
-
-            if (distanceToNPC > 0f && distanceToNPC < npcBlockDistance)
+            if (npc.BlocksPlayer(playerY, npcBlockDistance))
             {
                 return true; // Η λωρίδα είναι μπλοκαρισμένη από NPC
             }
@@ -207,24 +202,35 @@ public class StairController : MonoBehaviour
         return false; // Η λωρίδα δεν είναι μπλοκαρισμένη
     }
 
+    public bool IsPlayerBlocked(float playerY)
+    {
+        return IsLaneBlocked(CurrentLaneObject, playerY);
+    }
+
     // Βοηθητικές μέθοδοι
     private Transform GetLadderExitPoint()
     {
-        if (ladderExitPoints == null || currentLane < 0 || currentLane >= ladderExitPoints.Length)
+        if (ladderExitPoints == null || currentLaneIndex < 0 || currentLaneIndex >= ladderExitPoints.Length)
         {
             Debug.LogError("Invalid ladder exit point");
             return null;
         }
 
-        return ladderExitPoints[currentLane];
+        return ladderExitPoints[currentLaneIndex];
     }
 
-    public HesitantNPC[] GetActiveNPCs()
+    public StairNPC[] GetActiveNPCs()
     {
         if (stairNPCSpawner == null)
         {
-            return System.Array.Empty<HesitantNPC>();
+            return System.Array.Empty<StairNPC>();
         }
         return stairNPCSpawner.ActiveNPCs;
+    }
+
+    public StairLane GetRandomLane()
+    {
+        int randomIndex = UnityEngine.Random.Range(0, lanes.Length);
+        return lanes[randomIndex];
     }
 }

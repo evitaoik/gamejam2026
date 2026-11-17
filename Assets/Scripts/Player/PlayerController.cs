@@ -7,7 +7,6 @@ public class PlayerController : MonoBehaviour
     private PlayerInputSystem playerInputSystem;
     private StairController stairController;
     public PlayerMode CurrentMode => currentMode;
-    public int CurrentLane => stairController != null ? stairController.CurrentLane : -1; // Επιστρέφει το τρέχον lane του παίκτη στις σκάλες, ή -1 αν δεν υπάρχει StairController
 
 
     [Header("General Movement Settings")]
@@ -136,7 +135,7 @@ public class PlayerController : MonoBehaviour
 
         if (!moveUpPressed) return;
 
-        if (stairController.IsLaneBlocked(CurrentLane, transform.position.y)) return;
+        if (stairController.IsPlayerBlocked(transform.position.y)) return;
 
         float currentSpeed = stairMoveSpeed;
 
