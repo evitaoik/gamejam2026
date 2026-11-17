@@ -135,6 +135,8 @@ public class PlayerController : MonoBehaviour
 
         if (!moveUpPressed) return;
 
+        if (stairController.IsPlayerBlocked(transform.position.y)) return;
+
         float currentSpeed = stairMoveSpeed;
 
         if (isFlashing) // Αν ο παικτης ειναι χτυπημενος, μειωνουμε την ταχυτητα του
@@ -178,6 +180,7 @@ public class PlayerController : MonoBehaviour
             PlayerLadderJumpRight();
         }
     }
+
 
     public void ChangeLane()
     {

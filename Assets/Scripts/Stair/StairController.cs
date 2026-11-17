@@ -8,16 +8,23 @@ public class StairController : MonoBehaviour
     [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
     [SerializeField] private Transform puzzleEntryPoint; // Σημείο εισόδου στο puzzle
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
-
+    [SerializeField] private float npcBlockDistance = 2f; // Ελάχιστη απόσταση για να θεωρηθεί ότι η λωρίδα είναι μπλοκαρισμένη από NPC
 
     private PlayerController player;
-    private int currentLane;
+    private StairNPCSpawner stairNPCSpawner;
+    private int currentLaneIndex;
     private bool isActive;
 
-    public int CurrentLane => currentLane;
     public bool IsActive => isActive;
+    public StairLane CurrentLaneObject => lanes[currentLaneIndex];
+
 
     public event Action StairCompleted;
+
+    private void Awake()
+    {
+        stairNPCSpawner = GetComponent<StairNPCSpawner>();
+    }
 
     private void Update()
     {
@@ -48,23 +55,18 @@ public class StairController : MonoBehaviour
         }
 
         player = playerController;
-        currentLane = Mathf.Clamp(startingLane, 0, lanes.Length - 1);
+        currentLaneIndex = Mathf.Clamp(startingLane, 0, lanes.Length - 1);
         isActive = true;
 
         player.SetStairController(this); // Αποθηκεύει το StairController που είναι ενεργό (σε περιπτωση που εχουμε πολλα σετ σκαλων)
-        player.EnterStairMode(GetCurrentLane());
+        player.EnterStairMode(GetCurrentLaneXPosition());
 
         player.PlayerLadderIn();
         
 
-        Debug.Log("Player started climbing the stairs on lane " + currentLane);
+        Debug.Log("Player started climbing the stairs on lane " + currentLaneIndex);
     }
 
-    private void Awake()
-    {
-        //player = FindAnyObjectByType<PlayerController>();
-        //lanes = GetComponentsInChildren<StairLane>(); // Παίρνει όλα τα lanes που είναι παιδιά του StairController
-    }
 
     // Ελεγχος οτι υπαρχουν lanes δεξια-αριστερα για να μπορει ο παικτης να κινηθει και επιστρεφει την θεση x του lane που θα κινηθει ο παικτης
     // Δεν είναι έλεγχος, αλλάζει το currentLane
@@ -72,31 +74,31 @@ public class StairController : MonoBehaviour
     {
         if (!isActive)
         {
-            return GetCurrentLane();
+        return GetCurrentLaneXPosition();
         }
-        if (currentLane > 0)
+        if (currentLaneIndex > 0)
         {
-            currentLane--;
+            currentLaneIndex--;
         }
         
-        return GetCurrentLane();
+        return GetCurrentLaneXPosition();
     }
 
     public float MoveToRightLane()
     {
         if (!isActive)
         {
-            return GetCurrentLane();
+            return GetCurrentLaneXPosition();
         }
-        if (currentLane < lanes.Length - 1)
+        if (currentLaneIndex < lanes.Length - 1)
         {
-            currentLane++;
+            currentLaneIndex++;
         }
         
-        return GetCurrentLane();
+        return GetCurrentLaneXPosition();
     }
 
-    private float GetCurrentLane()
+    private float GetCurrentLaneXPosition()
     {
         if (player == null)
         {
@@ -111,17 +113,17 @@ public class StairController : MonoBehaviour
         }
         
         // Έλεγχος ότι το currentLane είναι εντός των ορίων του πίνακα lanes
-        currentLane = Mathf.Clamp(currentLane, 0, lanes.Length - 1);
+        currentLaneIndex = Mathf.Clamp(currentLaneIndex, 0, lanes.Length - 1);
 
-        StairLane newLane = lanes[currentLane];
+        StairLane currentLane = CurrentLaneObject;
         // Έλεγχος ότι το currentLane είναι έγκυρο
-        if (newLane == null)
+        if (currentLane == null)
         {
             Debug.LogError("Current lane is null");
             return player.transform.position.x; // Επιστρέφει την τρέχουσα θέση του παίκτη αν το lane είναι null
         }
 
-        return newLane.transform.position.x; // Επιστρέφει την θέση x του τρέχοντος lane
+        return currentLane.transform.position.x; // Επιστρέφει την θέση x του τρέχοντος lane
     }
 
 
@@ -174,18 +176,6 @@ public class StairController : MonoBehaviour
         
     }
 
-
-    // Βοηθητικές μέθοδοι για τη διαχείριση των σημείων εξόδου από τη σκάλα
-    private Transform GetLadderExitPoint()
-    {
-        if (ladderExitPoints == null || currentLane < 0 || currentLane >= ladderExitPoints.Length)
-        {
-            Debug.LogError("Invalid ladder exit point");
-            return null;
-        }
-
-        return ladderExitPoints[currentLane];
-    }
     public void PlayerHit()
     {
         if (!isActive) return;
@@ -193,5 +183,54 @@ public class StairController : MonoBehaviour
         Debug.Log("Object hit player");
         player.WhenPlayerIsHit(); // Καλεί τη μέθοδο του PlayerController για να χειριστεί το χτύπημα από το αντικείμενο
 
+    }
+
+    private bool IsLaneBlocked(StairLane lane, float playerY)
+    {
+        StairNPC[] npcs = GetActiveNPCs();
+
+        foreach (StairNPC npc in npcs)
+        {
+            if (npc.AssignedLane != lane) continue;
+
+            if (npc.BlocksPlayer(playerY, npcBlockDistance))
+            {
+                return true; // Η λωρίδα είναι μπλοκαρισμένη από NPC
+            }
+        }
+
+        return false; // Η λωρίδα δεν είναι μπλοκαρισμένη
+    }
+
+    public bool IsPlayerBlocked(float playerY)
+    {
+        return IsLaneBlocked(CurrentLaneObject, playerY);
+    }
+
+    // Βοηθητικές μέθοδοι
+    private Transform GetLadderExitPoint()
+    {
+        if (ladderExitPoints == null || currentLaneIndex < 0 || currentLaneIndex >= ladderExitPoints.Length)
+        {
+            Debug.LogError("Invalid ladder exit point");
+            return null;
+        }
+
+        return ladderExitPoints[currentLaneIndex];
+    }
+
+    public StairNPC[] GetActiveNPCs()
+    {
+        if (stairNPCSpawner == null)
+        {
+            return System.Array.Empty<StairNPC>();
+        }
+        return stairNPCSpawner.ActiveNPCs;
+    }
+
+    public StairLane GetRandomLane()
+    {
+        int randomIndex = UnityEngine.Random.Range(0, lanes.Length);
+        return lanes[randomIndex];
     }
 }
