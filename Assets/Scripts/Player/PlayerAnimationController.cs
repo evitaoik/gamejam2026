@@ -75,4 +75,10 @@ public class PlayerAnimationController : MonoBehaviour
         animator.SetTrigger(HitHash);
         Debug.Log("Player hit animation play");
     }
+
+    public void SetAnimationSpeed(float speed)
+    {
+        if (animator == null) return;
+        animator.speed = speed;
+    }
 }

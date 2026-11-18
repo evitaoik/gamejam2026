@@ -23,7 +23,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float jumpAnimationDuration = 0.5f; // Διάρκεια του animation του jump στις σκάλες
     private bool isJumping; // Flag για να ελέγχει αν ο παίκτης είναι σε jump animation
     private bool isPlayLadderOut;
-
+    
+    [Header("Climb Cycle Settings")]
+    [SerializeField] private float climbCycleDuration = 1.333f; // Διάρκεια ενός κύκλου αναρρίχησης στις σκάλες
+    [SerializeField] private float climbDistancePerCycle = 0.812f; // Απόσταση που διανύει ο παίκτης ανά κύκλο αναρρίχησης στις σκάλες
+    private bool isClimbingCycle; // Flag για να ελέγχει αν ο παίκτης είναι σε κύκλο αναρρίχησης στις σκάλες
+    [SerializeField] private float climbAnimationSpeed = 1f; // Ταχύτητα του κύκλου αναρρίχησης στις σκάλες
+    
 
     [Header("Player Lives Settings")]
     [SerializeField] private int maxLives = 3;
@@ -76,6 +82,7 @@ public class PlayerController : MonoBehaviour
 
         initialStairsPosition = transform.position; // Αποθηκεύει την αρχική θέση του παίκτη στις σκάλες για επαναφορά μετά από χτύπημα
         currentLives = maxLives; // Αρχικοποιεί τις ζωές του παίκτη στις σκάλες
+        playerAnimationController.SetAnimationSpeed(climbAnimationSpeed);
         
         Debug.Log("Player mode changed to: " + currentMode);
     }    
@@ -148,7 +155,37 @@ public class PlayerController : MonoBehaviour
             currentSpeed = slowMoveSpeed;
         }
         
-        transform.Translate(new Vector3(0f, currentSpeed * Time.deltaTime, 0f));
+        //transform.Translate(new Vector3(0f, currentSpeed * Time.deltaTime, 0f));
+        if (!isClimbingCycle)
+        {
+            
+            StartCoroutine(ClimbCycleCoroutine());
+        }
+    }
+
+    private IEnumerator ClimbCycleCoroutine()
+    {
+        isClimbingCycle = true;
+
+        float startY = transform.position.y;
+        float targetY = startY + climbDistancePerCycle;
+
+        float elapsedTime = 0f;
+
+        float adjustedDuration = climbCycleDuration / climbAnimationSpeed;
+
+        while (elapsedTime < adjustedDuration)
+        {
+            elapsedTime += Time.deltaTime;
+
+            float t = elapsedTime / adjustedDuration;
+
+            Vector3 pos = transform.position;
+            pos.y = Mathf.Lerp(startY, targetY, t);
+            transform.position = pos;
+            yield return null;
+        }
+        isClimbingCycle = false;
     }
 
     private void MoveToLeftLadder()

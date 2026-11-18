@@ -6,10 +6,10 @@ public class StairController : MonoBehaviour
     [SerializeField] private StairLane[] lanes; // Λίστα με όλα τα lanes που υπάρχουν στις σκάλες
     [SerializeField] private int startingLane = 1; // Προς το παρον by default 1
     [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
+    [SerializeField] private Transform ladderEntryPoint; // Σημείο εισόδου στη σκάλα
     [SerializeField] private Transform puzzleEntryPoint; // Σημείο εισόδου στο puzzle
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
     [SerializeField] private float npcBlockDistance = 2f; // Ελάχιστη απόσταση για να θεωρηθεί ότι η λωρίδα είναι μπλοκαρισμένη από NPC
-
     private PlayerController player;
     private StairNPCSpawner stairNPCSpawner;
     private int currentLaneIndex;
@@ -57,6 +57,11 @@ public class StairController : MonoBehaviour
         player = playerController;
         currentLaneIndex = Mathf.Clamp(startingLane, 0, lanes.Length - 1);
         isActive = true;
+
+        if (ladderEntryPoint != null)
+        {
+            player.transform.position = ladderEntryPoint.position; // Μετακινεί τον παίκτη στο σημείο εισόδου της σκάλας
+        }
 
         player.SetStairController(this); // Αποθηκεύει το StairController που είναι ενεργό (σε περιπτωση που εχουμε πολλα σετ σκαλων)
         player.EnterStairMode(GetCurrentLaneXPosition());
@@ -219,7 +224,7 @@ public class StairController : MonoBehaviour
         return ladderExitPoints[currentLaneIndex];
     }
 
-    public StairNPC[] GetActiveNPCs()
+    private StairNPC[] GetActiveNPCs()
     {
         if (stairNPCSpawner == null)
         {
