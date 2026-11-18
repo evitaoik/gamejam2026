@@ -362,8 +362,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2116302848168123311, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
       propertyPath: chapterIndex
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2116302848168123311, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
+      propertyPath: startSection
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2116302848168123311, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
+      propertyPath: hallwaySection
+      value: 
+      objectReference: {fileID: 1383999944}
     - target: {fileID: 2116302848168123311, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
       propertyPath: nextChapterSceneName
       value: 
@@ -399,6 +407,10 @@ PrefabInstance:
     - target: {fileID: 8587765204636335808, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
       propertyPath: m_Name
       value: 'Chapter_Root '
+      objectReference: {fileID: 0}
+    - target: {fileID: 8641930173246672715, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
+      propertyPath: m_Name
+      value: HallwaySection
       objectReference: {fileID: 0}
     - target: {fileID: 8647804954779657433, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -478,6 +490,11 @@ Transform:
 --- !u!4 &1383999943 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2140769800049122662, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
+  m_PrefabInstance: {fileID: 1383999940}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1383999944 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8641930173246672715, guid: b789631932be53f41b34a1f11a2ea23d, type: 3}
   m_PrefabInstance: {fileID: 1383999940}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1827002617

@@ -348,10 +348,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 996.3
+  far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 3.5
+  orthographic size: 8.72
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -375,8 +375,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 260380621}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.7112265, y: 3.56, z: -9.860001}
+  m_LocalRotation: {x: 0.30385134, y: -0.36706617, z: 0.12823395, w: 0.869766}
+  m_LocalPosition: {x: 25.92738, y: 26.82, z: 16.26556}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -441,6 +441,10 @@ GameObject:
   - component: {fileID: 1176195496}
   - component: {fileID: 1176195498}
   - component: {fileID: 1176195499}
+  - component: {fileID: 1176195500}
+  - component: {fileID: 1176195501}
+  - component: {fileID: 1176195502}
+  - component: {fileID: 1176195503}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -482,7 +486,7 @@ Transform:
   m_GameObject: {fileID: 1176195495}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.37, y: 0.28, z: 1.36}
+  m_LocalPosition: {x: 13.17, y: 16.19, z: 15.09}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -502,25 +506,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   currentMode: 2
-  puzzleMoveSpeed: 15
-  stairMoveSpeed: 0.63
-  laneChangeSpeed: 10
+  puzzleMovement: {fileID: 1176195500}
+  stairMovement: {fileID: 1176195502}
+  playerInputReader: {fileID: 1176195503}
   playerAnimationController: {fileID: 1176195499}
-  ladderOutMoveSpeed: 0.6
-  ladderOutForwardSpeed: 0.4
-  jumpAnimationDuration: 1.1
-  climpCycleDuration: 1.333
-  climpDistancePerCycle: 0.812
-  climpAnimationSpeed: 1
-  maxLives: 3
-  playerRenderers:
-  - {fileID: 615622267}
-  - {fileID: 1128427732}
-  - {fileID: 398823579}
-  - {fileID: 1720565576}
-  numberOfFlashes: 5
-  flashDuration: 0.2
-  slowMoveSpeed: 1.5
+  playerHealth: {fileID: 1176195501}
 --- !u!114 &1176195499
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -534,6 +524,72 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
   animator: {fileID: 2129395881}
+--- !u!114 &1176195500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1176195495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0f2af2d0bf81ad4288de4be34424bef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPuzzleMovement
+  puzzleMoveSpeed: 15
+--- !u!114 &1176195501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1176195495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 017997209e483434080afe9a5210aa98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxLives: 3
+  damageCooldown: 2
+  enableFlashing: 0
+  playerRenderers:
+  - {fileID: 615622267}
+  - {fileID: 1128427732}
+  - {fileID: 398823579}
+  - {fileID: 1720565576}
+  numberOfFlashes: 5
+  flashDuration: 0.2
+--- !u!114 &1176195502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1176195495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a05607896c11245b39af3318a7617f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStairMovement
+  laneChangeSpeed: 15
+  laneJumpDuration: 0.5
+  climbCycleDuration: 1.333
+  climbDistancePerCycle: 0.814
+  climbAnimationSpeed: 1
+  ladderOutMoveSpeed: 1
+  ladderOutForwardSpeed: 1
+--- !u!114 &1176195503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1176195495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66c39c1ff09abbb41ba205448f8b085a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputReader
 --- !u!1 &1368620328
 GameObject:
   m_ObjectHideFlags: 0
@@ -579,7 +635,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_01
+  firstChapterScene: Chapter_00
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
 MonoBehaviour:

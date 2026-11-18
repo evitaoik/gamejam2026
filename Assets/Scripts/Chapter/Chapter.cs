@@ -13,6 +13,7 @@ public class Chapter : MonoBehaviour
     [Header("Chapter Information")]
     [SerializeField] private int chapterIndex;
     [SerializeField] private string nextChapterSceneName;
+    [SerializeField] private ChapterStartSection startSection;
 
     [Header("Connection Points")]
     // Σημεία σύνδεσης του κεφαλαίου με τα άλλα κεφάλαια. 
@@ -23,6 +24,7 @@ public class Chapter : MonoBehaviour
     // Τα δυο τμήματα του κεφαλαίου δλδ η σκάλα και το παζλ. 
     [SerializeField] private GameObject stairSection;
     [SerializeField] private GameObject puzzleSection;
+    [SerializeField] private GameObject hallwaySection;
     [SerializeField] private StairController stairController;
     private bool isCompleted; // Καταγράφει αν το κεφάλαιο έχει ολοκληρωθεί. 
 
@@ -33,6 +35,7 @@ public class Chapter : MonoBehaviour
     public Transform ExitPoint => exitPoint;
     public GameObject StairSection => stairSection;
     public GameObject PuzzleSection => puzzleSection;
+    public GameObject HallwaySection => hallwaySection;
     public bool IsCompleted => isCompleted;
 
     public event Action<Chapter> ChapterCompleted; // Event για την ολοκλήρωση του κεφαλαίου.
@@ -45,15 +48,63 @@ public class Chapter : MonoBehaviour
             return;
         }
 
-        if (stairController == null)
+        switch (startSection)
         {
-            Debug.LogError("StairController is not assigned. Cannot start chapter.");
+            case ChapterStartSection.Puzzle:
+                StartPuzzleSection(player);
+                break;
+            case ChapterStartSection.Stair:
+                StartStairSection(player);
+                break;
+            default:
+                Debug.LogError("Invalid start section: " + startSection);
+                return;
+        }
+        Debug.Log("Chapter started: " + chapterIndex + " | Start Section: " + startSection);
+    }
+
+    private void StartPuzzleSection(PlayerController player)
+    {
+        if (puzzleSection == null)
+        {
+            Debug.LogError("Puzzle section is not assigned. Cannot start puzzle section.");
             return;
         }
 
-        stairController.StartStair(player);
-        Debug.Log("Chapter started: " + chapterIndex);
+        if (hallwaySection != null)
+        {
+            hallwaySection.SetActive(false);
+        }
+
+        if (stairSection != null)
+        {
+            stairSection.SetActive(false);
+        }
+
+        puzzleSection.SetActive(true);
+        player.ChangeMode(PlayerMode.Puzzle);
     }
+
+    private void StartStairSection(PlayerController player)
+    {
+        if (stairController == null)
+        {
+            Debug.LogError("Stair controller is not assigned. Cannot start stair section.");
+            return;
+        }
+
+        if (puzzleSection == null || hallwaySection == null || stairSection == null)
+        {
+            Debug.LogError("One or more sections are not assigned. Cannot start stair section.");
+            return;
+        }
+        
+        stairSection.SetActive(true);
+        hallwaySection.SetActive(true);
+        puzzleSection.SetActive(true);
+        stairController.StartStair(player);
+    }
+
     public void CompleteChapter()
     {
         if (isCompleted)

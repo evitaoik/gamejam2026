@@ -9,8 +9,11 @@ EditorBuildSettings:
     path: Assets/Scenes/Persistent.unity
     guid: 118de4ff346bf6944bc7090de54c25ff
   - enabled: 1
+    path: Assets/Scenes/Chapter_00.unity
+    guid: 2a79fc03bdfd02640bdea9ccc8b87269
+  - enabled: 1
     path: Assets/Scenes/Chapter_01.unity
-    guid: a703896f12ff7de449f6addee8be0d29
+    guid: f321404e3f350064fab567f65a89b925
   - enabled: 1
     path: Assets/Scenes/Chapter_02.unity
     guid: 89f1c65196b8856459584027ab41a1df
