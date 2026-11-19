@@ -348,10 +348,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 996.3
   field of view: 60
   orthographic: 1
-  orthographic size: 8.72
+  orthographic size: 3.5
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -375,8 +375,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 260380621}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.30385134, y: -0.36706617, z: 0.12823395, w: 0.869766}
-  m_LocalPosition: {x: 25.92738, y: 26.82, z: 16.26556}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.54828644, y: 3.56, z: 21.44501}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -441,9 +441,10 @@ GameObject:
   - component: {fileID: 1176195496}
   - component: {fileID: 1176195498}
   - component: {fileID: 1176195499}
-  - component: {fileID: 1176195500}
   - component: {fileID: 1176195501}
   - component: {fileID: 1176195502}
+  - component: {fileID: 1176195504}
+  - component: {fileID: 1176195500}
   - component: {fileID: 1176195503}
   m_Layer: 0
   m_Name: Player
@@ -508,6 +509,7 @@ MonoBehaviour:
   currentMode: 2
   puzzleMovement: {fileID: 1176195500}
   stairMovement: {fileID: 1176195502}
+  hallwayMovement: {fileID: 1176195504}
   playerInputReader: {fileID: 1176195503}
   playerAnimationController: {fileID: 1176195499}
   playerHealth: {fileID: 1176195501}
@@ -549,7 +551,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 017997209e483434080afe9a5210aa98, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  maxLives: 3
+  maxLives: 100
   damageCooldown: 2
   enableFlashing: 0
   playerRenderers:
@@ -590,6 +592,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66c39c1ff09abbb41ba205448f8b085a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputReader
+--- !u!114 &1176195504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1176195495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 674c7e436d0e58e429fd5b2be36a7a8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHallwayMovement
+  hallwayMoveSpeed: 2
+  hallwayRotationSpeed: 5
 --- !u!1 &1368620328
 GameObject:
   m_ObjectHideFlags: 0

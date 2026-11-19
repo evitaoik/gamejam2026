@@ -39,6 +39,8 @@ public class PlayerStairMovement : MonoBehaviour
     public event Action ClimbCycleCompleted;
 
     private bool IsAtTargetLane => Mathf.Approximately(transform.position.x, targetX);
+
+    
     private void Update()
     {
         if (!isMovingDuringLadderOut) return;

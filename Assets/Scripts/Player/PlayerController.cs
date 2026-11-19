@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
     [Header("General Movement Settings")]
     [SerializeField] private PlayerPuzzleMovement puzzleMovement;
     [SerializeField] private PlayerStairMovement stairMovement;
+    [SerializeField] private PlayerHallwayMovement hallwayMovement;
     [SerializeField] private PlayerInputReader playerInputReader;
 
     [Header("Ladder Animation Settings")]
@@ -59,6 +60,12 @@ public class PlayerController : MonoBehaviour
     public void ChangeMode(PlayerMode newMode)
     {
         currentMode = newMode;
+
+        if (playerAnimationController != null)
+        {
+            playerAnimationController.ResetMovementAnimations(); // Επαναφέρει τις καταστάσεις animation του παίκτη
+        }
+
         Debug.Log("Player mode changed to: " + currentMode);
     }
 
@@ -72,15 +79,30 @@ public class PlayerController : MonoBehaviour
             case PlayerMode.Puzzle:
                 HandlePuzzleLevelMovement();
                 break;
+            case PlayerMode.Hallway:
+                HandleHallwayMovement();
+                break;
             case PlayerMode.Transition:
                 break;
+        }
+    }
+
+    // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΟ HALLWAY --
+    private void HandleHallwayMovement()
+    {   
+        Vector2 input = playerInputReader.HallwayMovement;
+        hallwayMovement.Move(input);
+
+        if (playerAnimationController != null)
+        {
+            bool isWalking = input.sqrMagnitude > 0.001f; // Έλεγχος αν υπάρχει κίνηση
+            playerAnimationController.SetWalking(isWalking);
         }
     }
 
     // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΟ PUZZLE LEVEL --
     private void HandlePuzzleLevelMovement() 
     {
-       
         puzzleMovement.Move(playerInputReader.PuzzleMovement);
     }
   

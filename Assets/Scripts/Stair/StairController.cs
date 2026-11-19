@@ -7,7 +7,7 @@ public class StairController : MonoBehaviour
     [SerializeField] private int startingLane = 1; // Προς το παρον by default 1
     [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
     [SerializeField] private Transform ladderEntryPoint; // Σημείο εισόδου στη σκάλα
-    [SerializeField] private Transform puzzleEntryPoint; // Σημείο εισόδου στο puzzle
+    [SerializeField] private Transform hallwayEntryPoint; // Σημείο εισόδου στο Hallway μετά την ολοκλήρωση της σκάλας
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
     [SerializeField] private float npcBlockDistance = 2f; // Ελάχιστη απόσταση για να θεωρηθεί ότι η λωρίδα είναι μπλοκαρισμένη από NPC
     private PlayerController player;
@@ -165,17 +165,17 @@ public class StairController : MonoBehaviour
             return;
         }
 
-        if (puzzleEntryPoint == null)
+        if (hallwayEntryPoint == null)
         {
-            Debug.LogError("Puzzle entry point is not assigned");
+            Debug.LogError("Hallway entry point is not assigned");
             return;
         }
         
 
-        player.transform.position = puzzleEntryPoint.position;
+        player.transform.position = hallwayEntryPoint.position;
 
 
-        player.ChangeMode(PlayerMode.Puzzle); // Αλλάζει τον παίκτη σε Puzzle mode μετά την ολοκλήρωση της σκάλας
+        player.ChangeMode(PlayerMode.Hallway); // Αλλάζει τον παίκτη σε Hallway mode μετά την ολοκλήρωση της σκάλας
         Debug.Log("Player completed the stair");
         StairCompleted?.Invoke();
         
