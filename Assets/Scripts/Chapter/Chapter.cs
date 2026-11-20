@@ -102,6 +102,7 @@ public class Chapter : MonoBehaviour
         stairSection.SetActive(true);
         hallwaySection.SetActive(true);
         puzzleSection.SetActive(true);
+        
         stairController.StartStair(player);
     }
 

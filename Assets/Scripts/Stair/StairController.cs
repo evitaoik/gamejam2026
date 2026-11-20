@@ -4,27 +4,23 @@ using UnityEngine;
 public class StairController : MonoBehaviour
 {
     [SerializeField] private StairLane[] lanes; // Λίστα με όλα τα lanes που υπάρχουν στις σκάλες
+    [SerializeField] private StairLaneSafety stairLaneSafety; // Αναφορά στο StairLaneSafety για έλεγχο ασφάλειας λωρίδων 
     [SerializeField] private int startingLane = 1; // Προς το παρον by default 1
     [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
     [SerializeField] private Transform ladderEntryPoint; // Σημείο εισόδου στη σκάλα
     [SerializeField] private Transform puzzleEntryPoint; // Σημείο εισόδου στο puzzle
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
-    [SerializeField] private float npcBlockDistance = 2f; // Ελάχιστη απόσταση για να θεωρηθεί ότι η λωρίδα είναι μπλοκαρισμένη από NPC
+    
+  
+    
     private PlayerController player;
-    private StairNPCSpawner stairNPCSpawner;
     private int currentLaneIndex;
     private bool isActive;
 
     public bool IsActive => isActive;
     public StairLane CurrentLaneObject => lanes[currentLaneIndex];
 
-
     public event Action StairCompleted;
-
-    private void Awake()
-    {
-        stairNPCSpawner = GetComponent<StairNPCSpawner>();
-    }
 
     private void Update()
     {
@@ -57,6 +53,14 @@ public class StairController : MonoBehaviour
         player = playerController;
         currentLaneIndex = Mathf.Clamp(startingLane, 0, lanes.Length - 1);
         isActive = true;
+
+        if (cameraController != null)
+        {
+            cameraController.ShowStairCamera();
+        } else
+        {
+            Debug.LogWarning("CameraController is not assigned");
+        }
 
         if (ladderEntryPoint != null)
         {
@@ -131,7 +135,6 @@ public class StairController : MonoBehaviour
         return currentLane.transform.position.x; // Επιστρέφει την θέση x του τρέχοντος lane
     }
 
-
     public void ReachTop()
     {
         if (!isActive || player == null) return;
@@ -190,26 +193,43 @@ public class StairController : MonoBehaviour
 
     }
 
-    private bool IsLaneBlocked(StairLane lane, float playerY)
-    {
-        StairNPC[] npcs = GetActiveNPCs();
-
-        foreach (StairNPC npc in npcs)
-        {
-            if (npc.AssignedLane != lane) continue;
-
-            if (npc.BlocksPlayer(playerY, npcBlockDistance))
-            {
-                return true; // Η λωρίδα είναι μπλοκαρισμένη από NPC
-            }
-        }
-
-        return false; // Η λωρίδα δεν είναι μπλοκαρισμένη
-    }
-
     public bool IsPlayerBlocked(float playerY)
     {
-        return IsLaneBlocked(CurrentLaneObject, playerY);
+        if (stairLaneSafety == null) return false;
+        return stairLaneSafety.IsLaneBlockedByNPC(CurrentLaneObject, playerY);
+    }
+
+
+    public bool TryGetSafeObstacleSpawnLane(out StairLane selectedLane)
+    {
+        selectedLane = null;
+
+        if (!isActive || player == null) return false;
+        if (lanes == null || lanes.Length == 0) return false;
+        if (stairLaneSafety == null) return false;
+
+        return stairLaneSafety.TryGetSafeObstacleSpawnLane(lanes, currentLaneIndex, player.transform.position.y, out selectedLane);
+        
+    }
+
+    public bool TryToMovePlayerToSafeLane(float playerY, out float targetX)
+    {
+        targetX = GetCurrentLaneXPosition();
+        if (!isActive || player == null) return false;
+        if (stairLaneSafety == null) return false;
+
+        if (!stairLaneSafety.TryGetSafeLaneNearby(lanes, currentLaneIndex, playerY, out int salectedLaneIndex)) return false;
+
+        currentLaneIndex = salectedLaneIndex;
+        targetX = lanes[currentLaneIndex].transform.position.x;
+        return true;
+        
+    }
+
+    public Vector3 GetCurrentPlayerPosition()
+    {
+        if (player == null) return Vector3.zero;
+        return player.transform.position;
     }
 
     // Βοηθητικές μέθοδοι
@@ -224,18 +244,11 @@ public class StairController : MonoBehaviour
         return ladderExitPoints[currentLaneIndex];
     }
 
-    private StairNPC[] GetActiveNPCs()
-    {
-        if (stairNPCSpawner == null)
-        {
-            return System.Array.Empty<StairNPC>();
-        }
-        return stairNPCSpawner.ActiveNPCs;
-    }
 
     public StairLane GetRandomLane()
     {
         int randomIndex = UnityEngine.Random.Range(0, lanes.Length);
         return lanes[randomIndex];
     }
+
 }

@@ -109,8 +109,6 @@ public class PlayerStairMovement : MonoBehaviour
         isMovingDuringLadderOut = false;
     }
 
-
-
     public void MoveToTargetLane()
     {
         Vector3 targetPosition = new Vector3(targetX, transform.position.y, transform.position.z);
@@ -164,6 +162,17 @@ public class PlayerStairMovement : MonoBehaviour
         stairController.CompleteStair();
     }
 
+    public bool TryMoveToSafeLaneNearby()
+    {
+        if (stairController == null) return false;
+        if (isLaneJumping || !IsAtTargetLane) return false;
+
+        if (!stairController.TryToMovePlayerToSafeLane(transform.position.y, out float safeTargetX)) return false;
+        targetX = safeTargetX;
+        StartLaneJump(); 
+        return true;
+    }
+
     private IEnumerator ClimbCycleCoroutine()
     {
         isClimbingCycle = true;
@@ -202,4 +211,6 @@ public class PlayerStairMovement : MonoBehaviour
         yield return new WaitForSeconds(laneJumpDuration);
         isLaneJumping = false;
     }
+
+    
 }

@@ -584,9 +584,6 @@ MonoBehaviour:
   - {fileID: 4317639754530497268, guid: 650390759f73d0f44909581df8344e90, type: 3}
   - {fileID: 5855590526351806642, guid: b95ddaa6479cb144d8275ec86ec71a52, type: 3}
   stairController: {fileID: 7581264375254350959}
-  spawnPoints:
-  - {fileID: 7132197796319162267}
-  - {fileID: 597433025913234702}
   minSpawnTime: 2
   maxSpawnTime: 5
 --- !u!1 &3268245954327409850
@@ -744,7 +741,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StairLane
   bottomSpawnPoint: {fileID: 7691799359358698723}
   topSpawnPoint: {fileID: 3626978465848198919}
-  spawnOffset: {x: 0, y: 0, z: -0.28}
+  npcSpawnOffset: {x: 0, y: 0, z: 0}
+  obstacleSpawnPoint: {fileID: 0}
   stepHeight: 0.406
 --- !u!1 &3832459439550077400
 GameObject:
@@ -799,6 +797,7 @@ MonoBehaviour:
   lanes:
   - {fileID: 8785167617296266367}
   - {fileID: 8310911478363901820}
+  stairLaneSafety: {fileID: 0}
   startingLane: 1
   ladderExitPoints:
   - {fileID: 3757770382318964185}
@@ -806,7 +805,6 @@ MonoBehaviour:
   ladderEntryPoint: {fileID: 2507523114188471343}
   puzzleEntryPoint: {fileID: 2218061008470293398}
   cameraController: {fileID: 5711876090047722294}
-  npcBlockDistance: 2
 --- !u!114 &4114224240130434995
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -819,8 +817,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e53030c89e8ea642a191dcbb379eb94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  stairNPCPrefab: {fileID: 7069067772797370853, guid: 579e80f8e09222948a8e4c3619ee8b13, type: 3}
+  hesitantNPCPrefab: {fileID: 0}
   stairController: {fileID: 7581264375254350959}
+  cameraController: {fileID: 5711876090047722294}
   npcCount: 3
   minDistanceBetweenNPCs: 2
   minVerticalDistanceBetweenNPCs: 3
@@ -1003,10 +1002,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chapter
   chapterIndex: 0
   nextChapterSceneName: Chapter_02
+  startSection: 0
   entryPoint: {fileID: 958829863177780978}
   exitPoint: {fileID: 9151292396961255009}
   stairSection: {fileID: 3832459439550077400}
   puzzleSection: {fileID: 8634587257557056330}
+  hallwaySection: {fileID: 0}
   stairController: {fileID: 7581264375254350959}
 --- !u!114 &5711876090047722294
 MonoBehaviour:
@@ -1809,7 +1810,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StairLane
   bottomSpawnPoint: {fileID: 614241466318833281}
   topSpawnPoint: {fileID: 2595259303883962201}
-  spawnOffset: {x: 0, y: 0, z: -0.28}
+  npcSpawnOffset: {x: 0, y: 0, z: 0}
+  obstacleSpawnPoint: {fileID: 0}
   stepHeight: 0.406
 --- !u!1 &9049296688961449094
 GameObject:

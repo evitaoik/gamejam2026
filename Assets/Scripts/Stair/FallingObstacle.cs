@@ -6,14 +6,24 @@ public class FallingObstacle : MonoBehaviour
     [SerializeField] private float fallSpeed = 5f;
     [SerializeField] private float obstacleLifetime = 15f;
     private StairController myStairController;
+    private StairLane stairLaneAssigned;
+
+    public StairLane StairLaneAssigned => stairLaneAssigned;
 
 
-    public void SetStairController(StairController stair)
+    public void Initialize(StairController stair, StairLane lane)
     {
-        myStairController = stair; // Αναφορά στον StairController που δημιούργησε το αντικείμενο ωστε να μπορει να καλεσει την μεθοδο PlayerHit() οταν χτυπησει τον παικτη
+        if (stair == null || lane == null)
+        {
+            Debug.LogError("FallingObstacle initialization failed: StairController or StairLane is null");
+            return;
+        }
+        myStairController = stair;
+        stairLaneAssigned = lane;
 
         Destroy(gameObject, obstacleLifetime); // Καταστρέφει το αντικείμενο μετά από obstacleLifetime δευτερόλεπτα σε περιπτωση που δεν χτυπήσει τον παίκτη
     }
+
     
     private void Update()
     {
@@ -32,5 +42,12 @@ public class FallingObstacle : MonoBehaviour
             Debug.Log("The object has hit the player!");
             Destroy(gameObject); // Καταστρέφει το αντικείμενο όταν χτυπήσει τον παίκτη
         }
-    }    
+    }  
+
+    public bool IsDangerousForPlayer(float playerY, float dangerDistance)
+    {
+        float verticalDistance = transform.position.y - playerY;
+
+        return verticalDistance > 0f && verticalDistance <= dangerDistance;
+    }  
 }
