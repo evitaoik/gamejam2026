@@ -2,15 +2,17 @@ using UnityEngine;
 
 public class StairLane : MonoBehaviour
 {
-    //private int laneIndex;
+    [Header("Lane Settings")]
     [SerializeField] private Transform bottomSpawnPoint;
     [SerializeField] private Transform topSpawnPoint;
-    [SerializeField] private Vector3 spawnOffset;
+    [SerializeField] private Vector3 npcSpawnOffset;
+    [SerializeField] private Transform obstacleSpawnPoint;
     [SerializeField] private float stepHeight;
     
-    //public int LaneIndex => laneIndex;
+    
     public Transform BottomSpawnPoint => bottomSpawnPoint;
     public Transform TopSpawnPoint => topSpawnPoint;
+    public Transform ObstacleSpawnPoint => obstacleSpawnPoint;
 
     public Vector3 GetRandomSpawnPosition()
     {
@@ -27,6 +29,6 @@ public class StairLane : MonoBehaviour
         Debug.Log(bottomY);
         Debug.Log(spawnY);
 
-        return new Vector3(transform.position.x, spawnY, transform.position.z) + spawnOffset;
+        return new Vector3(transform.position.x, spawnY, transform.position.z) + npcSpawnOffset;
     }
 }

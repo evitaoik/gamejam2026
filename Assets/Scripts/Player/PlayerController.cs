@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerController : MonoBehaviour
 { 
@@ -216,7 +217,7 @@ public class PlayerController : MonoBehaviour
     // -----
 
 
-    // ΛΟΓΙΚΗ ΓΙΑ ΟΤΑΝ Ο ΠΑΙΚΤΗΣ ΧΤΥΠΗΘΕΙ ΑΠΟ ΑΝΤΙΚΕΙΜΕΝΟ ---
+    // ΛΟΓΙΚΗ ΓΙΑ ΟΤΑΝ Ο ΠΑΙΚΤΗΣ ΧΤΥΠΗΘΕΙ ΑΠΟ ΑΝΤΙΚΕΙΜΕΝΟ Η stairNPC---
     public void WhenPlayerIsHit()
     {
         if (!playerHealth.TryTakeHit()) return; // Αν ο παίκτης δεν μπορεί να πάρει χτύπημα, δεν συνεχίζει
@@ -228,8 +229,27 @@ public class PlayerController : MonoBehaviour
         }
 
         playerAnimationController.PlayerHit();
-        
     } 
+
+    public void WhenPlayerIsHitByStairNPC()
+    {
+        if (!playerHealth.TryTakeHit()) return; // Αν ο παίκτης δεν μπορεί να πάρει χτύπημα, δεν συνεχίζει
+
+        if (playerAnimationController == null)
+        {
+            Debug.LogError("PlayerAnimationController is null");
+            return;
+        }
+
+        playerAnimationController.PlayerHit();
+
+        bool movedToSafeLane = stairMovement.TryMoveToSafeLaneNearby();
+
+        if (!movedToSafeLane)
+        {
+            Debug.Log("NPC hit the Player, Button no safe lane available");
+        }
+    }
     private void RestartStairLevel()
     {
 
@@ -243,5 +263,7 @@ public class PlayerController : MonoBehaviour
          
         Debug.Log("Ο παίκτης επαναφέρθηκε στην αρχική θέση με " + playerHealth.CurrentLives + " ζωές.");
     }
+
+
 
 }

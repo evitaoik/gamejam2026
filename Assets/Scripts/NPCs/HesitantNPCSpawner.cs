@@ -1,15 +1,57 @@
 using UnityEngine;
 using System.Collections.Generic;
-public class StairNPCSpawner : MonoBehaviour
+public class HesitantNPCSpawner : MonoBehaviour
 {
-    [SerializeField] private StairNPC stairNPCPrefab;
+    [SerializeField] private HesitantNPC hesitantNPCPrefab;
     [SerializeField] private StairController stairController;
+    [SerializeField] private CameraController cameraController;
     [SerializeField] private int npcCount = 1;
     [SerializeField] private float minDistanceBetweenNPCs = 2f;
     [SerializeField] private float minVerticalDistanceBetweenNPCs = 3f;
 
-    private readonly List<StairNPC> spawnedNPCs = new();
-    public StairNPC[] ActiveNPCs => spawnedNPCs.ToArray();
+    private readonly List<HesitantNPC> spawnedNPCs = new();
+    public HesitantNPC[] ActiveNPCs {
+        get
+        {
+            RemoveDestroyedNPCs();
+            return spawnedNPCs.ToArray();
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (stairController != null)
+        {
+            stairController.StairCompleted += HandleStairCompleted;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (stairController != null)
+        {
+            stairController.StairCompleted -= HandleStairCompleted;
+        }
+    }
+
+    private void HandleStairCompleted()
+    {
+        RemoveDestroyedNPCs();
+        foreach (HesitantNPC npc in spawnedNPCs)
+        {
+            if (npc != null)
+            {
+                Destroy(npc.gameObject);
+            }
+        }
+        spawnedNPCs.Clear();
+        Debug.Log("Stair completed, all hesitant NPCs destroyed.");
+    }
+
+    private void RemoveDestroyedNPCs()
+    {
+        spawnedNPCs.RemoveAll(npc => npc == null);
+    }
 
     private void Start()
     {
@@ -29,6 +71,12 @@ public class StairNPCSpawner : MonoBehaviour
 
     private bool TrySpawnNPC()
     {
+        if (cameraController == null)
+        {
+            Debug.LogError("CameraController is not assigned");
+            return false;
+        }
+        
         StairLane selectedLane = stairController.GetRandomLane();
         Vector3 spawnPosition = selectedLane.GetRandomSpawnPosition();
 
@@ -38,9 +86,10 @@ public class StairNPCSpawner : MonoBehaviour
             return false; // Αν υπάρχει NPC κοντά, δεν spawnάρουμε νέο NPC
         }
 
-        StairNPC npc = Instantiate(stairNPCPrefab, spawnPosition, Quaternion.identity);
+        HesitantNPC npc = Instantiate(hesitantNPCPrefab, spawnPosition, Quaternion.identity);
 
         npc.SetAssignedLane(selectedLane);
+        npc.SetCameraController(cameraController);
 
         spawnedNPCs.Add(npc);
         return true;
@@ -49,7 +98,8 @@ public class StairNPCSpawner : MonoBehaviour
 
     private bool IsSpawnPositionValid(Vector3 spawnPosition)
     {
-        foreach (StairNPC npc in spawnedNPCs)
+        RemoveDestroyedNPCs();
+        foreach (HesitantNPC npc in spawnedNPCs)
         {
             float distance = Vector3.Distance(spawnPosition, npc.transform.position);
             if (distance < minDistanceBetweenNPCs)
@@ -58,7 +108,7 @@ public class StairNPCSpawner : MonoBehaviour
             }
         }
 
-        foreach (StairNPC npc in spawnedNPCs)
+        foreach (HesitantNPC npc in spawnedNPCs)
         {
             float yDistance = Mathf.Abs(spawnPosition.y - npc.transform.position.y);
             if (yDistance < minVerticalDistanceBetweenNPCs)

@@ -301,6 +301,7 @@ GameObject:
   - component: {fileID: 260380623}
   - component: {fileID: 260380622}
   - component: {fileID: 260380625}
+  - component: {fileID: 260380626}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -414,6 +415,49 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!114 &260380626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 260380621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33a510488cc26384ea9c0600441770b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrainEvents
+  CameraActivatedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  CameraDeactivatedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  BlendCreatedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  BlendFinishedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  CameraCutEvent:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  Brain: {fileID: 0}
+  BrainUpdatedEvent:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!137 &398823579 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -3209664662145982690, guid: 5fbea836f6b581545aecc779bd7bcb43, type: 3}
@@ -576,8 +620,8 @@ MonoBehaviour:
   laneChangeSpeed: 15
   laneJumpDuration: 0.5
   climbCycleDuration: 1.333
-  climbDistancePerCycle: 0.814
-  climbAnimationSpeed: 1
+  climbDistancePerCycle: 1.218
+  climbAnimationSpeed: 1.5
   ladderOutMoveSpeed: 1
   ladderOutForwardSpeed: 1
 --- !u!114 &1176195503
@@ -651,7 +695,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_00
+  firstChapterScene: Chapter_01
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
 MonoBehaviour:

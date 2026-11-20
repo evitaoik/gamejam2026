@@ -4,6 +4,8 @@ public class HesitantNPC : StairNPC
 {
     [SerializeField] private Animator animator;
     private static readonly int HitHash = Animator.StringToHash("Hit");
+    protected override bool DestroyWhenOutOfView => false;
+
     public override bool BlocksPlayer(float palyerY, float blockDistance)
     {
         float distanceToNPC = transform.position.y - palyerY;
