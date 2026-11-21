@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
+using Unity.Cinemachine;
 
 /*
  * Διαχειρίζεται τη φόρτωση και την εναλλαγή μεταξύ των Chapters του παιχνιδιού.
@@ -13,11 +14,35 @@ public class SceneLoader : MonoBehaviour
     [Header("Starting Chapter")]
     [SerializeField] private string firstChapterScene = "Chapter_01"; // Το πρώτο chapter που θα φορτωθεί. Προς το παρόν είναι το Chapter_01.
     public Chapter CurrentChapter { get; private set; } 
+    private CinemachineBrain cinemachineBrain;
+
     public bool IsLoading { get; private set; } // Καταγράφει αν γίνεται φόρτωση chapter.
     public event Action<Chapter> CurrentChapterChanged; // Event για την αλλαγή του τρέχοντος chapter. O GameManager ακούει αυτό το event.
 
     [Header("Chapter Transition Settings")]
     [SerializeField] private float chapterTransitionDelay = 1f; // Καθυστέρηση πριν την εναλλαγή chapter.
+
+    private void Awake()
+    {
+        Camera mainCamera = Camera.main;
+
+        if (mainCamera == null)
+        {
+            Debug.LogError("Main Camera was not found.", this);
+            return;
+        }
+
+        cinemachineBrain =
+            mainCamera.GetComponent<CinemachineBrain>();
+
+        if (cinemachineBrain == null)
+        {
+            Debug.LogError(
+                "CinemachineBrain was not found on Main Camera.",
+                this);
+        }
+    }
+
 
     private IEnumerator Start()
     {
@@ -74,6 +99,7 @@ public class SceneLoader : MonoBehaviour
         );
     }
 
+
     private IEnumerator SwitchToNextChapter()
     {
         string nextSceneName = CurrentChapter.NextChapterSceneName;
@@ -116,7 +142,7 @@ public class SceneLoader : MonoBehaviour
         CurrentChapter = nextChapter;
         CurrentChapterChanged?.Invoke(CurrentChapter); // Ειδοποιεί άλλα συστήματα για την αλλαγή του τρέχοντος chapter.
 
-        yield return new WaitForSeconds(chapterTransitionDelay); // Αναμονή 
+        yield return new WaitForSeconds(chapterTransitionDelay); // Αναμονή για το καθορισμένο διάστημα πριν την αφαίρεση της προηγούμενης σκηνής.
 
         // Αφαιρούμε την προηγούμενη Scene.
         string previousSceneName = previousChapter.gameObject.scene.name;
