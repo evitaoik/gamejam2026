@@ -1,0 +1,50 @@
+{
+  "format": "shiftlevel/1",
+  "id": "L2",
+  "name": "The Architect's Plans",
+  "player": [2, 1],
+  "terrain": [
+    "S..###.##.D.",
+    "...#S#.##...",
+    "S......S....",
+    "...#S#..#...",
+    ".#.###.##.#.",
+    "...###.##..."
+  ],
+  "objects": [
+    "..d......1..",
+    "......d..d..",
+    "..d...d.2d..",
+    "..d...d3....",
+    "..d...d..d..",
+    "..d...d..d.."
+  ],
+  "legend": {
+    "1": {"id": "mem2", "kind": "memory", "label": "Sketch of her dream gallery", "memory": true},
+    "2": {"id": "person1", "kind": "person", "label": "Colleague"},
+    "3": {"id": "plans", "kind": "item", "label": "Plans"},
+    "d": "drawer"
+  },
+  "hidden": [
+    {"id": "roll", "kind": "item", "label": "Roll of plans", "r": 1, "c": 1}
+  ],
+  "lines": [
+    {"id": "A", "axis": "col", "index": 2, "label": "your first column"},
+    {"id": "B", "axis": "col", "index": 6, "label": "your second column"},
+    {"id": "K", "axis": "col", "index": 9, "label": "colleague's column"},
+    {"id": "R2", "axis": "row", "index": 2, "start": 8, "end": 9},
+    {"id": "R5", "axis": "row", "index": 5, "start": 9}
+  ],
+  "switches": [
+    {"r": 0, "c": 0, "line": "R5", "dir": 1},
+    {"r": 1, "c": 4, "line": "A", "dir": 1, "name": "A (behind you)"},
+    {"r": 2, "c": 0, "line": "A", "dir": 1, "name": "A"},
+    {"r": 2, "c": 7, "line": "R2", "dir": 1},
+    {"r": 3, "c": 4, "line": "B", "dir": 1, "name": "B"}
+  ],
+  "rules": {
+    "responder": {"line": "K", "dir": 1},
+    "on_collect": {"plans": {"spawn": "roll"}}
+  },
+  "goal": {"type": "reach", "cell": [0, 10], "require": ["plans", "roll"]}
+}

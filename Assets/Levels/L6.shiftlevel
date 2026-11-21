@@ -1,0 +1,56 @@
+{
+  "format": "shiftlevel/1",
+  "id": "L6",
+  "name": "The Staircase",
+  "player": [5, 1],
+  "terrain": [
+    "#######.##P#",
+    ".#.####.##v#",
+    "....#.#.##v#",
+    "...SMD#.##v#",
+    "S.S.B...#...",
+    ".....#....S."
+  ],
+  "objects": [
+    ".......1....",
+    "2.3....d....",
+    ".ee..4.d....",
+    ".......d....",
+    ".......d.xx5",
+    "6..........."
+  ],
+  "legend": {
+    "1": {"id": "pOffice", "kind": "item", "label": "Painting of the office"},
+    "2": {"id": "pAtelier", "kind": "item", "label": "Painting of the atelier", "covered": true},
+    "3": {"id": "pUniversity", "kind": "item", "label": "Painting of the university"},
+    "4": {"id": "pHome", "kind": "item", "label": "Painting of the home"},
+    "5": {"id": "pGallery", "kind": "item", "label": "Painting of the gallery"},
+    "6": {"id": "basket", "kind": "follower", "label": "Cat"},
+    "d": "drawer",
+    "e": "easel",
+    "x": "crate"
+  },
+  "lines": [
+    {"id": "XC", "axis": "col", "index": 0, "start": 1, "end": 3, "label": "crossing column"},
+    {"id": "XR", "axis": "row", "index": 3, "start": 0, "end": 2, "label": "crossing row"},
+    {"id": "U", "axis": "row", "index": 2, "start": 1, "end": 3, "label": "easels"},
+    {"id": "K", "axis": "col", "index": 7, "start": 0, "end": 4, "label": "answering drawers"},
+    {"id": "G", "axis": "row", "index": 4, "start": 9, "end": 11, "label": "crates at the foot of the stairs"}
+  ],
+  "switches": [
+    {"r": 3, "c": 3, "line": "U", "dir": -1, "name": "Easels ←"},
+    {"r": 4, "c": 0, "line": "XC", "dir": 1, "name": "Crossing column ↓"},
+    {"r": 4, "c": 2, "line": "XR", "dir": 1, "name": "Crossing row →"},
+    {"r": 5, "c": 10, "line": "G", "dir": 1, "name": "Crates →"}
+  ],
+  "rules": {
+    "responder": {"line": "K", "dir": 1},
+    "followers": ["basket"],
+    "mats": {"basket": [3, 4]},
+    "brushes": [[4, 4]],
+    "door_after_strokes": 1,
+    "window_col": 1,
+    "stairs": {"require": ["pAtelier", "pUniversity", "pOffice", "pGallery", "pHome"], "cells": [[3, 10], [2, 10], [1, 10]]}
+  },
+  "goal": {"type": "reach", "cell": [0, 10]}
+}

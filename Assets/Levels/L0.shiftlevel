@@ -1,0 +1,39 @@
+{
+  "format": "shiftlevel/1",
+  "id": "L0",
+  "name": "The Staircase",
+  "player": [5, 4],
+  "terrain": [
+    "#######.##P#",
+    ".#.####.##.#",
+    ".....S#.##.#",
+    "......#.##.#",
+    "........#...",
+    ".....#....S."
+  ],
+  "objects": [
+    "............",
+    "............",
+    ".......1....",
+    "............",
+    ".......e.ee.",
+    ".......e...."
+  ],
+  "legend": {
+    "1": {"id": "memory2", "kind": "memory", "label": "Memory", "memory": true},
+    "e": "easel"
+  },
+  "lines": [
+    {"id": "R4", "axis": "row", "index": 4, "start": 9},
+    {"id": "C7", "axis": "col", "index": 7, "start": 2}
+  ],
+  "switches": [
+    {"r": 2, "c": 5, "line": "C7", "dir": 1},
+    {"r": 5, "c": 10, "line": "R4", "dir": 1}
+  ],
+  "rules": {
+    "door_after_strokes": 1,
+    "window_col": 1
+  },
+  "goal": {"type": "reach", "cell": [0, 10]}
+}

@@ -1,0 +1,14 @@
+{
+    "name": "ShiftHappens.Puzzles.Core",
+    "rootNamespace": "ShiftHappens.Puzzles",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

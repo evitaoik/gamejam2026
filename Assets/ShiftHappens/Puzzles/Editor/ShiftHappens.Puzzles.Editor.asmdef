@@ -1,0 +1,19 @@
+{
+    "name": "ShiftHappens.Puzzles.Editor",
+    "rootNamespace": "ShiftHappens.Puzzles.EditorTools",
+    "references": [
+        "ShiftHappens.Puzzles.Core",
+        "ShiftHappens.Puzzles"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
