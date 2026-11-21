@@ -185,6 +185,13 @@ public class StairController : MonoBehaviour
         }
         
         player.transform.position = hallwayEntryPoint.position;
+
+        Chapter currentChapter = GetComponentInParent<Chapter>();
+        if (currentChapter != null)
+        {
+            currentChapter.PlayerEnterHallwaySection();
+        }
+
         player.EnterHallwayMode(); // Αλλάζει τον παίκτη σε Hallway mode μετά την ολοκλήρωση της σκάλας
         Debug.Log("Player completed the stair");
 
