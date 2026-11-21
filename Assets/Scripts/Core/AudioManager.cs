@@ -10,9 +10,11 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private SFXLibrary sfxLibrary;
     [SerializeField] private MusicLibrary musicLibrary;
     [SerializeField] private AmbienceLibrary ambienceLibrary;
+    [SerializeField] private DialogueLibrary dialogueLibrary;
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource ambienceSource;
+    [SerializeField] private AudioSource dialogueSource;
     [SerializeField] private float fadeInDuration = 2f;
     [SerializeField] private float fadeOutDuration = 1f;
 
@@ -145,6 +147,23 @@ public class AudioManager : MonoBehaviour
         sfxSource.pitch = Random.Range(0.9f, 1.1f);
         sfxSource.PlayOneShot(clip, 1f);
         sfxSource.pitch = 1f;
+    }
+
+
+
+    //DIALOGUE METHODS
+    public void PlayDialogue(DialogueID id)
+    {
+        DialogueLibrary.DialogueEntry entry = dialogueLibrary.GetDialogue(id);
+        if (entry == null || entry.clip == null)
+        {
+            Debug.LogError("AudioClip is null");
+            return;
+        }
+
+        dialogueSource.clip = entry.clip[Random.Range(0, entry.clip.Count)];
+        dialogueSource.volume = entry.volume;
+        dialogueSource.PlayOneShot(dialogueSource.clip, dialogueSource.volume);
     }
 
 
