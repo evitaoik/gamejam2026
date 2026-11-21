@@ -28,6 +28,7 @@ public class AudioManager : MonoBehaviour
     }
 
     
+    //MUSIC METHODS
     public void FadeInMusic(MusicID id)
     {
         MusicLibrary.MusicEntry entry = musicLibrary.GetMusic(id);
@@ -107,4 +108,59 @@ public class AudioManager : MonoBehaviour
         audio.clip = null; // Αφαιρεί το clip μετά το σταμάτημα της μουσικής
         audio.volume = startVolume; 
     } 
+
+
+    //SFX METHODS
+    public void PlaySFX(SFXID id)
+    {
+        SFXLibrary.SFXEntry entry = sfxLibrary.GetSFX(id);
+        if (entry == null || entry.clip == null)
+        {
+            Debug.LogError("AudioClip is null");
+            return;
+        }
+
+        sfxSource.PlayOneShot(entry.clip, entry.volume);
+    }
+
+    public void PlayWalking()
+    {
+        AudioClip clip = sfxLibrary.Walking[Random.Range(0, sfxLibrary.Walking.Count)];
+        sfxSource.pitch = Random.Range(0.9f, 1.1f);
+        sfxSource.PlayOneShot(clip, 1f);
+        sfxSource.pitch = 1f;
+    }
+
+    public void PlayRunning()
+    {
+        AudioClip clip = sfxLibrary.Running[Random.Range(0, sfxLibrary.Running.Count)];
+        sfxSource.pitch = Random.Range(0.9f, 1.1f);
+        sfxSource.PlayOneShot(clip, 1f);
+        sfxSource.pitch = 1f;
+    }
+
+    public void PlayClimbing()
+    {
+        AudioClip clip = sfxLibrary.Climbing[Random.Range(0, sfxLibrary.Climbing.Count)];
+        sfxSource.pitch = Random.Range(0.9f, 1.1f);
+        sfxSource.PlayOneShot(clip, 1f);
+        sfxSource.pitch = 1f;
+    }
+
+
+    //AMBIENCE METHODS
+    public void PlayAmbience(AmbienceID id)
+    {
+        AmbienceLibrary.AmbienceEntry entry = ambienceLibrary.GetAmbience(id);
+        if (entry == null || entry.clip == null)
+        {
+            Debug.LogError("AudioClip is null");
+            return;
+        }
+
+        ambienceSource.clip = entry.clip;
+        ambienceSource.volume = entry.volume;
+        ambienceSource.loop = true;
+        ambienceSource.Play();
+    }
 }

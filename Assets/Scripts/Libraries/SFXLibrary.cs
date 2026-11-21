@@ -14,6 +14,10 @@ public class SFXLibrary : ScriptableObject
         public float volume = 1f;
     }
 
+    public List<AudioClip> Walking = new List<AudioClip>();
+    public List<AudioClip> Running = new List<AudioClip>();
+    public List<AudioClip> Climbing = new List<AudioClip>();
+
     [SerializeField] private SFXEntry[] sfx;
 
     public SFXEntry GetSFX(SFXID id)

@@ -12,24 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da13fe066aabbbf4a86abd64c959531d, type: 3}
   m_Name: SFX Library
   m_EditorClassIdentifier: 
-  win_sound: {fileID: 8300000, guid: b0913f0b0cffb024980d0328b0574fb0, type: 3}
-  lose_sound: {fileID: 8300000, guid: 3ed08632bb2b79b409f9c50cdb10260e, type: 3}
-  minkWalk:
-  - {fileID: 8300000, guid: 0dc0b437785a6644db634c31a4559bde, type: 3}
-  - {fileID: 8300000, guid: bba89e64bdc3c9f4ca12155e9396ae5b, type: 3}
-  - {fileID: 8300000, guid: c449681bca21c204ea2fe794a99d1988, type: 3}
-  minkSounWave: {fileID: 8300000, guid: ed3f55dece171c14abd7f7a5ed59c1c2, type: 3}
-  guardWalk:
-  - {fileID: 8300000, guid: e6a4e5fccefc7e544b3eda68a9e1c82a, type: 3}
-  - {fileID: 8300000, guid: b53ae9d58019ef1439c236f308a24c6f, type: 3}
-  - {fileID: 8300000, guid: 125839cd6af388643afdee6f3ee4440b, type: 3}
-  guardGrunt:
-  - {fileID: 8300000, guid: bcf90c845bf58184cb659998b16e0be6, type: 3}
-  - {fileID: 8300000, guid: bcc269b5f98ffd5408d3bd7aa0ebd386, type: 3}
-  - {fileID: 8300000, guid: 2e59a75587f005546b1f29950df25bea, type: 3}
-  guardAlert: {fileID: 8300000, guid: 79a22296e95566a49a5ad4c17976a193, type: 3}
-  caughtHit: {fileID: 8300000, guid: 18a08224c79a3c24584914f8b2605738, type: 3}
-  cageUnlock: {fileID: 8300000, guid: 7997e07c89f3ff94f810d46bc07ff301, type: 3}
-  eatHealth: {fileID: 8300000, guid: 0777396cd7d86e647b08ea968f61ea27, type: 3}
-  rescueStinger: {fileID: 8300000, guid: 6072b123e51f61d4d9d4c06916a11ef7, type: 3}
-  hide: {fileID: 8300000, guid: 48c893d221452b849bb193043bad902b, type: 3}
+  Walking:
+  - {fileID: 8300000, guid: 3015f2408200ccd4c9597817a86f0de3, type: 3}
+  - {fileID: 8300000, guid: c92fa368faa29e04aa915e4f4fd77661, type: 3}
+  - {fileID: 8300000, guid: f4879a09306cd8d44ba0af3982295337, type: 3}
+  - {fileID: 8300000, guid: 67ad42ce11652d742bdcbfcc236b5d18, type: 3}
+  - {fileID: 8300000, guid: 4c5e974861b14324f9b929cdb6490802, type: 3}
+  Running:
+  - {fileID: 8300000, guid: 6a34edfc3a76acf42af6912f28403061, type: 3}
+  Climbing:
+  - {fileID: 8300000, guid: 97922a64fba08dd449bab633b6369ba0, type: 3}
+  sfx:
+  - id: 0
+    clip: {fileID: 8300000, guid: 7e308cd7d3bff114384504f502ec8d54, type: 3}
+    volume: 1
