@@ -26,6 +26,11 @@ public class Chapter : MonoBehaviour
     [SerializeField] private GameObject puzzleSection;
     [SerializeField] private GameObject hallwaySection;
     [SerializeField] private StairController stairController;
+
+    [Header("Music")]
+    [SerializeField] private AudioClip stairMusic;
+    [SerializeField] private AudioClip puzzleMusic;
+
     private bool isCompleted; // Καταγράφει αν το κεφάλαιο έχει ολοκληρωθεί. 
 
     // Public properties
@@ -36,9 +41,17 @@ public class Chapter : MonoBehaviour
     public GameObject StairSection => stairSection;
     public GameObject PuzzleSection => puzzleSection;
     public GameObject HallwaySection => hallwaySection;
-    public bool IsCompleted => isCompleted;
+    public AudioClip StairMusic => stairMusic;
+    public AudioClip PuzzleMusic => puzzleMusic;
 
     public event Action<Chapter> ChapterCompleted; // Event για την ολοκλήρωση του κεφαλαίου.
+    public event Action<Chapter> PlayerEnterStair; // Event για την έναρξη της σκάλας.
+    public event Action<Chapter> PlayerEnterPuzzle; // Event για την έναρξη του παζλ.
+    public event Action<Chapter> PlayerEnterHallway; // Event για την έναρξη του διαδρόμου.
+
+    public void RaisePlayerEnteredStair() => PlayerEnterStair?.Invoke(this);
+    public void RaisePlayerEnteredPuzzle() => PlayerEnterPuzzle?.Invoke(this);
+    public void PlayerEnteredHallway() => PlayerEnterHallway?.Invoke(this);
 
     public void StartChapter(PlayerController player)
     {
@@ -51,10 +64,10 @@ public class Chapter : MonoBehaviour
         switch (startSection)
         {
             case ChapterStartSection.Puzzle:
-                StartPuzzleSection(player);
+                PlayerEnterPuzzleSection(player);
                 break;
             case ChapterStartSection.Stair:
-                StartStairSection(player);
+                PlayerEnterStairSection(player);
                 break;
             default:
                 Debug.LogError("Invalid start section: " + startSection);
@@ -63,7 +76,7 @@ public class Chapter : MonoBehaviour
         Debug.Log("Chapter started: " + chapterIndex + " | Start Section: " + startSection);
     }
 
-    private void StartPuzzleSection(PlayerController player)
+    private void PlayerEnterPuzzleSection(PlayerController player)
     {
         if (puzzleSection == null)
         {
@@ -83,9 +96,10 @@ public class Chapter : MonoBehaviour
 
         puzzleSection.SetActive(true);
         player.ChangeMode(PlayerMode.Puzzle);
+        RaisePlayerEnteredPuzzle();
     }
 
-    private void StartStairSection(PlayerController player)
+    private void PlayerEnterStairSection(PlayerController player)
     {
         if (stairController == null)
         {
@@ -102,8 +116,14 @@ public class Chapter : MonoBehaviour
         stairSection.SetActive(true);
         hallwaySection.SetActive(true);
         puzzleSection.SetActive(true);
-        
+
         stairController.StartStair(player);
+        RaisePlayerEnteredStair();
+    }
+
+    public void PlayerEnterHallwaySection()
+    {
+        PlayerEnteredHallway();
     }
 
     public void CompleteChapter()

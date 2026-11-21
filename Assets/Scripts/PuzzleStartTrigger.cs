@@ -20,7 +20,11 @@ public class PuzzleStartTrigger : MonoBehaviour
         
 
         hasTriggered = true;
-        cameraController.ShowPuzzleCamera(); // Εμφανίζει την κάμερα του puzzle
         player.ChangeMode(PlayerMode.Puzzle); // Αλλάζει τον παίκτη σε Puzzle mode όταν εισέρχεται στο puzzle
+        Chapter chapter = GetComponentInParent<Chapter>();
+        if (chapter != null)
+        {
+            chapter.RaisePlayerEnteredPuzzle();
+        }
     }
 }
