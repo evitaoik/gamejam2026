@@ -1,0 +1,46 @@
+{
+  "format": "shiftlevel/1",
+  "id": "L4",
+  "name": "The Atelier",
+  "player": [4, 3],
+  "terrain": [
+    "......#.....",
+    "............",
+    "......#.....",
+    "...S........",
+    "......#S....",
+    "..S...#....."
+  ],
+  "objects": [
+    "dd.kk..x..kk",
+    ".....EL1....",
+    "f.........kd",
+    "......K.....",
+    "x..........f",
+    "x...f....fxx"
+  ],
+  "legend": {
+    "1": {"id": "mem4", "kind": "memory", "label": "The old brush (under a sheet)", "memory": true, "covered": true},
+    "E": {"kind": "easel", "covered": true},
+    "K": {"kind": "canvas", "covered": true},
+    "L": {"kind": "lamp", "covered": true},
+    "d": "drawer",
+    "f": "furniture",
+    "k": "canvas",
+    "x": "crate"
+  },
+  "lines": [
+    {"id": "R1", "axis": "row", "index": 1, "start": 4, "end": 9, "label": "upper row"},
+    {"id": "R3", "axis": "row", "index": 3, "start": 5, "end": 10, "label": "lower row"},
+    {"id": "C8", "axis": "col", "index": 8, "label": "column of light"}
+  ],
+  "switches": [
+    {"r": 4, "c": 7, "line": "R1", "dir": 1, "name": "Upper row →"},
+    {"r": 5, "c": 2, "line": "R3", "dir": 1, "name": "Lower row →"},
+    {"r": 3, "c": 3, "line": "C8", "dir": 1, "name": "Light column ↓"}
+  ],
+  "rules": {
+    "window_col": 8
+  },
+  "goal": {"type": "spots", "spots": [{"r": 1, "c": 9, "kind": "easel"}, {"r": 3, "c": 9, "kind": "lamp"}]}
+}

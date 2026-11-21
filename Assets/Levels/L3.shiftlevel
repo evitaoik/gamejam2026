@@ -1,0 +1,47 @@
+{
+  "format": "shiftlevel/1",
+  "id": "L3",
+  "name": "The Living Room",
+  "player": [5, 5],
+  "terrain": [
+    "D#...#...M##",
+    ".....#S..B##",
+    "####D#..#.##",
+    ".S#....#...#",
+    "B........S..",
+    "M##......#.."
+  ],
+  "objects": [
+    "..f.........",
+    "..1k........",
+    "......ff....",
+    "......f..ff.",
+    "............",
+    "......23...."
+  ],
+  "legend": {
+    "1": {"id": "memory1", "kind": "memory", "label": "Memory", "memory": true},
+    "2": {"id": "follower1", "kind": "follower", "label": "Dirty dishes"},
+    "3": {"id": "follower2", "kind": "follower", "label": "Laundry basket"},
+    "f": "furniture",
+    "k": "canvas"
+  },
+  "lines": [
+    {"id": "R3", "axis": "row", "index": 3, "start": 8, "end": 10},
+    {"id": "C3", "axis": "col", "index": 3, "end": 1},
+    {"id": "R1", "axis": "row", "index": 1, "start": 2, "end": 4},
+    {"id": "C2", "axis": "col", "index": 2, "end": 1}
+  ],
+  "switches": [
+    {"r": 1, "c": 6, "line": "R1", "dir": 1},
+    {"r": 3, "c": 1, "line": "C2", "line2": "C3", "dir": 1},
+    {"r": 4, "c": 9, "line": "R3", "dir": 1}
+  ],
+  "rules": {
+    "followers": ["follower1", "follower2"],
+    "mats": {"follower1": [0, 9], "follower2": [5, 0]},
+    "brushes": [[1, 9], [4, 0]],
+    "door_after_strokes": 2
+  },
+  "goal": {"type": "reach", "cell": [0, 0]}
+}

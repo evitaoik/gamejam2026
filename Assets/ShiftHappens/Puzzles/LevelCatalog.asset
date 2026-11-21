@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9b6a2c4b102e6a44ac8aaec031f614a, type: 3}
+  m_Name: LevelCatalog
+  m_EditorClassIdentifier: ShiftHappens.Puzzles::ShiftHappens.Puzzles.LevelCatalog
+  levels:
+  - {fileID: -2810997087483816213, guid: ab6453c88679752459c23df86e532b9d, type: 3}
+  - {fileID: -2810997087483816213, guid: 7e5784a47a3173642be27976b0d51f99, type: 3}
+  - {fileID: -2810997087483816213, guid: 825c09430126be74ab4782f7c9488183, type: 3}
+  - {fileID: -2810997087483816213, guid: e7e189a2bd0f4df40b26a563e13c9e5a, type: 3}
+  - {fileID: -2810997087483816213, guid: 1f7072267929a4642a9fbba3b6534b33, type: 3}
+  - {fileID: -2810997087483816213, guid: 2cfdad0ac317a184aa1ad1a1b2254be2, type: 3}
+  - {fileID: -2810997087483816213, guid: fab7b841d7c4f044c9f4c93e97d91a10, type: 3}
+  solutions: {fileID: 4900000, guid: 6b1e253054d83624ba2c8121ec9a8019, type: 3}

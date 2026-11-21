@@ -1,0 +1,45 @@
+{
+  "format": "shiftlevel/1",
+  "id": "L1",
+  "name": "The Student Exhibition",
+  "player": [5, 1],
+  "terrain": [
+    "#S##D##.S.##",
+    "............",
+    "..SS........",
+    ".........S..",
+    ".......#....",
+    ".....####.##"
+  ],
+  "objects": [
+    ".......1....",
+    "eeeeee.e2eee",
+    "............",
+    "............",
+    "........e3e.",
+    ".........4.."
+  ],
+  "legend": {
+    "1": {"id": "sketchbook", "kind": "item", "label": "Sketchbook"},
+    "2": {"id": "person1", "kind": "person", "label": "Friend"},
+    "3": {"id": "person2", "kind": "person", "label": "Friend"},
+    "4": {"id": "memory1", "kind": "memory", "label": "Memory", "memory": true},
+    "e": "easel"
+  },
+  "lines": [
+    {"id": "R1", "axis": "row", "index": 1, "label": "upper row of easels"},
+    {"id": "C8", "axis": "col", "index": 8, "start": 3, "end": 4},
+    {"id": "R4", "axis": "row", "index": 4, "start": 8}
+  ],
+  "switches": [
+    {"r": 0, "c": 1, "line": "C8", "dir": -1},
+    {"r": 0, "c": 8, "line": "R1", "dir": 1, "name": "Upper easels → (back wall)"},
+    {"r": 2, "c": 2, "line": "R1", "dir": -1},
+    {"r": 2, "c": 3, "line": "R1", "dir": 1},
+    {"r": 3, "c": 9, "line": "R4", "dir": -1, "name": "Lower easels ←"}
+  ],
+  "rules": {
+    "on_collect": {"sketchbook": {"shifts": [["R1", -1], ["R1", -1], ["R4", -1]]}}
+  },
+  "goal": {"type": "reach", "cell": [0, 4], "require": ["sketchbook"]}
+}

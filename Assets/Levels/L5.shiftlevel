@@ -1,0 +1,53 @@
+{
+  "format": "shiftlevel/1",
+  "id": "L5",
+  "name": "The Night Before the Opening",
+  "player": [5, 6],
+  "terrain": [
+    "............",
+    ".###.######.",
+    ".#S...S...#.",
+    ".#...SSS....",
+    ".##.####.##.",
+    ".#...#....#."
+  ],
+  "objects": [
+    "1...........",
+    "...........2",
+    "...3.....4..",
+    "............",
+    "...x.......5",
+    "6..7...8.9.."
+  ],
+  "legend": {
+    "1": {"id": "memory1", "kind": "memory", "label": "Memory", "memory": true},
+    "2": {"id": "frame_hidden", "kind": "frame", "label": "Hidden frame"},
+    "3": {"id": "frame3", "kind": "frame", "label": "Frame 3"},
+    "4": {"id": "frame2", "kind": "frame", "label": "Frame 2"},
+    "5": {"id": "p2", "kind": "painting", "label": "Office plans"},
+    "6": {"id": "pm", "kind": "painting", "label": "Small fifth painting", "memory": true},
+    "7": {"id": "p3", "kind": "painting", "label": "Unfinished canvas"},
+    "8": {"id": "p1", "kind": "painting", "label": "University sketch"},
+    "9": {"id": "frame1", "kind": "frame", "label": "Frame 1"},
+    "x": "crate"
+  },
+  "lines": [
+    {"id": "WALL", "axis": "row", "index": 0, "label": "exhibition wall"},
+    {"id": "C0", "axis": "col", "index": 0},
+    {"id": "C11", "axis": "col", "index": 11},
+    {"id": "C3", "axis": "col", "index": 3, "start": 2}
+  ],
+  "switches": [
+    {"r": 2, "c": 2, "line": "C3", "dir": -1},
+    {"r": 2, "c": 6, "line": "C0", "line2": "C11", "dir": -1},
+    {"r": 3, "c": 5, "line": "WALL", "dir": -1},
+    {"r": 3, "c": 6, "line": "C0", "line2": "C11", "dir": 1},
+    {"r": 3, "c": 7, "line": "WALL", "dir": 1}
+  ],
+  "rules": {
+    "carry": true,
+    "drop": true,
+    "hang_adjacent": true
+  },
+  "goal": {"type": "frames", "frames": {"frame1": "p1", "frame2": "p2", "frame3": "p3"}, "memory_frame": "frame_hidden"}
+}
