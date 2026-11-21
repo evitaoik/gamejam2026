@@ -58,6 +58,19 @@ public class PlayerController : MonoBehaviour
         Debug.Log("Player mode changed to: " + currentMode);
     }    
 
+    public void EnterHallwayMode()
+    {
+        currentMode = PlayerMode.Hallway;
+        stairMovement.StopMovement(); // Σταματά την κίνηση στις σκάλες όταν μπαίνει στο Hallway mode
+
+        if (playerAnimationController != null)
+        {
+            playerAnimationController.ResetMovementAnimations(); // Επαναφέρει τις καταστάσεις animation του παίκτη
+        }
+
+        Debug.Log("Player mode changed to: " + currentMode);
+    }
+
     public void ChangeMode(PlayerMode newMode)
     {
         currentMode = newMode;
@@ -92,6 +105,7 @@ public class PlayerController : MonoBehaviour
     private void HandleHallwayMovement()
     {   
         Vector2 input = playerInputReader.HallwayMovement;
+      
         hallwayMovement.Move(input);
 
         if (playerAnimationController != null)
@@ -208,11 +222,21 @@ public class PlayerController : MonoBehaviour
         playerAnimationController.PlayerLadderOut();
     }
 
+    public void PrepareLadderOut()
+    {
+        stairMovement.StopMovement();
+        if (playerAnimationController != null)
+        {
+            playerAnimationController.SetClimbing(false);
+        }
+    }
+
     public void CompleteLadderOut()
     {
+        
         stairMovement.StopLadderOutMovement();
         stairMovement.CompleteStair();
-        Debug.Log("Player completed ladder out");
+        
     }
     // -----
 
