@@ -28,8 +28,8 @@ public class Chapter : MonoBehaviour
     [SerializeField] private StairController stairController;
 
     [Header("Music")]
-    [SerializeField] private AudioClip stairMusic;
-    [SerializeField] private AudioClip puzzleMusic;
+    [SerializeField] private MusicID stairMusic;
+    [SerializeField] private MusicID puzzleMusic;
 
     private bool isCompleted; // Καταγράφει αν το κεφάλαιο έχει ολοκληρωθεί. 
 
@@ -41,8 +41,8 @@ public class Chapter : MonoBehaviour
     public GameObject StairSection => stairSection;
     public GameObject PuzzleSection => puzzleSection;
     public GameObject HallwaySection => hallwaySection;
-    public AudioClip StairMusic => stairMusic;
-    public AudioClip PuzzleMusic => puzzleMusic;
+    public MusicID StairMusic => stairMusic;
+    public MusicID PuzzleMusic => puzzleMusic;
 
     public event Action<Chapter> ChapterCompleted; // Event για την ολοκλήρωση του κεφαλαίου.
     public event Action<Chapter> PlayerEnterStair; // Event για την έναρξη της σκάλας.

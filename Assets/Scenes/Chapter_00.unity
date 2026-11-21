@@ -140,6 +140,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4120012658185107216, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
+      propertyPath: stairMusic
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4120012658185107216, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
+      propertyPath: puzzleMusic
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4120012658185107216, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
       propertyPath: chapterIndex
       value: 0
       objectReference: {fileID: 0}
