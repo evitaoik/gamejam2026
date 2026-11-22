@@ -11,6 +11,9 @@
 //
 // Input is locked while an animation plays, so a fast player can never act on
 // a half-animated room (the logical state is always the source of truth).
+// The four move keys repeat while held: she keeps walking cell after cell until
+// the key is released or something stands in the way. Everything else (switch,
+// wait, undo, restart, hint) still needs one press per action.
 //
 // Keys:  arrows/WASD move · Space/Enter/E switch · Q wait · Z/Backspace undo ·
 //        R restart · H hint
@@ -43,9 +46,18 @@ namespace ShiftHappens.Puzzles
         public int LevelIndex => levelIndex;
         public LevelData Level { get; private set; }
 
+        /// <summary>
+        /// Off = the room is built and shown, but key presses are ignored.
+        /// A stand-alone test scene never touches this. Inside a Chapter the
+        /// bridge keeps it off until Felicity has walked onto the grid, and
+        /// turns it off again once the room is solved.
+        /// </summary>
+        public bool InputEnabled { get; set; } = true;
+
         private IPuzzleView View => view as IPuzzleView;
         private bool busy;      // an animation is playing
         private bool finished;  // the room is solved
+        private Cmd lastMove = Cmd.Up; // the move key pressed most recently
 
         private void Start()
         {
@@ -91,7 +103,11 @@ namespace ShiftHappens.Puzzles
 
         private void Update()
         {
-            if (busy || Session == null) return;
+            // Runs even while an animation plays, so a change of direction in
+            // the middle of a step is remembered for the next one.
+            TrackLastMove();
+
+            if (busy || Session == null || !InputEnabled) return;
 
             // Undo and restart are checked before 'finished' on purpose: after
             // solving, the player can still step back and try for the memory.
@@ -101,51 +117,99 @@ namespace ShiftHappens.Puzzles
             if (finished) return;
             if (Pressed(Cmd.Hint)) { View.ShowHint(Session.Hint()); return; }
 
-            char? action = ReadAction();
-            if (action.HasValue) StartCoroutine(Act(action.Value));
+            char? action = ReadAction(out bool freshPress);
+            if (action.HasValue) StartCoroutine(Act(action.Value, freshPress));
         }
 
         // The logic step is instant (Session.Do); only the View takes time. busy
         // is raised for the length of the animation so input during it is
         // dropped, not queued. A queue would let the player run several moves
         // ahead of what is on screen, which is confusing in a puzzle.
-        private IEnumerator Act(char action)
+        //
+        // With a move key held the next step starts from inside this loop, on
+        // the frame the previous one ends. Going back through Update() would
+        // leave her standing still for one frame on every cell, and the walk
+        // would look like a stutter instead of one continuous movement.
+        private IEnumerator Act(char action, bool freshPress)
         {
-            var outcome = Session.Do(action);
-            if (!outcome.accepted)
+            while (true)
             {
-                View.PlayBlocked(action);
-                yield break;
-            }
-            busy = true;
-            yield return View.Animate(outcome.before, outcome.after, outcome.events);
-            busy = false;
+                var outcome = Session.Do(action);
+                if (!outcome.accepted)
+                {
+                    // Only a real key press gets the "blocked" feedback. A key
+                    // that is simply still held against a wall would otherwise
+                    // fire it on every frame.
+                    if (freshPress) View.PlayBlocked(action);
+                    break;
+                }
+                busy = true;
+                yield return View.Animate(outcome.before, outcome.after, outcome.events);
 
-            if (Session.IsSolved)
-            {
-                finished = true;
-                bool memory = Session.engine.MemoriesFound(Session.Current);
-                View.ShowSolved(memory);
-                Solved?.Invoke(Level.id, memory);
+                if (Session.IsSolved)
+                {
+                    finished = true;
+                    bool memory = Session.engine.MemoriesFound(Session.Current);
+                    View.ShowSolved(memory);
+                    Solved?.Invoke(Level.id, memory);
+                    break;
+                }
+
+                char? next = InputEnabled ? HeldMove() : null;
+                if (!next.HasValue) break;
+                action = next.Value;
+                freshPress = false;
             }
+            busy = false;
         }
 
         // ------------------------------------------------------------- input
         private enum Cmd { Up, Down, Left, Right, Press, Wait, Undo, Restart, Hint }
 
-        private char? ReadAction()
+        private static readonly Cmd[] MoveCmds = { Cmd.Up, Cmd.Down, Cmd.Left, Cmd.Right };
+
+        // freshPress tells Act() whether the key went down on this frame or was
+        // already held from an earlier step.
+        private char? ReadAction(out bool freshPress)
         {
-            if (Pressed(Cmd.Up)) return PuzzleEngine.MoveUp;
-            if (Pressed(Cmd.Down)) return PuzzleEngine.MoveDown;
-            if (Pressed(Cmd.Left)) return PuzzleEngine.MoveLeft;
-            if (Pressed(Cmd.Right)) return PuzzleEngine.MoveRight;
+            freshPress = true;
             if (Pressed(Cmd.Press)) return PuzzleEngine.Press;
             if (Pressed(Cmd.Wait)) return PuzzleEngine.Wait;
+
+            char? move = HeldMove();
+            if (move.HasValue) freshPress = Pressed(lastMove);
+            return move;
+        }
+
+        private void TrackLastMove()
+        {
+            foreach (var c in MoveCmds)
+                if (Pressed(c)) lastMove = c;
+        }
+
+        // With two move keys down the one pressed last wins, so tapping a new
+        // direction while still holding the old one turns her right away.
+        private char? HeldMove()
+        {
+            if (Held(lastMove)) return ToAction(lastMove);
+            foreach (var c in MoveCmds)
+                if (Held(c)) return ToAction(c);
             return null;
         }
 
-        // wasPressedThisFrame / GetKeyDown: one action per key press, no auto
-        // repeat when a key is held. Every move in a puzzle should be a decision.
+        private static char ToAction(Cmd move)
+        {
+            switch (move)
+            {
+                case Cmd.Up: return PuzzleEngine.MoveUp;
+                case Cmd.Down: return PuzzleEngine.MoveDown;
+                case Cmd.Left: return PuzzleEngine.MoveLeft;
+                default: return PuzzleEngine.MoveRight;
+            }
+        }
+
+        // Pressed = went down on this frame (wasPressedThisFrame / GetKeyDown),
+        // Held = is down right now. Only the move keys are ever asked for Held.
         // The keyboard is read directly instead of through the project's
         // PlayerInputSystem actions, so the puzzle works in a bare test scene.
         // When the puzzle moves into the Chapters this is the place to switch
@@ -169,6 +233,20 @@ namespace ShiftHappens.Puzzles
                 default: return false;
             }
         }
+
+        private static bool Held(Cmd k)
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return false;
+            switch (k)
+            {
+                case Cmd.Up: return kb.upArrowKey.isPressed || kb.wKey.isPressed;
+                case Cmd.Down: return kb.downArrowKey.isPressed || kb.sKey.isPressed;
+                case Cmd.Left: return kb.leftArrowKey.isPressed || kb.aKey.isPressed;
+                case Cmd.Right: return kb.rightArrowKey.isPressed || kb.dKey.isPressed;
+                default: return false;
+            }
+        }
 #else
         private static bool Pressed(Cmd k)
         {
@@ -183,6 +261,18 @@ namespace ShiftHappens.Puzzles
                 case Cmd.Undo: return Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.Backspace);
                 case Cmd.Restart: return Input.GetKeyDown(KeyCode.R);
                 case Cmd.Hint: return Input.GetKeyDown(KeyCode.H);
+                default: return false;
+            }
+        }
+
+        private static bool Held(Cmd k)
+        {
+            switch (k)
+            {
+                case Cmd.Up: return Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W);
+                case Cmd.Down: return Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S);
+                case Cmd.Left: return Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A);
+                case Cmd.Right: return Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D);
                 default: return false;
             }
         }
