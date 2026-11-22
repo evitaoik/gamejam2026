@@ -8,4 +8,9 @@ public class PlayerAudio : MonoBehaviour
     {
         AudioManager.Instance.PlayWalking();
     }
+    public void ClimbingSound()
+    {
+        AudioManager.Instance.PlayClimbing();
+    }
 }
+

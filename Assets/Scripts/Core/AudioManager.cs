@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Audio;
 using System.Collections;
+using System.Collections.Generic;
 
 public class AudioManager : MonoBehaviour
 {
@@ -17,6 +18,14 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioSource dialogueSource;
     [SerializeField] private float fadeInDuration = 2f;
     [SerializeField] private float fadeOutDuration = 1f;
+
+    [Header("Movement SFX Variation")]
+    [SerializeField] private int avoidPreviousSFX = 2;
+
+    private List<AudioClip> recentWalkingClips = new List<AudioClip>();
+    private List<AudioClip> recentRunningClips = new List<AudioClip>();
+    private List<AudioClip> recentClimbingClips = new List<AudioClip>();
+
 
     private void Awake()
     {
@@ -109,10 +118,50 @@ public class AudioManager : MonoBehaviour
         audio.Stop();
         audio.clip = null; // Αφαιρεί το clip μετά το σταμάτημα της μουσικής
         audio.volume = startVolume; 
-    } 
+    }
 
 
     //SFX METHODS
+
+
+    // Randomd Selection / Exceptions of previous hits
+    private AudioClip GetRandomClip(
+    List<AudioClip> clips,
+    List<AudioClip> recentClips)
+    {
+        if (clips == null || clips.Count == 0)
+            return null;
+
+        List<AudioClip> availableClips = clips.FindAll(
+            clip => clip != null && !recentClips.Contains(clip)
+        );
+
+        if (availableClips.Count == 0)
+        {
+            recentClips.Clear();
+
+            availableClips = clips.FindAll(
+                clip => clip != null
+            );
+        }
+
+        if (availableClips.Count == 0)
+            return null;
+
+        AudioClip selectedClip = availableClips[
+            Random.Range(0, availableClips.Count)
+        ];
+
+        recentClips.Add(selectedClip);
+
+        while (recentClips.Count > avoidPreviousSFX)
+        {
+            recentClips.RemoveAt(0);
+        }
+
+        return selectedClip;
+    }
+
     public void PlaySFX(SFXID id)
     {
         SFXLibrary.SFXEntry entry = sfxLibrary.GetSFX(id);
@@ -127,15 +176,28 @@ public class AudioManager : MonoBehaviour
 
     public void PlayWalking()
     {
-        AudioClip clip = sfxLibrary.Walking[Random.Range(0, sfxLibrary.Walking.Count)];
+        AudioClip clip = GetRandomClip(
+            sfxLibrary.Walking,
+            recentWalkingClips
+        );
+
+        if (clip == null) return;
+
         sfxSource.pitch = Random.Range(0.9f, 1.1f);
         sfxSource.PlayOneShot(clip, 1f);
         sfxSource.pitch = 1f;
     }
 
+
     public void PlayRunning()
     {
-        AudioClip clip = sfxLibrary.Running[Random.Range(0, sfxLibrary.Running.Count)];
+        AudioClip clip = GetRandomClip(
+            sfxLibrary.Running,
+            recentRunningClips
+        );
+
+        if (clip == null) return;
+
         sfxSource.pitch = Random.Range(0.9f, 1.1f);
         sfxSource.PlayOneShot(clip, 1f);
         sfxSource.pitch = 1f;
@@ -143,7 +205,13 @@ public class AudioManager : MonoBehaviour
 
     public void PlayClimbing()
     {
-        AudioClip clip = sfxLibrary.Climbing[Random.Range(0, sfxLibrary.Climbing.Count)];
+        AudioClip clip = GetRandomClip(
+            sfxLibrary.Climbing,
+            recentClimbingClips
+        );
+
+        if (clip == null) return;
+
         sfxSource.pitch = Random.Range(0.9f, 1.1f);
         sfxSource.PlayOneShot(clip, 1f);
         sfxSource.pitch = 1f;

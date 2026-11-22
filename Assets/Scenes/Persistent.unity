@@ -858,7 +858,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxLives: 100
   damageCooldown: 2
-  enableFlashing: 0
+  enableFlashing: 1
   playerRenderers:
   - {fileID: 615622267}
   - {fileID: 1128427732}
@@ -882,7 +882,7 @@ MonoBehaviour:
   laneJumpDuration: 0.5
   climbCycleDuration: 1.333
   climbDistancePerCycle: 1.218
-  climbAnimationSpeed: 1.5
+  climbAnimationSpeed: 1.31
   ladderOutMoveSpeed: 1
   ladderOutForwardSpeed: 1
 --- !u!114 &1176195503
@@ -909,7 +909,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 674c7e436d0e58e429fd5b2be36a7a8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHallwayMovement
-  hallwayMoveSpeed: 2
+  hallwayMoveSpeed: 3
   hallwayRotationSpeed: 5
 --- !u!1 &1206232187
 GameObject:
@@ -1081,6 +1081,7 @@ MonoBehaviour:
   dialogueSource: {fileID: 1401802724}
   fadeInDuration: 2
   fadeOutDuration: 1
+  avoidPreviousSFX: 2
 --- !u!4 &1208262486
 Transform:
   m_ObjectHideFlags: 0

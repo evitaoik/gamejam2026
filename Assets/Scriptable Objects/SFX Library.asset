@@ -21,7 +21,10 @@ MonoBehaviour:
   Running:
   - {fileID: 8300000, guid: 6a34edfc3a76acf42af6912f28403061, type: 3}
   Climbing:
-  - {fileID: 8300000, guid: 97922a64fba08dd449bab633b6369ba0, type: 3}
+  - {fileID: 8300000, guid: dc2e86a37fff147458d02eefb79af22c, type: 3}
+  - {fileID: 8300000, guid: 779f03f1c4a0ed04fa04b6a33bc511b4, type: 3}
+  - {fileID: 8300000, guid: cac682d27c1a7fe4eb2129c97b3a0764, type: 3}
+  - {fileID: 8300000, guid: 77ab23aba5b66cb4dbfd3d27965f586e, type: 3}
   sfx:
   - id: 0
     clip: {fileID: 8300000, guid: 7e308cd7d3bff114384504f502ec8d54, type: 3}
