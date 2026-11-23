@@ -91,6 +91,7 @@ public class GameManager : MonoBehaviour
     {
         if (AudioManager.Instance != null)
         {
+            AudioManager.Instance.StopMusicTransitions();
             AudioManager.Instance.FadeInMusic(chapter.PuzzleMusic);
         }
     }
@@ -99,7 +100,7 @@ public class GameManager : MonoBehaviour
     {
         if (AudioManager.Instance != null)
         {
-            AudioManager.Instance.FadeOutMusic();
+            //AudioManager.Instance.FadeOutMusic();
         }
     }
 
