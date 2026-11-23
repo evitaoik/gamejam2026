@@ -33,7 +33,7 @@ public static class PuzzleChapterSetupMenu
     // 12 x 6 grid of 1.6 m cells, and Unity's FBX import mirrors X, hence the
     // half turn. Cell (0,0) is the back-left cell as the player sees the room.
     private const float CellSize = 1.6f;
-    private static readonly Vector3 Cell00 = new Vector3(8.8f, 0f, -4.2f);
+    private static readonly Vector3 Cell00 = new Vector3(8.8f, 0f, -4.0f);
 
     // key, model path, footprint (cells), max height (cells, 0 = free).
     // A null path is a reminder line: the kind exists in the levels but has
@@ -174,6 +174,36 @@ public static class PuzzleChapterSetupMenu
         string where = room != null ? $"fitted on '{room.name}'" : "no room model found, placed at the puzzle section's origin";
         Debug.Log($"Puzzle added to Chapter {chapter.ChapterIndex}: level index {levelIndex}, {where}. " +
                   "Check the grid gizmo against the room and move the Puzzle object if it is off.", puzzleObject);
+    }
+
+    // Where the team's triggers sit, measured in cells of the puzzle grid. The
+    // level file decides on which cell she starts; this shows which cell is
+    // next to the hallway entrance, so the two can be kept together.
+    [MenuItem("Shift Happens/Log Trigger Cells Of Selected Chapter")]
+    public static void LogTriggerCells()
+    {
+        Chapter chapter = FindChapter();
+        var view = chapter != null ? chapter.GetComponentInChildren<RoomPuzzleView>(true) : null;
+        if (view == null)
+        {
+            EditorUtility.DisplayDialog("Trigger Cells",
+                "Select a Chapter that already has a puzzle (Add Puzzle To Selected Chapter).", "OK");
+            return;
+        }
+
+        var report = new System.Text.StringBuilder($"Chapter {chapter.ChapterIndex}, positions as (row, column) on the grid:\n");
+        foreach (var trigger in chapter.GetComponentsInChildren<Collider>(true))
+        {
+            if (!trigger.isTrigger) continue;
+            Vector3 local = view.transform.InverseTransformPoint(trigger.bounds.center);
+            report.AppendLine($"  {trigger.name}: ({-local.z:0.0}, {local.x:0.0})");
+        }
+        if (chapter.ExitPoint != null)
+        {
+            Vector3 local = view.transform.InverseTransformPoint(chapter.ExitPoint.position);
+            report.AppendLine($"  Exit_Point: ({-local.z:0.0}, {local.x:0.0})");
+        }
+        Debug.Log(report.ToString(), view);
     }
 
     // The selected object's Chapter, or the only Chapter in the open scenes.

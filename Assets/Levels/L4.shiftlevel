@@ -2,7 +2,7 @@
   "format": "shiftlevel/1",
   "id": "L4",
   "name": "The Atelier",
-  "player": [4, 3],
+  "player": [3, 0],
   "terrain": [
     "......#.....",
     "............",

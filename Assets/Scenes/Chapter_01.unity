@@ -432,7 +432,7 @@ Transform:
   m_GameObject: {fileID: 1126035042}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.00000004371139, z: -0, w: -1}
-  m_LocalPosition: {x: -3.4100003, y: 10.35, z: 3.2999997}
+  m_LocalPosition: {x: -3.41, y: 10.35, z: 3.1}
   m_LocalScale: {x: 1.6, y: 1.6, z: 1.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -453,7 +453,7 @@ MonoBehaviour:
   chapter: {fileID: 614908202}
   puzzle: {fileID: 1126035046}
   view: {fileID: 1126035047}
-  completeChapterOnSolve: 1
+  completeChapterOnSolve: 0
   completeDelay: 1
 --- !u!114 &1126035045
 MonoBehaviour:

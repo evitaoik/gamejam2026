@@ -64,8 +64,14 @@ namespace ShiftHappens.Puzzles
         public event Action<bool> AvatarWalking;
         /// <summary>One puzzle event was just shown (a line shifted, something was collected...).</summary>
         public event Action<PuzzleEvent> EventShown;
-        /// <summary>The player tried something that is not allowed.</summary>
-        public event Action Blocked;
+        /// <summary>
+        /// One accepted action is about to be shown: the room before it and
+        /// after it. For listeners that need more than the event list says,
+        /// e.g. which object lost its sheet or landed on its spot.
+        /// </summary>
+        public event Action<PuzzleState, PuzzleState> StepShown;
+        /// <summary>The player tried something that is not allowed. The argument is the action she tried.</summary>
+        public event Action<char> Blocked;
         /// <summary>A hint was asked for: the next action, or null when off the solution path.</summary>
         public event Action<char?> Hinted;
 
@@ -271,6 +277,7 @@ namespace ShiftHappens.Puzzles
             // Sounds and reactions first, so a shifting line is heard as it
             // starts to move and not after it has stopped.
             foreach (var e in events) EventShown?.Invoke(e);
+            StepShown?.Invoke(before, after);
 
             var from = new Dictionary<int, Vector3>();
             var to = new Dictionary<int, Vector3>();
@@ -310,7 +317,7 @@ namespace ShiftHappens.Puzzles
             ShowInstant(after); // always end exactly on the logical state
         }
 
-        public void PlayBlocked(char action) => Blocked?.Invoke();
+        public void PlayBlocked(char action) => Blocked?.Invoke(action);
 
         public void ShowHint(char? nextAction)
         {
