@@ -159,7 +159,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
             case PuzzleEventType.EventShift:
             case PuzzleEventType.Responder:
             case PuzzleEventType.Workers:
-                AudioManager.Instance.PlaySFX(SFXID.LineMovement);
+                AudioManager.Instance.PlayLineMoving()
+;
                 break;
         }
     }
