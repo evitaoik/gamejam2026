@@ -100,7 +100,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // Both callers of PlayerEnterPuzzle put her in Puzzle mode just before
         // raising the event. Transition is the one mode in which PlayerController
         // does not move her, which is what the grid needs.
-        player.ChangeMode(PlayerMode.Transition);
+        //player.ChangeMode(PlayerMode.Transition);
 
         // A CharacterController that is on overrides direct changes to the
         // transform, and it would also collide with the puzzle furniture.
@@ -122,16 +122,17 @@ public class ChapterPuzzleBridge : MonoBehaviour
         yield return new WaitForSeconds(completeDelay);
         ReleasePlayer();
 
-        if (completeChapterOnSolve)
-        {
-            // She stays in Transition: the next Chapter's StartChapter decides
-            // her mode (and, for a stair start, her position).
-            chapter.CompleteChapter();
-        }
-        else
-        {
-            player.ChangeMode(PlayerMode.Puzzle);
-        }
+        // if (completeChapterOnSolve)
+        // {
+        //     // She stays in Transition: the next Chapter's StartChapter decides
+        //     // her mode (and, for a stair start, her position).
+        //     chapter.CompleteChapter();
+        // }
+        // else
+        // {
+        //     player.ChangeMode(PlayerMode.Puzzle);
+        // }
+        chapter.PlayerEnteredHallway();
     }
 
     private void ReleasePlayer()
