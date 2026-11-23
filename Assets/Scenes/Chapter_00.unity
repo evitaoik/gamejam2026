@@ -332,8 +332,124 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2455600421424165277, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
   m_PrefabInstance: {fileID: 546543242}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1336578969
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1336578971}
+  - component: {fileID: 1336578970}
+  m_Layer: 0
+  m_Name: BackgroundPropSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1336578970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1336578969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3080e77b68b77c0408d90c70179e951c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackgroundPropSpawner
+  propPrefabs:
+  - {fileID: 1305066139850781572, guid: b784e4c25ef8eb74f9108e51e8b4c605, type: 3}
+  - {fileID: 1377831975735360683, guid: eee5621fa138e634d9f44223b66ece05, type: 3}
+  - {fileID: 678581105601267919, guid: 4cb557214746cac4482c867456595791, type: 3}
+  spawnAreaSize: {x: 100, y: 50, z: 50}
+  spawnInterval: 2
+  initialSpawnCount: 15
+  minFallSpeed: 1.5
+  maxFallSpeed: 3.5
+  minRotationSpeed: 20
+  maxRotationSpeed: 90
+  minScaleMultiplier: 0.7
+  maxScaleMultiplier: 1.5
+--- !u!4 &1336578971
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1336578969}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 48.2, y: 10, z: 47.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1923563018
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1923563020}
+  - component: {fileID: 1923563019}
+  m_Layer: 0
+  m_Name: BackgroundPropSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1923563019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923563018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3080e77b68b77c0408d90c70179e951c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackgroundPropSpawner
+  propPrefabs:
+  - {fileID: 1305066139850781572, guid: b784e4c25ef8eb74f9108e51e8b4c605, type: 3}
+  - {fileID: 1377831975735360683, guid: eee5621fa138e634d9f44223b66ece05, type: 3}
+  - {fileID: 678581105601267919, guid: 4cb557214746cac4482c867456595791, type: 3}
+  spawnAreaSize: {x: 300, y: 50, z: 100}
+  spawnInterval: 2
+  initialSpawnCount: 15
+  minFallSpeed: 1.5
+  maxFallSpeed: 3.5
+  minRotationSpeed: 20
+  maxRotationSpeed: 90
+  minScaleMultiplier: 0.7
+  maxScaleMultiplier: 1.5
+--- !u!4 &1923563020
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923563018}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -156.8, y: 10, z: 4.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 546543242}
+  - {fileID: 1923563020}
+  - {fileID: 1336578971}
