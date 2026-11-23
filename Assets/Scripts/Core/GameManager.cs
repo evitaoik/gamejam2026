@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private SceneLoader sceneLoader;
     [SerializeField] private PlayerController player;
+    [SerializeField] private CameraController cameraController;
     private Chapter currentChapter;
 
     private void OnEnable() // Καλείται όταν το GameObject ενεργοποιείται. Συνδέει το GameManager με το SceneLoader.

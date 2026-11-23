@@ -17,13 +17,16 @@ public class PuzzleStartTrigger : MonoBehaviour
             Debug.LogWarning("CameraController is not assigned");
             return;
         }
+        cameraController.ShowPuzzleCamera();
         
 
         hasTriggered = true;
         player.ChangeMode(PlayerMode.Puzzle); // Αλλάζει τον παίκτη σε Puzzle mode όταν εισέρχεται στο puzzle
+
         Chapter chapter = GetComponentInParent<Chapter>();
         if (chapter != null)
         {
+            
             chapter.RaisePlayerEnteredPuzzle();
         }
     }

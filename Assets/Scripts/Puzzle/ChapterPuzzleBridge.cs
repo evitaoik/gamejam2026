@@ -12,9 +12,9 @@ using ShiftHappens.Puzzles;
  * What it does, in order:
  *   1. The room is built as soon as the scene loads, but its keys are off.
  *   2. Chapter raises PlayerEnterPuzzle (from StartChapter or PuzzleStartTrigger).
- *      The bridge takes the player away from PlayerController by switching her to
- *      Transition mode, turns her CharacterController off and hands her transform
- *      to the view. She walks onto the start cell and the puzzle keys go on.
+ *      She is in Puzzle mode at that point and stays in it for the whole puzzle.
+ *      The bridge turns her CharacterController off and hands her transform to
+ *      the view. She walks onto the start cell and the puzzle keys go on.
  *   3. While the puzzle runs, the view moves her one cell at a time. The bridge
  *      only forwards "walking / not walking" to her animator and plays sounds.
  *   4. PuzzleController raises Solved. The bridge gives the player back in
@@ -125,9 +125,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         playing = true;
 
         // Both callers of PlayerEnterPuzzle put her in Puzzle mode just before
-        // raising the event. Transition is the one mode in which PlayerController
-        // does not move her, which is what the grid needs.
-        player.ChangeMode(PlayerMode.Transition);
+        // raising the event, and she stays in it. PlayerController does not
+        // move her in Puzzle mode, so the grid is the only thing that does.
 
         // A CharacterController that is on overrides direct changes to the
         // transform, and it would also collide with the puzzle furniture.
@@ -152,16 +151,17 @@ public class ChapterPuzzleBridge : MonoBehaviour
 
         if (completeChapterOnSolve)
         {
-            // She stays in Transition: the next Chapter's StartChapter decides
+            // She stays in Puzzle mode: the next Chapter's StartChapter decides
             // her mode (and, for a stair start, her position).
             chapter.CompleteChapter();
         }
         else
         {
-            // From the door on it is the team's hallway again: their exit
-            // trigger switches the camera, their complete trigger ends the
-            // Chapter. Nothing of that is repeated here.
+            // From the door on it is the hallway again. The Chapter is told so
+            // (music and camera follow from that), the exit trigger and the
+            // complete trigger of the Chapter do the rest.
             player.EnterHallwayMode();
+            chapter.PlayerEnteredHallway();
         }
     }
 
@@ -237,15 +237,15 @@ public class ChapterPuzzleBridge : MonoBehaviour
     {
         if (AudioManager.Instance == null) return;
 
-        // The SFX library has one puzzle sound so far. Every kind of line
-        // movement uses it; add cases here as the audio team adds SFXIDs.
+        // Every kind of line movement uses the same sound for now; add cases
+        // here as the audio team adds more.
         switch (puzzleEvent.type)
         {
             case PuzzleEventType.Shift:
             case PuzzleEventType.EventShift:
             case PuzzleEventType.Responder:
             case PuzzleEventType.Workers:
-                AudioManager.Instance.PlaySFX(SFXID.LineMovement);
+                AudioManager.Instance.PlayLineMoving();
                 break;
         }
     }
