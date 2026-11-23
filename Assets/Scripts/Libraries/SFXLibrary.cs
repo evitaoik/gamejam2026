@@ -17,6 +17,7 @@ public class SFXLibrary : ScriptableObject
     public List<AudioClip> Walking = new List<AudioClip>();
     public List<AudioClip> Running = new List<AudioClip>();
     public List<AudioClip> Climbing = new List<AudioClip>();
+    public List<AudioClip> LineMoving= new List<AudioClip>();
 
     [SerializeField] private SFXEntry[] sfx;
 

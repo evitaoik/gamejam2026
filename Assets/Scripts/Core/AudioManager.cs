@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Audio;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -7,17 +6,30 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
+    [Header("Audio Libraries")]
     [SerializeField] private MixerManager audioMixer;
     [SerializeField] private SFXLibrary sfxLibrary;
     [SerializeField] private MusicLibrary musicLibrary;
     [SerializeField] private AmbienceLibrary ambienceLibrary;
     [SerializeField] private DialogueLibrary dialogueLibrary;
+
+    [Header("Audio Sources")]
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioSource musicSource;
+    [SerializeField] private AudioSource secondaryMusicSource;
+    [SerializeField] private AudioSource thirdMusicSource;
     [SerializeField] private AudioSource ambienceSource;
     [SerializeField] private AudioSource dialogueSource;
+
+    [Header("Music Settings")]
     [SerializeField] private float fadeInDuration = 2f;
-    [SerializeField] private float fadeOutDuration = 1f;
+
+    private Coroutine mainMusicCoroutine;
+    private Coroutine secondaryMusicCoroutine;
+    private Coroutine thirdMusicCoroutine;
+    private Coroutine fadeOutCoroutine;
+
+    private MusicLibrary.MusicEntry currentMusicEntry;
 
     [Header("Movement SFX Variation")]
     [SerializeField] private int avoidPreviousSFX = 2;
@@ -25,7 +37,7 @@ public class AudioManager : MonoBehaviour
     private List<AudioClip> recentWalkingClips = new List<AudioClip>();
     private List<AudioClip> recentRunningClips = new List<AudioClip>();
     private List<AudioClip> recentClimbingClips = new List<AudioClip>();
-
+    private List<AudioClip> recentLineMovingClips = new List<AudioClip>();
 
     private void Awake()
     {
@@ -34,90 +46,293 @@ public class AudioManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
 
-    
-    //MUSIC METHODS
+
+
+    // MUSIC METHODS
+
     public void FadeInMusic(MusicID id)
     {
         MusicLibrary.MusicEntry entry = musicLibrary.GetMusic(id);
-        if (entry == null || entry.clip == null)
+
+        if (entry == null || entry.mainStem == null)
         {
-            Debug.LogError("AudioClip is null");
+            Debug.LogError("Music entry or main stem is missing!");
             return;
         }
 
-        if (musicSource.clip == entry.clip && musicSource.isPlaying)
+        if (musicSource == null ||
+            secondaryMusicSource == null ||
+            thirdMusicSource == null)
+        {
+            Debug.LogError("One or more music AudioSources are missing!");
             return;
-        
-        StopAllCoroutines();
+        }
+
+        if (musicSource.clip == entry.mainStem &&
+            musicSource.isPlaying &&
+            currentMusicEntry == entry)
+        {
+            return;
+        }
+
+        StopMusicTransitions();
+
+        currentMusicEntry = entry;
+
         musicSource.Stop();
-        musicSource.clip = entry.clip;
-        musicSource.volume = entry.volume;
+        secondaryMusicSource.Stop();
+        thirdMusicSource.Stop();
+
+        // MAIN STEM
+        musicSource.clip = entry.mainStem;
+        musicSource.volume = 0f;
         musicSource.Play();
-        StartCoroutine(FadeInCoroutine(musicSource, fadeInDuration));
-        // Για τεστ απλά ξεκινάει τη μουσική αμέσως χωρίς fade in
-        Debug.Log("Fading in music");
+
+        // SECONDARY STEM
+        if (entry.secondaryStem != null)
+        {
+            secondaryMusicSource.clip = entry.secondaryStem;
+            secondaryMusicSource.volume = 0f;
+            secondaryMusicSource.Play();
+
+            secondaryMusicCoroutine = StartCoroutine(
+                DelayedStemFade(
+                    entry.secondaryStemDelay,
+                    entry.secondaryStemVolume,
+                    entry.secondaryStemFadeDuration,
+                    secondaryMusicSource
+                )
+            );
+        }
+        else
+        {
+            secondaryMusicSource.clip = null;
+        }
+
+        // THIRD STEM
+        if (entry.thirdStem != null)
+        {
+            thirdMusicSource.clip = entry.thirdStem;
+            thirdMusicSource.volume = 0f;
+            thirdMusicSource.Play();
+
+            thirdMusicCoroutine = StartCoroutine(
+                DelayedStemFade(
+                    entry.thirdStemDelay,
+                    entry.thirdStemVolume,
+                    entry.thirdStemFadeDuration,
+                    thirdMusicSource
+                )
+            );
+        }
+        else
+        {
+            thirdMusicSource.clip = null;
+        }
+
+        // MAIN STEM FADE IN
+        mainMusicCoroutine = StartCoroutine(
+            FadeVolume(
+                musicSource,
+                entry.volume,
+                fadeInDuration
+            )
+        );
+
+        Debug.Log("Music started: " + id);
     }
+
+
+    // MUSIC FADE OUT
 
     public void FadeOutMusic()
     {
-        Debug.Log("Fading out music");
-        StopAllCoroutines();
-        // Για τεστ απλά σταματάει τη μουσική αμέσως χωρίς fade out
-        StartCoroutine(FadeOutCoroutine(musicSource, fadeOutDuration));
+        if (currentMusicEntry == null)
+            return;
 
+        StopMusicTransitions();
+
+        fadeOutCoroutine = StartCoroutine(FadeOutMusicSequence());
     }
 
-    private IEnumerator FadeInCoroutine(AudioSource audio, float fadeDuration)
+    private IEnumerator FadeOutMusicSequence()
     {
-        Debug.Log("Fading in music over " + fadeDuration + " seconds.");
-        float targetVolume  = audio.volume;
-        audio.volume = 0f;
+        // All three stems start fading simultaneously.
 
-        // Ensure fadeDuration is positive to avoid division by zero
-        if (fadeDuration <= 0f)
+        Coroutine mainFade = StartCoroutine(
+            FadeVolume(
+                musicSource,
+                0f,
+                currentMusicEntry.mainStemFadeOutDuration
+            )
+        );
+
+        Coroutine secondaryFade = StartCoroutine(
+            FadeVolume(
+                secondaryMusicSource,
+                0f,
+                currentMusicEntry.secondaryStemFadeOutDuration
+            )
+        );
+
+        Coroutine thirdFade = StartCoroutine(
+            FadeVolume(
+                thirdMusicSource,
+                0f,
+                currentMusicEntry.thirdStemFadeOutDuration
+            )
+        );
+
+        // Wait for all fades to finish.
+
+        yield return mainFade;
+        yield return secondaryFade;
+        yield return thirdFade;
+
+        // Stop all stems.
+
+        musicSource.Stop();
+        secondaryMusicSource.Stop();
+        thirdMusicSource.Stop();
+
+        musicSource.clip = null;
+        secondaryMusicSource.clip = null;
+        thirdMusicSource.clip = null;
+
+        currentMusicEntry = null;
+        fadeOutCoroutine = null;
+
+        Debug.Log("All music stems faded out and stopped.");
+    }
+
+
+
+    // DELAYED STEM FADE IN
+
+    private IEnumerator DelayedStemFade(
+        float delay,
+        float targetVolume,
+        float fadeDuration,
+        AudioSource audioSource)
+    {
+        yield return new WaitForSeconds(delay);
+
+        yield return FadeVolume(
+            audioSource,
+            targetVolume,
+            fadeDuration
+        );
+    }
+
+    // GENERAL VOLUME FADE
+
+
+    private IEnumerator FadeVolume(
+        AudioSource audio,
+        float targetVolume,
+        float duration)
+    {
+        float startVolume = audio.volume;
+
+        if (duration <= 0f)
         {
-            audio.volume = targetVolume; 
+            audio.volume = targetVolume;
             yield break;
         }
 
-        while (audio.volume < targetVolume)
+        float elapsed = 0f;
+
+        while (elapsed < duration)
         {
-            audio.volume = Mathf.Min(targetVolume, audio.volume + targetVolume * Time.deltaTime / fadeDuration);
-            yield return null; // Wait for next frame
+            elapsed += Time.deltaTime;
+
+            audio.volume = Mathf.Lerp(
+                startVolume,
+                targetVolume,
+                Mathf.Clamp01(elapsed / duration)
+            );
+
+            yield return null;
         }
 
         audio.volume = targetVolume;
-        Debug.Log("Music fade-in complete.");
     }
 
-    private IEnumerator FadeOutCoroutine(AudioSource audio, float fadeDuration)
+
+
+    // MANUAL STEM VOLUME CONTROL
+
+    public void SetSecondaryStemVolume(
+        float targetVolume,
+        float duration = 1f)
     {
-        Debug.Log("Fading out music over " + fadeDuration + " seconds.");
-        float startVolume = audio.volume;
-
-        // Ensure fadeDuration is positive to avoid division by zero
-        if (fadeDuration <= 0f)
+        if (secondaryMusicCoroutine != null)
         {
-            audio.volume = 0f;
-            audio.Stop();
-            audio.volume = startVolume; 
-            yield break;
+            StopCoroutine(secondaryMusicCoroutine);
+            secondaryMusicCoroutine = null;
         }
 
-        while (audio.volume > 0f)
+        secondaryMusicCoroutine = StartCoroutine(
+            FadeVolume(
+                secondaryMusicSource,
+                Mathf.Clamp01(targetVolume),
+                duration
+            )
+        );
+    }
+
+    public void SetThirdStemVolume(
+        float targetVolume,
+        float duration = 1f)
+    {
+        if (thirdMusicCoroutine != null)
         {
-            audio.volume = Mathf.Max(0f, audio.volume - startVolume * Time.deltaTime / fadeDuration);
-            yield return null; // Wait for next frame
+            StopCoroutine(thirdMusicCoroutine);
+            thirdMusicCoroutine = null;
         }
 
-        audio.volume = 0f;
-        audio.Stop();
-        audio.clip = null; // Αφαιρεί το clip μετά το σταμάτημα της μουσικής
-        audio.volume = startVolume; 
+        thirdMusicCoroutine = StartCoroutine(
+            FadeVolume(
+                thirdMusicSource,
+                Mathf.Clamp01(targetVolume),
+                duration
+            )
+        );
+    }
+
+
+    // STOP MUSIC TRANSITIONS
+
+    private void StopMusicTransitions()
+    {
+        if (mainMusicCoroutine != null)
+        {
+            StopCoroutine(mainMusicCoroutine);
+            mainMusicCoroutine = null;
+        }
+
+        if (secondaryMusicCoroutine != null)
+        {
+            StopCoroutine(secondaryMusicCoroutine);
+            secondaryMusicCoroutine = null;
+        }
+
+        if (thirdMusicCoroutine != null)
+        {
+            StopCoroutine(thirdMusicCoroutine);
+            thirdMusicCoroutine = null;
+        }
+
+        if (fadeOutCoroutine != null)
+        {
+            StopCoroutine(fadeOutCoroutine);
+            fadeOutCoroutine = null;
+        }
     }
 
 
@@ -208,6 +423,21 @@ public class AudioManager : MonoBehaviour
         AudioClip clip = GetRandomClip(
             sfxLibrary.Climbing,
             recentClimbingClips
+        );
+
+        if (clip == null) return;
+
+        sfxSource.pitch = Random.Range(0.9f, 1.1f);
+        sfxSource.PlayOneShot(clip, 1f);
+        sfxSource.pitch = 1f;
+    }
+
+
+    public void PlayLineMoving()
+    {
+        AudioClip clip = GetRandomClip(
+            sfxLibrary.LineMoving,
+            recentLineMovingClips
         );
 
         if (clip == null) return;
