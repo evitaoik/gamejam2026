@@ -812,7 +812,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   currentMode: 2
-  puzzleMovement: {fileID: 1176195500}
   stairMovement: {fileID: 1176195502}
   hallwayMovement: {fileID: 1176195504}
   playerInputReader: {fileID: 1176195503}
@@ -1162,7 +1161,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_00
+  firstChapterScene: Chapter_01
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
 MonoBehaviour:
@@ -1178,6 +1177,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   sceneLoader: {fileID: 1368620330}
   player: {fileID: 1176195498}
+  cameraController: {fileID: 0}
 --- !u!1 &1401802723
 GameObject:
   m_ObjectHideFlags: 0

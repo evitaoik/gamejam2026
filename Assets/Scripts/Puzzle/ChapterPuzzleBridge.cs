@@ -132,6 +132,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // {
         //     player.ChangeMode(PlayerMode.Puzzle);
         // }
+        player.EnterHallwayMode();
         chapter.PlayerEnteredHallway();
     }
 

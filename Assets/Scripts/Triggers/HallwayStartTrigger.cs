@@ -4,7 +4,8 @@ public class HallwayStartTrigger : MonoBehaviour
 {
     [SerializeField] private CameraController cameraController;
     [SerializeField] private Transform secondHallwayCameraAnchor;
-    private bool hasTriggered;
+    
+    [SerializeField] private bool hasTriggered;
     private void OnTriggerEnter(Collider other)
     {
         if (hasTriggered) return;
