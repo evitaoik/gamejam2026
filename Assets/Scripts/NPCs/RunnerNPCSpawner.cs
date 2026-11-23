@@ -15,6 +15,8 @@ public class RunnerNPCSpawner : MonoBehaviour
 
     [Header("Spawn Position Settings")]
     [SerializeField] private float spawnDistanceBehindPlayer = 5f;
+    [SerializeField] private float spawnZOffset = 0.5f;
+    [SerializeField] private float minSpawnDistBetweenRunners = 1.5f;
 
     [Header("Spawn Limit Settings")]
     [SerializeField] private int maxActiveRunners = 3;
@@ -87,7 +89,7 @@ public class RunnerNPCSpawner : MonoBehaviour
             return false;
         }
 
-        spawnPosition = new Vector3(selectedLane.transform.position.x, spawnY, selectedLane.transform.position.z);  
+        spawnPosition = new Vector3(selectedLane.transform.position.x, spawnY, selectedLane.transform.position.z - spawnZOffset);  
 
 
         return true;
