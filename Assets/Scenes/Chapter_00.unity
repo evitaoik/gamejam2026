@@ -219,7 +219,7 @@ MonoBehaviour:
   drawFloor: 0
   drawBlockedCells: 1
   moveSeconds: 0.18
-  avatarSpeed: 2
+  avatarSpeed: 5
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0
