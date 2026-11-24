@@ -171,6 +171,9 @@ MonoBehaviour:
   view: {fileID: 288124421}
   completeChapterOnSolve: 0
   completeDelay: 1
+  stepOutCells: 1
+  closeRoomBehindHer: 1
+  logEvents: 1
 --- !u!114 &288124419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -217,7 +220,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShiftHappens.Puzzles::ShiftHappens.Puzzles.RoomPuzzleView
   art: {fileID: 11400000, guid: 19d9da70d4a0db44b85447e8f886a1c2, type: 2}
   drawFloor: 0
-  drawBlockedCells: 1
+  drawBlockedCells: 0
+  hideObstaclesOnModelFurniture: 1
+  modelFurnitureCells: 000000000100000003000000040000000a0000000b00000022000000230000003b0000003c00000040000000450000004600000047000000
   moveSeconds: 0.18
   avatarSpeed: 2
   turnSpeed: 1080

@@ -5,7 +5,9 @@
 //
 // How it differs from DebugGridView:
 //   * objects are models from a PuzzleArtSet; whatever has no model yet is
-//     still a coloured cube, so half-finished rooms stay playable,
+//     still a coloured cube, so half-finished rooms stay playable. A plain
+//     obstacle is left out while it stands where the room model already has
+//     furniture (see modelFurnitureCells and HiddenInFurniture),
 //   * the player is not a capsule made here. The game hands over its own
 //     player object with AttachAvatar() and takes it back with DetachAvatar().
 //     While attached, this view is the only thing that moves her: one cell per
@@ -32,6 +34,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace ShiftHappens.Puzzles
 {
@@ -47,6 +50,14 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Draw a low dark slab on blocked cells, so the player can read where she cannot walk. " +
                  "Turn off once the room model has furniture standing on those cells.")]
         [SerializeField] private bool drawBlockedCells = true;
+        [Tooltip("Hide a plain obstacle (easel, drawer, crate, canvas, furniture, lamp) while it stands " +
+                 "on a cell where the room model already has a piece of furniture. Things the player " +
+                 "has to see, such as items, memories, people and anything under a sheet, are always shown.")]
+        [FormerlySerializedAs("hideCubesOnModelFurniture")]
+        [SerializeField] private bool hideObstaclesOnModelFurniture = true;
+        [Tooltip("Cells (row * 12 + column) on which the room model has furniture. Filled by " +
+                 "Shift Happens > Find Furniture In Room Models; do not edit by hand.")]
+        [SerializeField] private List<int> modelFurnitureCells = new List<int>();
 
         [Header("Movement")]
         [Tooltip("Seconds for a step in which she does not walk herself (a line shifting, " +
@@ -88,6 +99,8 @@ namespace ShiftHappens.Puzzles
         private readonly Dictionary<int, GameObject> objectViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> sheets = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> frameContentViews = new Dictionary<int, GameObject>();
+        private readonly HashSet<int> obstacleObjects = new HashSet<int>(); // may be hidden in model furniture
+        private HashSet<int> furnitureLookup;                         // modelFurnitureCells, for quick tests
         private Transform avatar;           // the game's player, while attached
         private float avatarFloorY;         // her world height when she was handed over
         private GameObject exitMarker;      // tile on the exit cell, red or green
@@ -278,6 +291,7 @@ namespace ShiftHappens.Puzzles
                 var o = level.objects[i];
                 var go = CreateObject(o, out float height);
                 objectViews[i] = go;
+                if (IsPlainObstacle(o)) obstacleObjects.Add(i);
 
                 if (o.covered)
                 {
@@ -310,7 +324,7 @@ namespace ShiftHappens.Puzzles
             {
                 Cell cell = engine.Find(state, kv.Key);
                 bool inRoom = cell.r >= 0;
-                kv.Value.SetActive(inRoom);
+                kv.Value.SetActive(inRoom && !HiddenInFurniture(kv.Key, cell));
                 if (inRoom) kv.Value.transform.localPosition = CellToLocal(cell);
             }
             foreach (var kv in sheets)
@@ -356,6 +370,11 @@ namespace ShiftHappens.Puzzles
                 {
                     from[kv.Key] = CellToLocal(a);
                     to[kv.Key] = CellToLocal(b);
+                    // An obstacle that was hidden inside a piece of furniture slides
+                    // out of it instead of popping up at the end of the step.
+                    // One that slides into furniture stays visible until then;
+                    // ShowInstant hides it once it has arrived.
+                    if (!HiddenInFurniture(kv.Key, b)) kv.Value.SetActive(true);
                 }
             }
 
@@ -528,6 +547,39 @@ namespace ShiftHappens.Puzzles
         // ------------------------------------------------------------ helpers
         private static Vector3 CellToLocal(Cell cell, float y = 0f) => new Vector3(cell.c, y, -cell.r);
 
+        // True when the object is a plain obstacle and the room model already
+        // shows a piece of furniture on that cell. Drawing both would put a
+        // second desk or crate inside the room's own, so the model alone is
+        // shown. The rules do not change: the object is still there for the
+        // puzzle, and it is shown again as soon as a line moves it off.
+        private bool HiddenInFurniture(int objectIndex, Cell cell)
+        {
+            if (!hideObstaclesOnModelFurniture || !obstacleObjects.Contains(objectIndex)) return false;
+            if (furnitureLookup == null) furnitureLookup = new HashSet<int>(modelFurnitureCells);
+            return furnitureLookup.Contains(cell.r * LevelData.Cols + cell.c);
+        }
+
+        // Objects that only stand in the way. Everything else carries meaning
+        // the player needs to read: something to pick up, a person to talk to,
+        // a sheet that the light will lift, a frame waiting for its painting,
+        // or a follower trailing behind her.
+        private static bool IsPlainObstacle(ObjectDef o)
+        {
+            if (o.covered || o.memory || o.hidden) return false;
+            switch (o.kind)
+            {
+                case ObjectKinds.Easel:
+                case ObjectKinds.Drawer:
+                case ObjectKinds.Crate:
+                case ObjectKinds.Canvas:
+                case ObjectKinds.Furniture:
+                case ObjectKinds.Lamp:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         private static Color TerrainColor(char t)
         {
             switch (t)
@@ -597,6 +649,8 @@ namespace ShiftHappens.Puzzles
             objectViews.Clear();
             sheets.Clear();
             frameContentViews.Clear();
+            obstacleObjects.Clear();
+            furnitureLookup = null;
         }
     }
 }
