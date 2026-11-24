@@ -20,6 +20,20 @@ using ShiftHappens.Puzzles;
  *       ChapterPuzzleBridge, all wired up. The level is chosen from the
  *       Chapter's index (Chapter 1 -> L1).
  *
+ *   Shift Happens > Find Furniture In Room Models
+ *       Opens every Chapter scene that has a puzzle, looks at the room model
+ *       from above and writes down on which grid cells it has furniture. The
+ *       puzzle view then leaves out a plain obstacle (drawer, crate, easel,
+ *       canvas, chair, lamp) that stands on such a cell, so the room's own
+ *       desk or shelf is seen instead of a second one inside it. Run it again
+ *       whenever a room model changes.
+ *
+ *   Shift Happens > Log Trigger Cells Of Selected Chapter
+ *       Prints where the Chapter's triggers and its exit point are, measured
+ *       in cells of the puzzle grid. Handy when choosing the start cell or the
+ *       exit cell of a level: the start should be next to the trigger she
+ *       enters through, the exit next to the one that starts the hallway.
+ *
  * This file lives here and not in the puzzle package's own Editor folder
  * because it needs both the puzzle types and the game's Chapter type, and
  * only the default editor assembly can see both.
@@ -33,7 +47,7 @@ public static class PuzzleChapterSetupMenu
     // 12 x 6 grid of 1.6 m cells, and Unity's FBX import mirrors X, hence the
     // half turn. Cell (0,0) is the back-left cell as the player sees the room.
     private const float CellSize = 1.6f;
-    private static readonly Vector3 Cell00 = new Vector3(8.8f, 0f, -4.2f);
+    private static readonly Vector3 Cell00 = new Vector3(8.8f, 0f, -4.0f);
 
     // key, model path, footprint (cells), max height (cells, 0 = free).
     // A null path is a reminder line: the kind exists in the levels but has
@@ -154,7 +168,12 @@ public static class PuzzleChapterSetupMenu
         var v = new SerializedObject(view);
         v.FindProperty("art").objectReferenceValue = art;
         v.FindProperty("drawFloor").boolValue = room == null; // no model, no floor: draw one
+        // The room models already have furniture standing on the blocked cells.
+        // A slab drawn on top of it only adds clutter, so the view marks those
+        // cells itself only when there is no model to do it.
+        v.FindProperty("drawBlockedCells").boolValue = room == null;
         v.ApplyModifiedPropertiesWithoutUndo();
+        if (room != null) StoreFurnitureCells(view, room);
 
         var c = new SerializedObject(controller);
         c.FindProperty("catalog").objectReferenceValue = catalog;
@@ -174,6 +193,166 @@ public static class PuzzleChapterSetupMenu
         string where = room != null ? $"fitted on '{room.name}'" : "no room model found, placed at the puzzle section's origin";
         Debug.Log($"Puzzle added to Chapter {chapter.ChapterIndex}: level index {levelIndex}, {where}. " +
                   "Check the grid gizmo against the room and move the Puzzle object if it is off.", puzzleObject);
+    }
+
+    [MenuItem("Shift Happens/Find Furniture In Room Models")]
+    public static void FindFurnitureInAllChapters()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var setup = EditorSceneManager.GetSceneManagerSetup();
+
+        var report = new System.Text.StringBuilder("Furniture found in the room models:\n");
+        foreach (string guid in AssetDatabase.FindAssets("Chapter_ t:Scene", new[] { "Assets/Scenes" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var view = Object.FindFirstObjectByType<RoomPuzzleView>(FindObjectsInactive.Include);
+            var chapter = view != null ? view.GetComponentInParent<Chapter>(true) : null;
+            Transform room = chapter != null ? FindRoomModel(chapter) : null;
+            if (room == null) continue;
+
+            report.AppendLine(StoreFurnitureCells(view, room));
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
+        Debug.Log(report.ToString());
+    }
+
+    // How the room model is read. A vertical ray goes down through a few points
+    // of every cell; where it meets a surface between the two heights below the
+    // point is above the floor, i.e. on a piece of furniture. A cell counts when
+    // enough of its points are, so a chair leg or a cable on the floor does not
+    // make a whole cell furniture. Heights are in cells (1 cell = 1.6 m).
+    private const float FurnitureMinHeight = 0.15f;
+    private const float FurnitureMaxHeight = 1.40f;
+    private const int FurnitureMinPoints = 3;
+    private static readonly Vector2[] SamplePoints =
+    {
+        new Vector2(0f, 0f),
+        new Vector2(-0.28f, -0.28f), new Vector2(0.28f, -0.28f),
+        new Vector2(-0.28f, 0.28f),  new Vector2(0.28f, 0.28f),
+        new Vector2(0f, -0.3f), new Vector2(0f, 0.3f),
+        new Vector2(-0.3f, 0f), new Vector2(0.3f, 0f),
+    };
+
+    // Measures the room model, stores the cells on the view and returns one
+    // line per Chapter with a small map of what was found.
+    private static string StoreFurnitureCells(RoomPuzzleView view, Transform room)
+    {
+        const int rows = LevelData.Rows, cols = LevelData.Cols;
+        var hits = new int[rows * cols, SamplePoints.Length];
+
+        // Every triangle of the model, moved into the grid's own space, so a
+        // cell is the square around (column, -row) and up is +Y.
+        Matrix4x4 toGrid = view.transform.worldToLocalMatrix;
+        foreach (var filter in room.GetComponentsInChildren<MeshFilter>(true))
+        {
+            Mesh mesh = filter.sharedMesh;
+            if (mesh == null || filter.transform.IsChildOf(view.transform)) continue;
+            Matrix4x4 m = toGrid * filter.transform.localToWorldMatrix;
+            Vector3[] vertices = mesh.vertices;
+            for (int i = 0; i < vertices.Length; i++) vertices[i] = m.MultiplyPoint3x4(vertices[i]);
+            int[] triangles = mesh.triangles;
+            for (int t = 0; t < triangles.Length; t += 3)
+                MarkTriangle(vertices[triangles[t]], vertices[triangles[t + 1]], vertices[triangles[t + 2]], hits);
+        }
+
+        var cells = new List<int>();
+        for (int cell = 0; cell < rows * cols; cell++)
+        {
+            int points = 0;
+            for (int p = 0; p < SamplePoints.Length; p++) if (hits[cell, p] > 0) points++;
+            if (points >= FurnitureMinPoints) cells.Add(cell);
+        }
+
+        var v = new SerializedObject(view);
+        var list = v.FindProperty("modelFurnitureCells");
+        list.arraySize = cells.Count;
+        for (int i = 0; i < cells.Count; i++) list.GetArrayElementAtIndex(i).intValue = cells[i];
+        v.ApplyModifiedPropertiesWithoutUndo();
+
+        // The map has one line per row: F = furniture in the model, . = free.
+        var map = new System.Text.StringBuilder();
+        for (int r = 0; r < rows; r++)
+        {
+            map.Append("    ");
+            for (int c = 0; c < cols; c++) map.Append(cells.Contains(r * cols + c) ? 'F' : '.');
+            map.Append('\n');
+        }
+        return $"  {view.gameObject.scene.name} ({room.name}): {cells.Count} cell(s)\n{map}";
+    }
+
+    // Records which sample points of which cells the triangle lies above the
+    // floor at. Only the cells under the triangle's outline are looked at.
+    private static void MarkTriangle(Vector3 a, Vector3 b, Vector3 c, int[,] hits)
+    {
+        float minY = Mathf.Min(a.y, b.y, c.y), maxY = Mathf.Max(a.y, b.y, c.y);
+        if (maxY < FurnitureMinHeight || minY > FurnitureMaxHeight) return;
+
+        // Cell (r, col) covers x in [col - 0.5, col + 0.5] and z in [-r - 0.5, -r + 0.5].
+        int c0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x, c.x) + 0.5f));
+        int c1 = Mathf.Min(LevelData.Cols - 1, Mathf.FloorToInt(Mathf.Max(a.x, b.x, c.x) + 0.5f));
+        int r0 = Mathf.Max(0, Mathf.FloorToInt(-Mathf.Max(a.z, b.z, c.z) + 0.5f));
+        int r1 = Mathf.Min(LevelData.Rows - 1, Mathf.FloorToInt(-Mathf.Min(a.z, b.z, c.z) + 0.5f));
+
+        for (int r = r0; r <= r1; r++)
+        {
+            for (int col = c0; col <= c1; col++)
+            {
+                for (int p = 0; p < SamplePoints.Length; p++)
+                {
+                    float x = col + SamplePoints[p].x, z = -r + SamplePoints[p].y;
+                    if (HeightOnTriangle(a, b, c, x, z, out float y) &&
+                        y >= FurnitureMinHeight && y <= FurnitureMaxHeight)
+                        hits[r * LevelData.Cols + col, p]++;
+                }
+            }
+        }
+    }
+
+    // Height of the triangle above the point (x, z), when the point lies under it.
+    private static bool HeightOnTriangle(Vector3 a, Vector3 b, Vector3 c, float x, float z, out float y)
+    {
+        y = 0f;
+        float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+        if (Mathf.Abs(d) < 1e-6f) return false; // seen edge-on from above: a wall face
+        float u = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d;
+        float w = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d;
+        if (u < 0f || w < 0f || u + w > 1f) return false;
+        y = u * a.y + w * b.y + (1f - u - w) * c.y;
+        return true;
+    }
+
+    // Where the team's triggers sit, measured in cells of the puzzle grid. The
+    // level file decides on which cell she starts; this shows which cell is
+    // next to the hallway entrance, so the two can be kept together.
+    [MenuItem("Shift Happens/Log Trigger Cells Of Selected Chapter")]
+    public static void LogTriggerCells()
+    {
+        Chapter chapter = FindChapter();
+        var view = chapter != null ? chapter.GetComponentInChildren<RoomPuzzleView>(true) : null;
+        if (view == null)
+        {
+            EditorUtility.DisplayDialog("Trigger Cells",
+                "Select a Chapter that already has a puzzle (Add Puzzle To Selected Chapter).", "OK");
+            return;
+        }
+
+        var report = new System.Text.StringBuilder($"Chapter {chapter.ChapterIndex}, positions as (row, column) on the grid:\n");
+        foreach (var trigger in chapter.GetComponentsInChildren<Collider>(true))
+        {
+            if (!trigger.isTrigger) continue;
+            Vector3 local = view.transform.InverseTransformPoint(trigger.bounds.center);
+            report.AppendLine($"  {trigger.name}: ({-local.z:0.0}, {local.x:0.0})");
+        }
+        if (chapter.ExitPoint != null)
+        {
+            Vector3 local = view.transform.InverseTransformPoint(chapter.ExitPoint.position);
+            report.AppendLine($"  Exit_Point: ({-local.z:0.0}, {local.x:0.0})");
+        }
+        Debug.Log(report.ToString(), view);
     }
 
     // The selected object's Chapter, or the only Chapter in the open scenes.

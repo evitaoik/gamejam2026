@@ -129,15 +129,18 @@ namespace ShiftHappens.Puzzles.EditorTools
 
         // ---------------------------------------------------------------- one scene per level, room-model layout
         // Every room uses the same layout as level0.fbx, measured from that model:
-        // the floor is 19.2 wide (x from -9.6 to 9.6), the back wall is at z = -5,
-        // so one cell is 1.6 x 1.6. The door in the back wall is exactly over
+        // the floor is 19.2 wide (x from -9.6 to 9.6) and one tile is 1.6 x 1.6.
+        // The tile joints run through the model's origin in both directions, so
+        // the grid is centred on it: six columns each side, three rows each side,
+        // and the first row's centre is at z = -4.0 (the back wall starts at -4.8).
+        // The door in the back wall is exactly over
         // L0's goal cell (row 0, column 10), the bookcase over (0,5), the table over (1,3).
         // Unity mirrors the X axis of FBX files, so the columns run towards -X and
         // the rows towards +Z (the open front of the room): a 180 degree turn.
         // A room model built on the same 12 x 6 grid can simply be dropped under
         // the "Room" object at position 0 and the puzzle will sit on it.
         private const float CellSize = 1.6f;
-        private static readonly Vector3 Cell00 = new Vector3(8.8f, 0f, -4.2f);
+        private static readonly Vector3 Cell00 = new Vector3(8.8f, 0f, -4.0f);
         private const string LevelScenesFolder = "Assets/Scenes/PuzzleLevels";
 
         // Room models that exist so far. Add a line here when the art for a level arrives.

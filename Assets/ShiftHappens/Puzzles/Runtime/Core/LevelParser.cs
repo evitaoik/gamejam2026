@@ -343,6 +343,8 @@ namespace ShiftHappens.Puzzles
                         throw Fail($"unknown goal type \"{g.type}\" (use reach, spots or frames)");
                 }
                 if (d.TryGetValue("memory_frame", out var mf)) g.memoryFrame = mf as string;
+                // "exit" only makes sense where the goal itself is not a cell.
+                if (g.type != "reach" && d.TryGetValue("exit", out var ex)) g.exit = ReadCell(ex, "goal.exit");
                 return g;
             }
 

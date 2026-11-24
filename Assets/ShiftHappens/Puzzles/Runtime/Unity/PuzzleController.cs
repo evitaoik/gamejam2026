@@ -16,7 +16,7 @@
 // wait, undo, restart, hint) still needs one press per action.
 //
 // Keys:  arrows/WASD move · Space/Enter/E switch · Q wait · Z/Backspace undo ·
-//        R restart · H hint
+//        R restart · H hint · F8 play the stored solution (Editor only)
 // Works with both the new Input System package and the old Input Manager.
 // -----------------------------------------------------------------------------
 using System;
@@ -114,6 +114,9 @@ namespace ShiftHappens.Puzzles
 
             if (Pressed(Cmd.Undo)) { if (Session.Undo()) { finished = false; View.ShowInstant(Session.Current); } return; }
             if (Pressed(Cmd.Restart)) { Session.Restart(); finished = false; View.ShowInstant(Session.Current); return; }
+#if UNITY_EDITOR
+            if (Pressed(Cmd.PlaySolution)) { StartCoroutine(PlaySolution()); return; }
+#endif
             if (finished) return;
             if (Pressed(Cmd.Hint)) { View.ShowHint(Session.Hint()); return; }
 
@@ -148,10 +151,7 @@ namespace ShiftHappens.Puzzles
 
                 if (Session.IsSolved)
                 {
-                    finished = true;
-                    bool memory = Session.engine.MemoriesFound(Session.Current);
-                    View.ShowSolved(memory);
-                    Solved?.Invoke(Level.id, memory);
+                    AnnounceSolved();
                     break;
                 }
 
@@ -163,8 +163,51 @@ namespace ShiftHappens.Puzzles
             busy = false;
         }
 
+        private void AnnounceSolved()
+        {
+            finished = true;
+            bool memory = Session.engine.MemoriesFound(Session.Current);
+            View.ShowSolved(memory);
+            Solved?.Invoke(Level.id, memory);
+        }
+
+#if UNITY_EDITOR
+        // For whoever tests what comes after a puzzle and does not want to
+        // solve it by hand every time. Starts the room over and plays the
+        // solution from solutions.json, one move after the other, exactly as
+        // if the keys had been pressed. Not compiled into the game.
+        private IEnumerator PlaySolution()
+        {
+            string solution = Session.Solution;
+            if (string.IsNullOrEmpty(solution))
+            {
+                Debug.LogWarning($"[Puzzle] No stored solution for {Level.id}.", this);
+                yield break;
+            }
+
+            busy = true;
+            finished = false;
+            Session.Restart();
+            View.ShowInstant(Session.Current);
+
+            foreach (char action in solution)
+            {
+                var outcome = Session.Do(action);
+                if (!outcome.accepted)
+                {
+                    Debug.LogWarning($"[Puzzle] The stored solution of {Level.id} is out of date: '{action}' was refused.", this);
+                    break;
+                }
+                yield return View.Animate(outcome.before, outcome.after, outcome.events);
+            }
+
+            busy = false;
+            if (Session.IsSolved) AnnounceSolved();
+        }
+#endif
+
         // ------------------------------------------------------------- input
-        private enum Cmd { Up, Down, Left, Right, Press, Wait, Undo, Restart, Hint }
+        private enum Cmd { Up, Down, Left, Right, Press, Wait, Undo, Restart, Hint, PlaySolution }
 
         private static readonly Cmd[] MoveCmds = { Cmd.Up, Cmd.Down, Cmd.Left, Cmd.Right };
 
@@ -211,9 +254,10 @@ namespace ShiftHappens.Puzzles
         // Pressed = went down on this frame (wasPressedThisFrame / GetKeyDown),
         // Held = is down right now. Only the move keys are ever asked for Held.
         // The keyboard is read directly instead of through the project's
-        // PlayerInputSystem actions, so the puzzle works in a bare test scene.
-        // When the puzzle moves into the Chapters this is the place to switch
-        // over to the team's input actions.
+        // PlayerInputSystem actions, so the same controller works in a bare
+        // test scene and inside a Chapter. If the puzzle should ever follow
+        // the team's input actions (rebinding, gamepad), this is the one place
+        // to change.
 #if ENABLE_INPUT_SYSTEM
         private static bool Pressed(Cmd k)
         {
@@ -230,6 +274,7 @@ namespace ShiftHappens.Puzzles
                 case Cmd.Undo: return kb.zKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame;
                 case Cmd.Restart: return kb.rKey.wasPressedThisFrame;
                 case Cmd.Hint: return kb.hKey.wasPressedThisFrame;
+                case Cmd.PlaySolution: return kb.f8Key.wasPressedThisFrame;
                 default: return false;
             }
         }
@@ -261,6 +306,7 @@ namespace ShiftHappens.Puzzles
                 case Cmd.Undo: return Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.Backspace);
                 case Cmd.Restart: return Input.GetKeyDown(KeyCode.R);
                 case Cmd.Hint: return Input.GetKeyDown(KeyCode.H);
+                case Cmd.PlaySolution: return Input.GetKeyDown(KeyCode.F8);
                 default: return false;
             }
         }
