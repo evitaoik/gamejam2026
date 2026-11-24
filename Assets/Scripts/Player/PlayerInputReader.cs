@@ -4,7 +4,8 @@ public class PlayerInputReader : MonoBehaviour
 {
     private PlayerInputSystem playerInputSystem;
 
-    public Vector2 HallwayMovement => playerInputSystem.RoomPlayerInputSystem.Move.ReadValue<Vector2>(); // Ισως χρειαστει αλλαγη 
+    public Vector2 HallwayMovementWalk => playerInputSystem.RoomPlayerInputSystem.Move.ReadValue<Vector2>(); // Ισως χρειαστει αλλαγη 
+    public bool HallwayMovementRun => playerInputSystem.RoomPlayerInputSystem.Run.IsPressed();  
     public Vector2 PuzzleMovement => playerInputSystem.RoomPlayerInputSystem.Move.ReadValue<Vector2>(); // Ισως χρειαστει αλλαγη
     public bool MoveUpPressed => playerInputSystem.StairsPlayerInputSystem.MoveUp.IsPressed();
     public bool MoveToLeftLadderPressed => playerInputSystem.StairsPlayerInputSystem.MoveToLeftLadder.WasPressedThisFrame();
