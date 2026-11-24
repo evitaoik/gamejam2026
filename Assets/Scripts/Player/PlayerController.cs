@@ -13,7 +13,6 @@ public class PlayerController : MonoBehaviour
     }
 
     [Header("General Movement Settings")]
-    [SerializeField] private PlayerPuzzleMovement puzzleMovement;
     [SerializeField] private PlayerStairMovement stairMovement;
     [SerializeField] private PlayerHallwayMovement hallwayMovement;
     [SerializeField] private PlayerInputReader playerInputReader;
@@ -90,11 +89,10 @@ public class PlayerController : MonoBehaviour
             case PlayerMode.Stair:
                 HandleStairMovement();
                 break;
-            case PlayerMode.Puzzle:
-                HandlePuzzleLevelMovement();
-                break;
             case PlayerMode.Hallway:
                 HandleHallwayMovement();
+                break;
+            case PlayerMode.Puzzle:
                 break;
             case PlayerMode.Transition:
                 break;
@@ -104,21 +102,27 @@ public class PlayerController : MonoBehaviour
     // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΟ HALLWAY --
     private void HandleHallwayMovement()
     {   
-        Vector2 input = playerInputReader.HallwayMovement;
-      
-        hallwayMovement.Move(input);
+           
+        Vector2 input = playerInputReader.HallwayMovementWalk;
+        bool isWalking = input.sqrMagnitude > 0.001f; // Έλεγχος αν ο παίκτης περπατάει
+        bool isRunning = isWalking && playerInputReader.HallwayMovementRun; // Έλεγχος αν ο παίκτης τρέχει
+        
+        hallwayMovement.Move(input, isRunning);
 
         if (playerAnimationController != null)
         {
-            bool isWalking = input.sqrMagnitude > 0.001f; // Έλεγχος αν υπάρχει κίνηση
             playerAnimationController.SetWalking(isWalking);
+            playerAnimationController.SetRunning(isRunning);
         }
     }
 
     // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΟ PUZZLE LEVEL --
     private void HandlePuzzleLevelMovement() 
     {
-        puzzleMovement.Move(playerInputReader.PuzzleMovement);
+        //puzzleMovement.Move(playerInputReader.PuzzleMovement);
+
+        // To παλιό puzzle movemnt δεν χρησιμοποιείται πλέον
+        return; 
     }
   
     // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΙΣ ΣΚΑΛΕΣ --

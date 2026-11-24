@@ -15,11 +15,15 @@ public class RunnerNPCSpawner : MonoBehaviour
 
     [Header("Spawn Position Settings")]
     [SerializeField] private float spawnDistanceBehindPlayer = 5f;
+    [SerializeField] private float spawnZOffset = 0.5f;
+    [SerializeField] private float minimumDistanceFromOtherNPCs = 2f;
 
     [Header("Spawn Limit Settings")]
-    [SerializeField] private int maxActiveRunners = 3;
+    [SerializeField] private int maxActiveRunners = 2;
+    [SerializeField] private int maxRunners = 3;
 
     private readonly List<RunnerNPC> activeRunners = new();
+    private int totalSpawnedRunners = 0;
 
     private void OnEnable()
     {
@@ -87,8 +91,20 @@ public class RunnerNPCSpawner : MonoBehaviour
             return false;
         }
 
-        spawnPosition = new Vector3(selectedLane.transform.position.x, spawnY, selectedLane.transform.position.z);  
+        spawnPosition = new Vector3(selectedLane.transform.position.x, spawnY, selectedLane.transform.position.z - spawnZOffset);  
 
+        foreach (StairNPC stairNPC in StairNPC.ActiveStairNPCs)
+        {
+            if (stairNPC == null) continue;
+
+            float distY = Mathf.Abs(spawnPosition.y - stairNPC.transform.position.y);
+
+            if (distY < minimumDistanceFromOtherNPCs)
+            {
+                Debug.LogWarning("Spawn position is too close to another NPC");
+                return false;
+            }
+        }
 
         return true;
     }
@@ -96,7 +112,7 @@ public class RunnerNPCSpawner : MonoBehaviour
     private bool TrySpawnRunnerNPC()
     {
         RemoveDestroyedRunners();
-
+        if (totalSpawnedRunners >= maxRunners) return false;
         if (activeRunners.Count >= maxActiveRunners) return false;
         if (runnerNPCPrefab == null) return false;
         if (cameraController == null) return false;
@@ -110,6 +126,7 @@ public class RunnerNPCSpawner : MonoBehaviour
         
 
         activeRunners.Add(newRunner);
+        totalSpawnedRunners++;
 
         return true;
     }

@@ -1,0 +1,225 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 625f0b9b31b189d42a7c0e7ab7c56b5b, type: 3}
+  m_Name: Music Library
+  m_EditorClassIdentifier: 
+  music:
+  - id: 0
+    mainStem: {fileID: 8300000, guid: d389052c292ecf54586de0d001ed2b99, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 5
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 1
+    mainStem: {fileID: 8300000, guid: d389052c292ecf54586de0d001ed2b99, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 5.84
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 2
+    mainStem: {fileID: 8300000, guid: d389052c292ecf54586de0d001ed2b99, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 18.03
+    secondaryStemFadeOutDuration: 12.69
+    thirdStemFadeOutDuration: 0.1
+  - id: 3
+    mainStem: {fileID: 8300000, guid: 96db6a421980aec439cc3fc2d71e2060, type: 3}
+    secondaryStem: {fileID: 8300000, guid: 2dcd219c6c9d2cf40a56361a34e6a631, type: 3}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 0.89
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 7.53
+    secondaryStemFadeOutDuration: 15.18
+    thirdStemFadeOutDuration: 0.1
+  - id: 9
+    mainStem: {fileID: 8300000, guid: acc017671ca6b1f46a8fbda3a598cb9d, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 1
+    thirdStemVolume: 1
+    thirdStemDelay: 9
+    thirdStemFadeDuration: 0
+    mainStemFadeOutDuration: 11.01
+    secondaryStemFadeOutDuration: 16
+    thirdStemFadeOutDuration: 0.1
+  - id: 4
+    mainStem: {fileID: 8300000, guid: 55021964d403fc64497d929bae48259c, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 0
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 12.98
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 10
+    mainStem: {fileID: 8300000, guid: 3dafad7b8848350418d7edc9150f92bb, type: 3}
+    secondaryStem: {fileID: 8300000, guid: 9bdf32518ec15694987e9f5ed1240f38, type: 3}
+    thirdStem: {fileID: 8300000, guid: 102dfaa3bb002854292c63c259c05ead, type: 3}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3.27
+    thirdStemVolume: 1
+    thirdStemDelay: 9
+    thirdStemFadeDuration: 0
+    mainStemFadeOutDuration: 10.08
+    secondaryStemFadeOutDuration: 17.39
+    thirdStemFadeOutDuration: 1.53
+  - id: 5
+    mainStem: {fileID: 8300000, guid: ea6961a21b26b4f47b97378e4de1aeee, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 0
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 13.21
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 11
+    mainStem: {fileID: 8300000, guid: acc017671ca6b1f46a8fbda3a598cb9d, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 12.46
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 6
+    mainStem: {fileID: 8300000, guid: 7825de28ba52b414cbbf0dc4a3ecca57, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 9.44
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 12
+    mainStem: {fileID: 8300000, guid: ce18f3ad083afde4e937c1e80f264ceb, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 14.31
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 7
+    mainStem: {fileID: 8300000, guid: 44ea21a1241bd464e8bd21ede0fd34b2, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 7.87
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 13
+    mainStem: {fileID: 8300000, guid: 44d0faf5eb9aad34ba42ae64036fbdd4, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 5
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 8
+    mainStem: {fileID: 8300000, guid: 147bcfdde65de5747a2d8e508103cd4b, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 10.77
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3
+  - id: 14
+    mainStem: {fileID: 8300000, guid: cd6fcce3d64fea34aaa4fa9ec155ce90, type: 3}
+    secondaryStem: {fileID: 0}
+    thirdStem: {fileID: 0}
+    volume: 1
+    secondaryStemVolume: 1
+    secondaryStemDelay: 9
+    secondaryStemFadeDuration: 3
+    thirdStemVolume: 1
+    thirdStemDelay: 15
+    thirdStemFadeDuration: 3
+    mainStemFadeOutDuration: 5
+    secondaryStemFadeOutDuration: 8
+    thirdStemFadeOutDuration: 3

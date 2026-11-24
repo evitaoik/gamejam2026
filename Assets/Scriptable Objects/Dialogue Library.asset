@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c52f1737fb718bb4a9ba78e56fff8ffc, type: 3}
+  m_Name: Dialogue Library
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueLibrary
+  dialogues:
+  - id: 0
+    clip:
+    - {fileID: 8300000, guid: 069c60cc76c87384a991efc61f5e8623, type: 3}
+    - {fileID: 8300000, guid: 43c445476bafd4a46ac90b64c3fb7aae, type: 3}
+    volume: 1
