@@ -1,4 +1,8 @@
 public enum SFXID
 {
-    LineMovement
+    LineMovement,
+
+    CollectMemory,
+
+    OpenDoor
 }

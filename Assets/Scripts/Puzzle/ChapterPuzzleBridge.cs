@@ -112,6 +112,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private void HandleSolved(string levelId, bool memoryFound)
     {
         if (!playing) return;
+        AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
         puzzle.InputEnabled = false;
         Debug.Log($"Puzzle {levelId} solved. Memory found: {memoryFound}", this);
         StartCoroutine(FinishAfterDelay());
@@ -153,16 +154,24 @@ public class ChapterPuzzleBridge : MonoBehaviour
     {
         if (AudioManager.Instance == null) return;
 
-        // The SFX library has one puzzle sound so far. Every kind of line
-        // movement uses it; add cases here as the audio team adds SFXIDs.
         switch (puzzleEvent.type)
         {
+            // Line movement
             case PuzzleEventType.Shift:
             case PuzzleEventType.EventShift:
             case PuzzleEventType.Responder:
             case PuzzleEventType.Workers:
-                AudioManager.Instance.PlayLineMoving()
-;
+                AudioManager.Instance.PlayLineMoving();
+                break;
+
+            // Collecting memories or items
+            case PuzzleEventType.Collect:
+            case PuzzleEventType.Pickup:
+                if (puzzleEvent.id != null &&
+                    puzzleEvent.id.ToLower().Contains("memory"))
+                {
+                    AudioManager.Instance.PlaySFX(SFXID.CollectMemory);
+                }
                 break;
         }
     }
