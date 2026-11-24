@@ -102,14 +102,17 @@ public class PlayerController : MonoBehaviour
     // ΚΙΝΗΣΗ ΤΟΥ ΠΑΙΚΤΗ ΣΤΟ HALLWAY --
     private void HandleHallwayMovement()
     {   
-        Vector2 input = playerInputReader.HallwayMovement;
-      
-        hallwayMovement.Move(input);
+           
+        Vector2 input = playerInputReader.HallwayMovementWalk;
+        bool isWalking = input.sqrMagnitude > 0.001f; // Έλεγχος αν ο παίκτης περπατάει
+        bool isRunning = isWalking && playerInputReader.HallwayMovementRun; // Έλεγχος αν ο παίκτης τρέχει
+        
+        hallwayMovement.Move(input, isRunning);
 
         if (playerAnimationController != null)
         {
-            bool isWalking = input.sqrMagnitude > 0.001f; // Έλεγχος αν υπάρχει κίνηση
             playerAnimationController.SetWalking(isWalking);
+            playerAnimationController.SetRunning(isRunning);
         }
     }
 

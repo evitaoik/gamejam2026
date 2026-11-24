@@ -9,8 +9,8 @@ public class StairController : MonoBehaviour
     [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
     [SerializeField] private Transform ladderEntryPoint; // Σημείο εισόδου στη σκάλα
 
-    // Σημείωση: Να είναι λίστα
-    [SerializeField] private Transform hallwayEntryPoint; // Σημείο εισόδου στο Hallway μετά την ολοκλήρωση της σκάλας
+    
+    [SerializeField] private Transform[] hallwayEntryPoints; // Σημείο εισόδου στο Hallway μετά την ολοκλήρωση της σκάλας
     [SerializeField] private Transform firstHallwayCameraAnchor;
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
     
@@ -25,6 +25,7 @@ public class StairController : MonoBehaviour
 
     public event Action StairCompleted;
 
+   
     private void Update()
     {
         
@@ -178,6 +179,9 @@ public class StairController : MonoBehaviour
             return;
         }
 
+        Transform hallwayEntryPoint = GetHallwayEntryPoint();
+        
+
         if (hallwayEntryPoint == null)
         {
             Debug.LogError("Hallway entry point is not assigned");
@@ -262,7 +266,20 @@ public class StairController : MonoBehaviour
 
         return ladderExitPoints[currentLaneIndex];
     }
+    private Transform GetHallwayEntryPoint()
+    {
+        Debug.Log(
+            $"LaneIndex={currentLaneIndex} | " +
+            $"HallwayPointsLength={hallwayEntryPoints?.Length}");
 
+        if (hallwayEntryPoints == null || currentLaneIndex < 0 || currentLaneIndex >= hallwayEntryPoints.Length)
+        {
+            Debug.LogError("Invalid hallway entry point");
+            return null;
+        }
+
+        return hallwayEntryPoints[currentLaneIndex];
+    }
 
     public StairLane GetRandomLane()
     {

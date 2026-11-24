@@ -9,7 +9,6 @@ public class GameManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private SceneLoader sceneLoader;
     [SerializeField] private PlayerController player;
-    [SerializeField] private CameraController cameraController;
     private Chapter currentChapter;
 
     private void OnEnable() // Καλείται όταν το GameObject ενεργοποιείται. Συνδέει το GameManager με το SceneLoader.
@@ -91,6 +90,7 @@ public class GameManager : MonoBehaviour
     {
         if (AudioManager.Instance != null)
         {
+            AudioManager.Instance.StopMusicTransitions();
             AudioManager.Instance.FadeInMusic(chapter.PuzzleMusic);
         }
     }
@@ -99,7 +99,7 @@ public class GameManager : MonoBehaviour
     {
         if (AudioManager.Instance != null)
         {
-            AudioManager.Instance.FadeOutMusic();
+            //AudioManager.Instance.FadeOutMusic();
         }
     }
 

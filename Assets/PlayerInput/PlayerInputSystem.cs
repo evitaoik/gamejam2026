@@ -223,6 +223,16 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Run"",
+                    ""type"": ""Button"",
+                    ""id"": ""7afe8110-1d90-445f-a659-869224c4516b"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -313,6 +323,17 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
                     ""action"": ""Move"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a80696ed-0a24-4e78-8a9e-1412a70d6d41"",
+                    ""path"": ""<Keyboard>/leftShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Run"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -331,6 +352,7 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         m_RoomPlayerInputSystem_Interact = m_RoomPlayerInputSystem.FindAction("Interact", throwIfNotFound: true);
         m_RoomPlayerInputSystem_RestartLevel = m_RoomPlayerInputSystem.FindAction("RestartLevel", throwIfNotFound: true);
         m_RoomPlayerInputSystem_PauseGame = m_RoomPlayerInputSystem.FindAction("PauseGame", throwIfNotFound: true);
+        m_RoomPlayerInputSystem_Run = m_RoomPlayerInputSystem.FindAction("Run", throwIfNotFound: true);
     }
 
     ~@PlayerInputSystem()
@@ -545,6 +567,7 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
     private readonly InputAction m_RoomPlayerInputSystem_Interact;
     private readonly InputAction m_RoomPlayerInputSystem_RestartLevel;
     private readonly InputAction m_RoomPlayerInputSystem_PauseGame;
+    private readonly InputAction m_RoomPlayerInputSystem_Run;
     /// <summary>
     /// Provides access to input actions defined in input action map "RoomPlayerInputSystem".
     /// </summary>
@@ -572,6 +595,10 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "RoomPlayerInputSystem/PauseGame".
         /// </summary>
         public InputAction @PauseGame => m_Wrapper.m_RoomPlayerInputSystem_PauseGame;
+        /// <summary>
+        /// Provides access to the underlying input action "RoomPlayerInputSystem/Run".
+        /// </summary>
+        public InputAction @Run => m_Wrapper.m_RoomPlayerInputSystem_Run;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -610,6 +637,9 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
             @PauseGame.started += instance.OnPauseGame;
             @PauseGame.performed += instance.OnPauseGame;
             @PauseGame.canceled += instance.OnPauseGame;
+            @Run.started += instance.OnRun;
+            @Run.performed += instance.OnRun;
+            @Run.canceled += instance.OnRun;
         }
 
         /// <summary>
@@ -633,6 +663,9 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
             @PauseGame.started -= instance.OnPauseGame;
             @PauseGame.performed -= instance.OnPauseGame;
             @PauseGame.canceled -= instance.OnPauseGame;
+            @Run.started -= instance.OnRun;
+            @Run.performed -= instance.OnRun;
+            @Run.canceled -= instance.OnRun;
         }
 
         /// <summary>
@@ -737,5 +770,12 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnPauseGame(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Run" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnRun(InputAction.CallbackContext context);
     }
 }

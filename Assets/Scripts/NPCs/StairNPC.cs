@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class StairNPC : NPC
@@ -7,6 +8,9 @@ public class StairNPC : NPC
     private Renderer[] npcRenderers;
     private CameraController cameraController;
     private bool hasBeenVisible;
+    private static readonly List<StairNPC> activeStairNPCs = new();
+
+    public static IReadOnlyList<StairNPC> ActiveStairNPCs => activeStairNPCs;
     public StairLane AssignedLane => assignedLane;
 
     protected virtual bool DestroyWhenOutOfView => true;
@@ -15,6 +19,17 @@ public class StairNPC : NPC
     {
         gamePlayCamera = Camera.main;
         npcRenderers = GetComponentsInChildren<Renderer>();
+    }
+
+    private void OnEnable()
+    {
+        activeStairNPCs.Add(this);
+    }
+
+    
+    private void OnDisable()
+    {
+        activeStairNPCs.Remove(this);
     }
 
     protected virtual void Update()
