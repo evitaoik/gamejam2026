@@ -411,7 +411,7 @@ Transform:
   m_GameObject: {fileID: 260380621}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.7112265, y: 3.56, z: -7.92}
+  m_LocalPosition: {x: 1.5674164, y: 3.56, z: 27.161331}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1032,7 +1032,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 674c7e436d0e58e429fd5b2be36a7a8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHallwayMovement
-  hallwayMoveSpeed: 3
+  hallwayWalkSpeed: 2
+  hallwayRunSpeed: 4
   hallwayRotationSpeed: 5
 --- !u!1 &1206232187
 GameObject:
@@ -1285,7 +1286,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_01
+  firstChapterScene: Chapter_02
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
 MonoBehaviour:

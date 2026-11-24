@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class PlayerHallwayMovement : MonoBehaviour
 {
-    [SerializeField] private float hallwayMoveSpeed = 2f; // Ταχύτητα κίνησης στο Hallway
+    [SerializeField] private float hallwayWalkSpeed = 2f; // Ταχύτητα κίνησης στο Hallway
+    [SerializeField] private float hallwayRunSpeed = 4f; // Ταχύτητα τρεξίματος στο Hallway
     [SerializeField] private float hallwayRotationSpeed = 5f; // Ταχύτητα περιστροφής στο Hallway
     private CharacterController characterController;
 
@@ -12,14 +13,16 @@ public class PlayerHallwayMovement : MonoBehaviour
         characterController = GetComponent<CharacterController>();
     }
 
-    public void Move(Vector2 input)
+    public void Move(Vector2 input, bool isRunning)
     {   
         if (characterController == null) return;
         
         Vector3 movement = new Vector3(input.x, 0f, input.y);
         movement = Vector3.ClampMagnitude(movement, 1f); // Περιορισμός της κίνησης σε μέγιστο μήκος 1
+
+        float currentSpeed = isRunning ? hallwayRunSpeed : hallwayWalkSpeed;
         
-        characterController.Move(movement * hallwayMoveSpeed * Time.deltaTime); // Κίνηση του χαρακτήρα στο Hallway
+        characterController.Move(movement * currentSpeed * Time.deltaTime); // Κίνηση του χαρακτήρα στο Hallway
 
         if (movement.sqrMagnitude > 0.001f) // Έλεγχος αν υπάρχει κίνηση πριν την περιστροφή
         {

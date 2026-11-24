@@ -25,11 +25,7 @@ public class StairController : MonoBehaviour
 
     public event Action StairCompleted;
 
-    private void Awake()
-    {
-        Debug.Log($"{name} | lanes={lanes.Length} | HallwayPoints={hallwayEntryPoints?.Length}", this);
-    }
-
+   
     private void Update()
     {
         
