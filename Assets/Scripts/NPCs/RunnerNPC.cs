@@ -10,6 +10,10 @@ public class RunnerNPC : StairNPC
         base.Update();
 
         MoveUp();
+        if (HasReachedTop())
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void MoveUp()
@@ -24,5 +28,13 @@ public class RunnerNPC : StairNPC
 
         player.WhenPlayerIsHitByStairNPC();
         Debug.Log("RunnerNPC hit the player");
+    }
+
+    private bool HasReachedTop()
+    {
+        if (AssignedLane == null) return false;
+        if (AssignedLane.TopSpawnPoint == null) return false;
+
+        return transform.position.y >= AssignedLane.TopSpawnPoint.position.y;
     }
 }

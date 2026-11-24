@@ -99,11 +99,13 @@ public class HesitantNPCSpawner : MonoBehaviour
     private bool IsSpawnPositionValid(Vector3 spawnPosition)
     {
         RemoveDestroyedNPCs();
-        foreach (HesitantNPC npc in spawnedNPCs)
+        foreach (StairNPC stairNPC in StairNPC.ActiveStairNPCs)
         {
-            float distance = Vector3.Distance(spawnPosition, npc.transform.position);
+            if (stairNPC == null) continue;
+            float distance = Vector3.Distance(spawnPosition, stairNPC.transform.position);
             if (distance < minDistanceBetweenNPCs)
             {
+                Debug.LogWarning("Spawn position is too close to another NPC");
                 return false; 
             }
         }
@@ -113,6 +115,7 @@ public class HesitantNPCSpawner : MonoBehaviour
             float yDistance = Mathf.Abs(spawnPosition.y - npc.transform.position.y);
             if (yDistance < minVerticalDistanceBetweenNPCs)
             {
+                Debug.LogWarning("Spawn position is too close vertically to another NPC");
                 return false;
             }
         }

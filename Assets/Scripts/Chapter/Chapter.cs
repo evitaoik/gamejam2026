@@ -86,7 +86,7 @@ public class Chapter : MonoBehaviour
 
         if (hallwaySection != null)
         {
-            hallwaySection.SetActive(false);
+            hallwaySection.SetActive(true);
         }
 
         if (stairSection != null)
