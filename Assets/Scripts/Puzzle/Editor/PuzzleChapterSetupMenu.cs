@@ -20,6 +20,12 @@ using ShiftHappens.Puzzles;
  *       ChapterPuzzleBridge, all wired up. The level is chosen from the
  *       Chapter's index (Chapter 1 -> L1).
  *
+ *   Shift Happens > Log Trigger Cells Of Selected Chapter
+ *       Prints where the Chapter's triggers and its exit point are, measured
+ *       in cells of the puzzle grid. Handy when choosing the start cell or the
+ *       exit cell of a level: the start should be next to the trigger she
+ *       enters through, the exit next to the one that starts the hallway.
+ *
  * This file lives here and not in the puzzle package's own Editor folder
  * because it needs both the puzzle types and the game's Chapter type, and
  * only the default editor assembly can see both.

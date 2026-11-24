@@ -254,9 +254,10 @@ namespace ShiftHappens.Puzzles
         // Pressed = went down on this frame (wasPressedThisFrame / GetKeyDown),
         // Held = is down right now. Only the move keys are ever asked for Held.
         // The keyboard is read directly instead of through the project's
-        // PlayerInputSystem actions, so the puzzle works in a bare test scene.
-        // When the puzzle moves into the Chapters this is the place to switch
-        // over to the team's input actions.
+        // PlayerInputSystem actions, so the same controller works in a bare
+        // test scene and inside a Chapter. If the puzzle should ever follow
+        // the team's input actions (rebinding, gamepad), this is the one place
+        // to change.
 #if ENABLE_INPUT_SYSTEM
         private static bool Pressed(Cmd k)
         {

@@ -54,6 +54,10 @@ public class ChapterPuzzleBridge : MonoBehaviour
              "so she cannot walk back onto the puzzle.")]
     [SerializeField] private bool closeRoomBehindHer = true;
 
+    [Header("Debugging")]
+    [Tooltip("Write every event below to the Console as it is raised. Editor only; a build never logs them.")]
+    [SerializeField] private bool logEvents = true;
+
     // ---- What happens in the puzzle, for any script that wants to react ----
 
     /// <summary>She found the memory of this room. Argument: level id ("L1").</summary>
@@ -67,11 +71,11 @@ public class ChapterPuzzleBridge : MonoBehaviour
     /// <summary>An object reached the place the room wants it in (a spot, or its frame). Argument: object id.</summary>
     public event Action<string> ObjectPlaced;
 
-    private GameObject exitWall;
-    private PlayerController player;
+    private GameObject exitWall;                        // made once she has left the room
+    private PlayerController player;                    // found when she enters the puzzle
     private PlayerAnimationController playerAnimation;
     private CharacterController playerBody;
-    private bool playing;
+    private bool playing;                               // true from the moment she enters until she is handed back
 
     private void Awake()
     {
@@ -143,11 +147,14 @@ public class ChapterPuzzleBridge : MonoBehaviour
         view.AttachAvatar(player.transform, () => puzzle.InputEnabled = true);
     }
 
+    // The room is solved. The keys go off at once, so nothing can be moved
+    // any more; the walk out of the room follows after a short pause.
     private void HandleSolved(string levelId, bool memoryFound)
     {
         if (!playing) return;
         puzzle.InputEnabled = false;
         PuzzleSolved?.Invoke(levelId, memoryFound);
+        Log($"PuzzleSolved {levelId}, memory found: {memoryFound}");
         Debug.Log($"Puzzle {levelId} solved. Memory found: {memoryFound}", this);
         StartCoroutine(FinishAfterDelay());
     }
@@ -250,6 +257,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
         }
     }
 
+    // Gives her back to the game: the view lets go of her transform, the walk
+    // animation is reset and her CharacterController works again. Which mode
+    // she is in afterwards is decided by the caller.
     private void ReleasePlayer()
     {
         playing = false;
@@ -258,6 +268,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (playerBody != null) playerBody.enabled = true;
     }
 
+    // The view only says whether she is walking; the animator is the game's.
     private void HandleAvatarWalking(bool walking)
     {
         if (playerAnimation != null) playerAnimation.SetWalking(walking);
@@ -273,17 +284,25 @@ public class ChapterPuzzleBridge : MonoBehaviour
         LevelData level = puzzle.Level;
 
         if (!engine.MemoriesFound(before) && engine.MemoriesFound(after))
+        {
             MemoryFound?.Invoke(level.id);
+            Log($"MemoryFound {level.id}");
+        }
 
         foreach (int covered in before.covered)
-            if (!after.covered.Contains(covered))
-                ObjectUncovered?.Invoke(level.objects[covered].id);
+        {
+            if (after.covered.Contains(covered)) continue;
+            ObjectUncovered?.Invoke(level.objects[covered].id);
+            Log($"ObjectUncovered {level.objects[covered].id}");
+        }
 
         // Rooms where objects have to stand on marked spots (Atelier).
         foreach (SpotDef spot in level.goal.spots)
         {
-            if (!FitsSpot(engine, level, before, spot) && FitsSpot(engine, level, after, spot))
-                ObjectPlaced?.Invoke(level.objects[engine.At(after, spot.cell)].id);
+            if (FitsSpot(engine, level, before, spot) || !FitsSpot(engine, level, after, spot)) continue;
+            string placed = level.objects[engine.At(after, spot.cell)].id;
+            ObjectPlaced?.Invoke(placed);
+            Log($"ObjectPlaced {placed}");
         }
 
         // Rooms where paintings have to hang in their own frames (Gallery).
@@ -292,8 +311,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
             int slot = engine.FrameSlot(engine.IndexOf(pair.Key));
             int painting = engine.IndexOf(pair.Value);
             if (slot < 0 || painting < 0) continue;
-            if (before.frameContent[slot] != painting && after.frameContent[slot] == painting)
-                ObjectPlaced?.Invoke(pair.Value);
+            if (before.frameContent[slot] == painting || after.frameContent[slot] != painting) continue;
+            ObjectPlaced?.Invoke(pair.Value);
+            Log($"ObjectPlaced {pair.Value}");
         }
     }
 
@@ -314,8 +334,16 @@ public class ChapterPuzzleBridge : MonoBehaviour
         {
             if (puzzleSwitch.cell != here) continue;
             SwitchBlocked?.Invoke();
+            Log("SwitchBlocked");
             return;
         }
+    }
+
+    // The team's Console is busy, so the lines carry a tag to filter on.
+    [System.Diagnostics.Conditional("UNITY_EDITOR")]
+    private void Log(string what)
+    {
+        if (logEvents) Debug.Log("[PuzzleBridge] " + what, this);
     }
 
     private void HandlePuzzleEvent(PuzzleEvent puzzleEvent)

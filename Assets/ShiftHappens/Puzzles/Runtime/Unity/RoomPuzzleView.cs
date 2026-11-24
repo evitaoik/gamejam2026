@@ -10,10 +10,17 @@
 //     player object with AttachAvatar() and takes it back with DetachAvatar().
 //     While attached, this view is the only thing that moves her: one cell per
 //     step, turned to face the way she walks,
-//   * it raises events (AvatarWalking, EventShown, Blocked, Hinted) instead of
-//     calling animators or audio. The puzzle assembly cannot see the game's
-//     scripts, and it should not: whoever listens decides what a step sounds
-//     and looks like. ChapterPuzzleBridge is that listener in the Chapters.
+//   * it raises events (AvatarWalking, EventShown, StepShown, Blocked, Hinted)
+//     instead of calling animators or audio. The puzzle assembly cannot see
+//     the game's scripts, and it should not: whoever listens decides what a
+//     step sounds and looks like. ChapterPuzzleBridge is that listener in the
+//     Chapters,
+//   * what the room asks for is drawn on the floor: the spots objects have to
+//     reach, the column of light, and the exit (red while closed, green once
+//     the room is done),
+//   * when the room is solved the caller can have her walked out of the grid
+//     with WalkAvatarTo(), which is how she gets from the exit cell to the
+//     hallway.
 //
 // Space: same convention as DebugGridView. Local space of this object, one
 // unit per cell, column -> +X, row -> -Z. The transform of the object fits the
