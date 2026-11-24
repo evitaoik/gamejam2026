@@ -148,7 +148,7 @@ Transform:
   m_GameObject: {fileID: 288124416}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.00000004371139, z: -0, w: -1}
-  m_LocalPosition: {x: 16.501907, y: 10.129999, z: 14.09872}
+  m_LocalPosition: {x: 16.5019, y: 10.129999, z: 13.8987}
   m_LocalScale: {x: 1.6, y: 1.6, z: 1.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -169,8 +169,11 @@ MonoBehaviour:
   chapter: {fileID: 3413405603100218939}
   puzzle: {fileID: 288124420}
   view: {fileID: 288124421}
-  completeChapterOnSolve: 1
+  completeChapterOnSolve: 0
   completeDelay: 1
+  stepOutCells: 1
+  closeRoomBehindHer: 1
+  logEvents: 1
 --- !u!114 &288124419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -217,7 +220,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShiftHappens.Puzzles::ShiftHappens.Puzzles.RoomPuzzleView
   art: {fileID: 11400000, guid: 19d9da70d4a0db44b85447e8f886a1c2, type: 2}
   drawFloor: 0
-  drawBlockedCells: 1
+  drawBlockedCells: 0
+  hideObstaclesOnModelFurniture: 1
+  modelFurnitureCells: 000000000100000003000000040000000a0000000b00000022000000230000003b0000003c00000040000000450000004600000047000000
   moveSeconds: 0.18
   avatarSpeed: 2
   turnSpeed: 1080
@@ -256,6 +261,18 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6018329968970375574, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
+      propertyPath: hallwayEntryPoints.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6018329968970375574, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
+      propertyPath: 'hallwayEntryPoints.Array.data[0]'
+      value: 
+      objectReference: {fileID: 3413405603100218942}
+    - target: {fileID: 6018329968970375574, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
+      propertyPath: 'hallwayEntryPoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 3413405603100218941}
     - target: {fileID: 7192872444024509402, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
       propertyPath: stairMusic
       value: 12
@@ -326,6 +343,16 @@ MonoBehaviour:
 --- !u!4 &3413405603100218940 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2228318925160659317, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
+  m_PrefabInstance: {fileID: 3413405603100218938}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3413405603100218941 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4367352861521002656, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
+  m_PrefabInstance: {fileID: 3413405603100218938}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3413405603100218942 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2825545813531199418, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
   m_PrefabInstance: {fileID: 3413405603100218938}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807

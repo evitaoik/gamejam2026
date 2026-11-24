@@ -124,6 +124,7 @@ namespace ShiftHappens.Puzzles
         public List<SpotDef> spots = new List<SpotDef>();     // spots
         public Dictionary<string, string> frames = new Dictionary<string, string>(); // frames: frame id -> painting id
         public string memoryFrame;                            // Gallery: frame that holds the memory painting
+        public Cell? exit;                                    // spots / frames: optional way out, see PuzzleEngine.IsSolved
     }
 
     public sealed class LevelData

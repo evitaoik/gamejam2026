@@ -2,7 +2,7 @@
   "format": "shiftlevel/1",
   "id": "L2",
   "name": "The Architect's Plans",
-  "player": [2, 1],
+  "player": [5, 0],
   "terrain": [
     "S..###.##.D.",
     "...#S#.##...",

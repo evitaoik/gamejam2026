@@ -2,7 +2,7 @@
   "format": "shiftlevel/1",
   "id": "L4",
   "name": "The Atelier",
-  "player": [4, 3],
+  "player": [3, 0],
   "terrain": [
     "......#.....",
     "............",
@@ -42,5 +42,5 @@
   "rules": {
     "window_col": 8
   },
-  "goal": {"type": "spots", "spots": [{"r": 1, "c": 9, "kind": "easel"}, {"r": 3, "c": 9, "kind": "lamp"}]}
+  "goal": {"type": "spots", "spots": [{"r": 1, "c": 9, "kind": "easel"}, {"r": 3, "c": 9, "kind": "lamp"}], "exit": [0, 2]}
 }
