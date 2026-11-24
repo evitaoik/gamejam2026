@@ -42,5 +42,5 @@
   "rules": {
     "window_col": 8
   },
-  "goal": {"type": "spots", "spots": [{"r": 1, "c": 9, "kind": "easel"}, {"r": 3, "c": 9, "kind": "lamp"}]}
+  "goal": {"type": "spots", "spots": [{"r": 1, "c": 9, "kind": "easel"}, {"r": 3, "c": 9, "kind": "lamp"}], "exit": [0, 2]}
 }

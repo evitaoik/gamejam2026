@@ -17,10 +17,11 @@ using ShiftHappens.Puzzles;
  *      the view. She walks onto the start cell and the puzzle keys go on.
  *   3. While the puzzle runs, the view moves her one cell at a time. The bridge
  *      only forwards "walking / not walking" to her animator and plays sounds.
- *   4. PuzzleController raises Solved. The bridge gives the player back in
- *      hallway mode. She is standing at the door, and the player walks her
- *      out through the exit hallway to the Chapter's complete trigger, the
- *      same way every Chapter ends.
+ *   4. PuzzleController raises Solved; she is standing on the exit cell.
+ *      The bridge walks her one step out of the room, closes the room behind
+ *      her with an invisible wall and gives her back in hallway mode. From
+ *      there the player walks her to the Chapter's complete trigger, the same
+ *      way every Chapter ends.
  *
  * It is also the place to listen to what happens inside the puzzle. The public
  * events below (MemoryFound, PuzzleSolved, SwitchBlocked, ObjectUncovered,
@@ -46,6 +47,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [SerializeField] private bool completeChapterOnSolve = false;
     [Tooltip("Seconds between the last move and handing her back, so the player sees the result.")]
     [SerializeField] private float completeDelay = 1f;
+    [Tooltip("How many cells past the exit she is walked before the player gets her back. " +
+             "If the Chapter has a hallway trigger just outside the exit she is walked through it.")]
+    [SerializeField] private float stepOutCells = 1f;
+    [Tooltip("Once she is out, close the side of the room she left through with an invisible wall, " +
+             "so she cannot walk back onto the puzzle.")]
+    [SerializeField] private bool closeRoomBehindHer = true;
 
     // ---- What happens in the puzzle, for any script that wants to react ----
 
@@ -60,6 +67,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     /// <summary>An object reached the place the room wants it in (a spot, or its frame). Argument: object id.</summary>
     public event Action<string> ObjectPlaced;
 
+    private GameObject exitWall;
     private PlayerController player;
     private PlayerAnimationController playerAnimation;
     private CharacterController playerBody;
@@ -147,6 +155,25 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private IEnumerator FinishAfterDelay()
     {
         yield return new WaitForSeconds(completeDelay);
+
+        // Out of the room first: one step through the exit, onto the start of
+        // the hallway. Only then is she the player's again.
+        Cell? exit = puzzle.Session.engine.ExitCell;
+        if (!completeChapterOnSolve && exit.HasValue && TryOutward(exit.Value, out Cell outward))
+        {
+            // Her CharacterController goes back on for this walk. The team's
+            // triggers only react to it, and the one behind the exit is what
+            // switches the camera to the hallway.
+            if (playerBody != null) playerBody.enabled = true;
+
+            float cells = StepOutDistance(exit.Value, outward);
+            bool arrived = false;
+            view.WalkAvatarTo(exit.Value.r + outward.r * cells, exit.Value.c + outward.c * cells, () => arrived = true);
+            while (!arrived) yield return null;
+
+            if (closeRoomBehindHer) CloseRoom(exit.Value, outward);
+        }
+
         ReleasePlayer();
 
         if (completeChapterOnSolve)
@@ -157,11 +184,69 @@ public class ChapterPuzzleBridge : MonoBehaviour
         }
         else
         {
-            // From the door on it is the hallway again. The Chapter is told so
-            // (music and camera follow from that), the exit trigger and the
-            // complete trigger of the Chapter do the rest.
+            // She stands on the start of the hallway now. The Chapter is told
+            // so, and its complete trigger at the far end does the rest.
             player.EnterHallwayMode();
             chapter.PlayerEnteredHallway();
+        }
+    }
+
+    // Which way is "out" from an exit cell: away from the edge it lies on.
+    // An exit in the middle of the room has no such direction.
+    private static bool TryOutward(Cell exit, out Cell outward)
+    {
+        if (exit.r == 0) outward = Cell.Up;
+        else if (exit.r == LevelData.Rows - 1) outward = Cell.Down;
+        else if (exit.c == 0) outward = Cell.Left;
+        else if (exit.c == LevelData.Cols - 1) outward = Cell.Right;
+        else { outward = default; return false; }
+        return true;
+    }
+
+    // Normally stepOutCells. When the Chapter has a hallway trigger a little
+    // further out behind the exit, she is taken just past it, so the hallway
+    // camera is on by the time the player can move her.
+    private float StepOutDistance(Cell exit, Cell outward)
+    {
+        float cells = stepOutCells;
+        foreach (var trigger in chapter.GetComponentsInChildren<HallwayStartTrigger>(true))
+        {
+            var area = trigger.GetComponent<Collider>();
+            if (area == null) continue;
+
+            Vector2 at = view.WorldToGrid(area.bounds.center);
+            float dRow = at.x - exit.r, dCol = at.y - exit.c;
+            float along = dRow * outward.r + dCol * outward.c;
+            float aside = Mathf.Abs(dRow * outward.c - dCol * outward.r);
+            if (along > 0f && along <= 2.5f && aside <= 1.5f)
+                cells = Mathf.Max(cells, along + 0.4f);
+        }
+        return cells;
+    }
+
+    // An invisible wall along the whole side of the room she left through.
+    // It lives under the Puzzle object, in grid units, and goes away with the
+    // Chapter scene. The room models have no colliders of their own, so
+    // closing only the doorway would let her walk in through the wall next to it.
+    private void CloseRoom(Cell exit, Cell outward)
+    {
+        if (exitWall != null) return;
+
+        exitWall = new GameObject("Exit wall");
+        exitWall.transform.SetParent(view.transform, false);
+
+        bool alongRow = outward.r != 0;
+        const float margin = 2f, thickness = 0.5f, height = 4f;
+        var wall = exitWall.AddComponent<BoxCollider>();
+        if (alongRow)
+        {
+            exitWall.transform.localPosition = new Vector3((LevelData.Cols - 1) * 0.5f, height * 0.5f, -exit.r);
+            wall.size = new Vector3(LevelData.Cols + margin, height, thickness);
+        }
+        else
+        {
+            exitWall.transform.localPosition = new Vector3(exit.c, height * 0.5f, -(LevelData.Rows - 1) * 0.5f);
+            wall.size = new Vector3(thickness, height, LevelData.Rows + margin);
         }
     }
 

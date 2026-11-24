@@ -83,6 +83,8 @@ namespace ShiftHappens.Puzzles
         private readonly Dictionary<int, GameObject> frameContentViews = new Dictionary<int, GameObject>();
         private Transform avatar;           // the game's player, while attached
         private float avatarFloorY;         // her world height when she was handed over
+        private GameObject exitMarker;      // tile on the exit cell, red or green
+        private bool exitShownOpen;         // which of the two it shows right now
         private Coroutine walkIn;
         private bool walking;               // the walk animation is currently on
         private float walkStopAt = -1f;     // when to turn it off, -1 = not scheduled
@@ -104,6 +106,61 @@ namespace ShiftHappens.Puzzles
             avatarFloorY = player.position.y;
             if (walkIn != null) StopCoroutine(walkIn);
             walkIn = StartCoroutine(WalkIn(onArrived));
+        }
+
+        /// <summary>
+        /// Walks her in a straight line from where she stands to a point given
+        /// in grid units (it may lie outside the grid), then calls onArrived.
+        /// Used for the last step out of the room. If her CharacterController
+        /// is on she is moved through it, so triggers on the way notice her.
+        /// </summary>
+        public void WalkAvatarTo(float row, float column, Action onArrived = null)
+        {
+            if (avatar == null) { onArrived?.Invoke(); return; }
+            if (walkIn != null) StopCoroutine(walkIn);
+            Vector3 target = GridToWorld(row, column);
+            target.y = avatar.position.y;
+            walkIn = StartCoroutine(WalkStraight(target, onArrived));
+        }
+
+        private IEnumerator WalkStraight(Vector3 target, Action onArrived)
+        {
+            var body = avatar.GetComponent<CharacterController>();
+            float speed = avatarSpeed > 0f ? avatarSpeed : 2f;
+            // A wall in the way must not leave her walking against it forever.
+            float timeLeft = Vector3.Distance(avatar.position, target) / speed + 1f;
+
+            SetWalking(true);
+            while (avatar != null && timeLeft > 0f)
+            {
+                Vector3 toTarget = target - avatar.position;
+                toTarget.y = 0f;
+                float step = speed * Time.deltaTime;
+                bool last = toTarget.magnitude <= step;
+                Vector3 delta = last ? toTarget : toTarget.normalized * step;
+
+                if (body != null && body.enabled) body.Move(delta);
+                else avatar.position += delta;
+                Face(toTarget);
+
+                if (last) break;
+                timeLeft -= Time.deltaTime;
+                yield return null;
+            }
+            SetWalking(false);
+            walkIn = null;
+            onArrived?.Invoke();
+        }
+
+        /// <summary>World position of a point given in grid units; (0, 0) is the centre of the first cell.</summary>
+        public Vector3 GridToWorld(float row, float column) =>
+            transform.TransformPoint(new Vector3(column, 0f, -row));
+
+        /// <summary>The opposite of GridToWorld: x is the row, y the column.</summary>
+        public Vector2 WorldToGrid(Vector3 world)
+        {
+            Vector3 local = transform.InverseTransformPoint(world);
+            return new Vector2(-local.z, local.x);
         }
 
         /// <summary>Gives the player object back. The view stops moving her at once.</summary>
@@ -207,12 +264,7 @@ namespace ShiftHappens.Puzzles
                     tile.transform.localScale = new Vector3(0.94f, blocked ? 0.12f : 0.02f, 0.94f);
                 }
             }
-            if (level.goal.type == "reach")
-            {
-                var g = Cube("Goal", new Color(0.2f, 0.7f, 0.3f));
-                g.transform.localPosition = CellToLocal(level.goal.cell, 0.03f);
-                g.transform.localScale = new Vector3(0.5f, 0.02f, 0.5f);
-            }
+            BuildGoalMarkers(level);
 
             for (int i = 0; i < level.objects.Count; i++)
             {
@@ -256,6 +308,15 @@ namespace ShiftHappens.Puzzles
             }
             foreach (var kv in sheets)
                 kv.Value.SetActive(state.covered.Contains(kv.Key));
+            if (exitMarker != null)
+            {
+                bool open = engine.GoalReady(state);
+                if (open != exitShownOpen)
+                {
+                    exitShownOpen = open;
+                    SetColor(exitMarker, open ? ExitOpenColor : ExitClosedColor);
+                }
+            }
             foreach (var kv in frameContentViews)
                 kv.Value.SetActive(state.frameContent[engine.FrameSlot(kv.Key)] != -1);
 
@@ -327,6 +388,54 @@ namespace ShiftHappens.Puzzles
 
         public void ShowSolved(bool memoryFound) =>
             Debug.Log($"[Puzzle] Solved! Memory found: {memoryFound}");
+
+        // ------------------------------------------------------------ goal markers
+        // What the room wants is painted on the floor, so it can be read
+        // without a tutorial: where things have to stand, where the light
+        // falls, and where the way out is.
+        private static readonly Color ExitOpenColor = new Color(0.20f, 0.70f, 0.30f);
+        private static readonly Color ExitClosedColor = new Color(0.75f, 0.22f, 0.20f);
+        private static readonly Color LightColor = new Color(1.00f, 0.95f, 0.70f);
+
+        private void BuildGoalMarkers(LevelData level)
+        {
+            // The column of light: covered things lose their sheet in it.
+            if (level.rules.windowCol.HasValue)
+            {
+                for (int r = 0; r < LevelData.Rows; r++)
+                {
+                    var cell = new Cell(r, level.rules.windowCol.Value);
+                    if (level.TerrainAt(cell) == '#') continue;
+                    var light = Cube($"Light {r}", LightColor);
+                    light.transform.localPosition = CellToLocal(cell, 0.004f);
+                    light.transform.localScale = new Vector3(0.94f, 0.008f, 0.94f);
+                }
+            }
+
+            // A spot is a frame in the colour of the kind of object it waits
+            // for, with the floor showing through the middle.
+            foreach (var spot in level.goal.spots)
+            {
+                var frame = Cube($"Spot {spot.kind}", KindColor(spot.kind));
+                frame.transform.localPosition = CellToLocal(spot.cell, 0.012f);
+                frame.transform.localScale = new Vector3(0.90f, 0.024f, 0.90f);
+                var middle = Cube($"Spot {spot.kind} middle", TerrainColor('.'));
+                middle.transform.localPosition = CellToLocal(spot.cell, 0.014f);
+                middle.transform.localScale = new Vector3(0.62f, 0.028f, 0.62f);
+            }
+
+            // The way out is red until the room is done and green after.
+            // ShowInstant keeps the colour up to date.
+            exitMarker = null;
+            Cell? exit = engine.ExitCell;
+            if (exit.HasValue)
+            {
+                exitMarker = Cube("Exit", ExitClosedColor);
+                exitShownOpen = false;
+                exitMarker.transform.localPosition = CellToLocal(exit.Value, 0.03f);
+                exitMarker.transform.localScale = new Vector3(0.5f, 0.02f, 0.5f);
+            }
+        }
 
         // ------------------------------------------------------------ objects
         // Returns a holder whose origin is the centre of the cell at floor level.
@@ -439,6 +548,11 @@ namespace ShiftHappens.Puzzles
                 case ObjectKinds.Painting: return new Color(0.16f, 0.62f, 0.56f);
                 case ObjectKinds.Lamp: return new Color(0.95f, 0.83f, 0.42f);
                 case ObjectKinds.Canvas: return new Color(0.91f, 0.88f, 0.82f);
+                // Kinds that have no model yet are cubes; without a colour of
+                // their own an easel cannot be told from a crate.
+                case ObjectKinds.Easel: return new Color(0.78f, 0.27f, 0.22f);
+                case ObjectKinds.Drawer: return new Color(0.40f, 0.48f, 0.60f);
+                case ObjectKinds.Furniture: return new Color(0.42f, 0.30f, 0.22f);
                 default: return new Color(0.62f, 0.45f, 0.30f);
             }
         }
@@ -472,6 +586,7 @@ namespace ShiftHappens.Puzzles
             }
             root = null;
             shown = null;
+            exitMarker = null;
             objectViews.Clear();
             sheets.Clear();
             frameContentViews.Clear();
