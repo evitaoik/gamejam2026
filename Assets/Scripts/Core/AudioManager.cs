@@ -23,6 +23,12 @@ public class AudioManager : MonoBehaviour
 
     [Header("Music Settings")]
     [SerializeField] private float fadeInDuration = 2f;
+    [Range(0f, 100f)]
+    [SerializeField] private float mainVolumeHallwayThreshold = 90f;
+    [Range(0f, 100f)]
+    [SerializeField] private float secondaryVolumeHallwayThreshold = 70f;
+    [Range(0f, 100f)]
+    [SerializeField] private float thirdyVolumeHallwayThreshold = 50f;
 
     private Coroutine mainMusicCoroutine;
     private Coroutine secondaryMusicCoroutine;
@@ -267,6 +273,25 @@ public class AudioManager : MonoBehaviour
 
     // MANUAL STEM VOLUME CONTROL
 
+    public void SetMainStemVolume(
+        float targetVolume,
+        float duration)
+    {
+        if (mainMusicCoroutine != null)
+        {
+            StopCoroutine(mainMusicCoroutine);
+            mainMusicCoroutine = null;
+        }
+
+        mainMusicCoroutine = StartCoroutine(
+            FadeVolume(
+                musicSource,
+                Mathf.Clamp01(targetVolume),
+                duration
+            )
+        );
+    }
+
     public void SetSecondaryStemVolume(
         float targetVolume,
         float duration = 1f)
@@ -308,7 +333,7 @@ public class AudioManager : MonoBehaviour
 
     // STOP MUSIC TRANSITIONS
 
-    private void StopMusicTransitions()
+    public void StopMusicTransitions()
     {
         if (mainMusicCoroutine != null)
         {
@@ -479,5 +504,34 @@ public class AudioManager : MonoBehaviour
         ambienceSource.volume = entry.volume;
         ambienceSource.loop = true;
         ambienceSource.Play();
+    }
+
+    public void StopAmbience()
+    {
+        ambienceSource.Stop();
+        ambienceSource.clip = null;
+    }
+
+    public void ReadProgressAndBalanceMusic(float progressPercentage)
+    {
+        if (currentMusicEntry == null)
+            return;
+
+        float mainVolume = currentMusicEntry.volume;
+        float secondaryVolume = currentMusicEntry.secondaryStemVolume;
+        float thirdyVolume = currentMusicEntry.thirdStemVolume;
+
+        if (progressPercentage <= 70f)
+        {
+            float t1 = progressPercentage / mainVolumeHallwayThreshold;
+            float wantedVolume1 = Mathf.Lerp(mainVolume, 0f, t1);
+            SetMainStemVolume(wantedVolume1, 0f);
+            float t2 = progressPercentage / secondaryVolumeHallwayThreshold;
+            float wantedVolume2 = Mathf.Lerp(secondaryVolume, 0f, t2);
+            SetSecondaryStemVolume(wantedVolume2, 0f);
+            float t3 = progressPercentage / thirdyVolumeHallwayThreshold;
+            float wantedVolume3 = Mathf.Lerp(thirdyVolume, 0f, t3);
+            SetThirdStemVolume(wantedVolume3, 0f);
+        }
     }
 }
