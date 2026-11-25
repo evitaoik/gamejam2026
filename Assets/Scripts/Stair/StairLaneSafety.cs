@@ -51,7 +51,7 @@ public class StairLaneSafety : MonoBehaviour
         if (hesitantNPCSpawner == null || obstacleSpawner == null) return false;
         if (IsLaneBlockedByNPC(lane, playerY)) return false;
 
-        if (obstacleSpawner != null && obstacleSpawner.IsLaneDangerous(lane, playerY, obstacleDangerDistance)) return false;
+        //if (obstacleSpawner != null && obstacleSpawner.IsLaneDangerous(lane, playerY, obstacleDangerDistance)) return false;
         return true;
     }
 

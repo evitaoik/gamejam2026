@@ -12,19 +12,28 @@ EditorBuildSettings:
     path: Assets/Scenes/Persistent.unity
     guid: 118de4ff346bf6944bc7090de54c25ff
   - enabled: 1
-    path: Assets/Scenes/Chapter_00.unity
+    path: Assets/Scenes/GameScenes/Chapter_00.unity
     guid: 2a79fc03bdfd02640bdea9ccc8b87269
   - enabled: 1
-    path: Assets/Scenes/Chapter_01.unity
+    path: Assets/Scenes/GameScenes/Chapter_01.unity
     guid: f321404e3f350064fab567f65a89b925
   - enabled: 1
-    path: Assets/Scenes/Chapter_02.unity
+    path: Assets/Scenes/GameScenes/Chapter_02.unity
     guid: 89f1c65196b8856459584027ab41a1df
   - enabled: 1
-    path: Assets/Scenes/Chapter_03.unity
+    path: Assets/Scenes/GameScenes/Chapter_03.unity
     guid: ebaace9ab9837074f92a2195640421b2
   - enabled: 1
-    path: Assets/Scenes/Chapter_04.unity
+    path: Assets/Scenes/GameScenes/Chapter_04.unity
     guid: efb59f4fdb2c1f041afc00c70b3a035f
+  - enabled: 1
+    path: Assets/Scenes/GameScenes/Chapter_05.unity
+    guid: de88c39d3775c8c4288d31b78cbdc2e5
+  - enabled: 1
+    path: Assets/Scenes/GameScenes/Chapter_06.unity
+    guid: fa26977476fe4144dacf101781420171
+  - enabled: 1
+    path: Assets/Scenes/GameScenes/FinalScene.unity
+    guid: d832a260a0885be4c9530651c26aa60c
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

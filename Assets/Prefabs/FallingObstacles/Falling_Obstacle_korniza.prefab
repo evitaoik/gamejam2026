@@ -69,8 +69,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a92a7a8105238724e85ebbc0813a66f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FallingObstacle
-  fallSpeed: 7
+  minFallSpeed: 4
+  maxFallSpeed: 4
   obstacleLifetime: 15
+  minRotationSpeed: 50
+  maxRotationSpeed: 180
 --- !u!1001 &1052148116999896265
 PrefabInstance:
   m_ObjectHideFlags: 0
