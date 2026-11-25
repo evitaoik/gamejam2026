@@ -32,6 +32,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7849379885001695752}
+  - {fileID: 8554001999156722097}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7069067772797370853
@@ -67,9 +68,79 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.5
-  m_Height: 2.5
+  m_Height: 2.0063438
   m_Direction: 1
-  m_Center: {x: 0, y: 1.24, z: 0}
+  m_Center: {x: 0, y: 1.0104797, z: 0}
+--- !u!1001 &1338302464551908810
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1822779578948154417}
+    m_Modifications:
+    - target: {fileID: 3658995115989341697, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 139fcc3e756d17c499582217ee65de60, type: 2}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8028969067629156033, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_Name
+      value: npc_ladder2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8028969067629156033, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+--- !u!4 &8554001999156722097 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7216860620762827899, guid: adeff5e1b22021147a9dec0d1ff9c674, type: 3}
+  m_PrefabInstance: {fileID: 1338302464551908810}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7738345345404503523
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -125,6 +196,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: eb7a068d18a4cf24d86039e8e6cc6ec0, type: 3}
       propertyPath: m_Name
       value: npc_ladder
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: eb7a068d18a4cf24d86039e8e6cc6ec0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

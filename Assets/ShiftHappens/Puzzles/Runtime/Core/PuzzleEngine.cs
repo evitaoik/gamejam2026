@@ -506,16 +506,38 @@ namespace ShiftHappens.Puzzles
         ///   reach  : she stands on goal.cell and has collected every goal.require
         ///   spots  : every spot holds an UNCOVERED object of the right kind
         ///   frames : every listed frame holds its painting
+        /// A spots or frames goal can also name an "exit" cell. Then the work in
+        /// the room only opens the way out, and the room is solved when she
+        /// stands on that cell with the work still in place.
         /// With needMemory = true the optional memory must also be found.
         /// </summary>
         public bool IsSolved(PuzzleState st, bool needMemory = false)
         {
             if (needMemory && !MemoriesFound(st)) return false;
+            if (!GoalReady(st)) return false;
+            Cell? exit = ExitCell;
+            return !exit.HasValue || st.player == exit.Value;
+        }
+
+        /// <summary>The cell she leaves the room from, or null when the room has none.</summary>
+        public Cell? ExitCell => level.goal.type == "reach" ? level.goal.cell : level.goal.exit;
+
+        /// <summary>
+        /// Everything the room asks for is done and only the walk to the way
+        /// out is left. The View shows the exit as open while this holds; it can
+        /// turn false again when a shift moves a placed object away.
+        /// For rooms without an exit cell this is the same as IsSolved.
+        /// </summary>
+        public bool GoalReady(PuzzleState st)
+        {
             var g = level.goal;
             switch (g.type)
             {
                 case "reach":
-                    return st.player == g.cell && g.require.All(id => st.inventory.Contains(indexOfId[id]));
+                    // A door that waits for brush strokes only counts in rooms
+                    // that have brushes; elsewhere the rule is left unused.
+                    if (level.rules.brushes.Count > 0 && !DoorOpen(st)) return false;
+                    return g.require.All(id => st.inventory.Contains(indexOfId[id]));
                 case "spots":
                     foreach (var s in g.spots)
                     {

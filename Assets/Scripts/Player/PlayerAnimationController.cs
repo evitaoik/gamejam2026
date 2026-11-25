@@ -10,6 +10,7 @@ public class PlayerAnimationController : MonoBehaviour
     private static readonly int JumpLeftHash = Animator.StringToHash("JumpLeft");
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
+    private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
 
     private void Awake()
     {
@@ -89,10 +90,17 @@ public class PlayerAnimationController : MonoBehaviour
         animator.SetBool(IsWalkingHash, isWalking);
     }
 
+    public void SetRunning(bool isRunning)
+    {
+        if (animator == null) return;
+        animator.SetBool(IsRunningHash, isRunning);
+    }
+
     public void ResetMovementAnimations()
     {
         if (animator == null) return;
         animator.SetBool(IsWalkingHash, false);
+        animator.SetBool(IsRunningHash, false);
         animator.SetBool(IsClimbingHash, false);
         animator.speed = 1f; // Επαναφορά της ταχύτητας του Animator στο κανονικό
     }

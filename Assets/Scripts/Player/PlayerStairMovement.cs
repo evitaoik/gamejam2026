@@ -136,7 +136,7 @@ public class PlayerStairMovement : MonoBehaviour
     public void ResetToInitialStairsPosition()
     {
         StopMovement();
-
+ 
         CharacterController characterController = GetComponent<CharacterController>();
 
         if (characterController != null)

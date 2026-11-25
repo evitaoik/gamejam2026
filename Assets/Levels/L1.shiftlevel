@@ -2,7 +2,7 @@
   "format": "shiftlevel/1",
   "id": "L1",
   "name": "The Student Exhibition",
-  "player": [5, 1],
+  "player": [5, 3],
   "terrain": [
     "#S##D##.S.##",
     "............",

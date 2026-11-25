@@ -1,0 +1,365 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using ShiftHappens.Puzzles;
+
+/*
+ * Connects one puzzle room (PuzzleController + RoomPuzzleView) to the Chapter it
+ * belongs to. Nothing in the Chapter / GameManager / Player scripts knows about
+ * the puzzle package, and the puzzle package knows nothing about them; this is
+ * the only place where the two meet.
+ *
+ * What it does, in order:
+ *   1. The room is built as soon as the scene loads, but its keys are off.
+ *   2. Chapter raises PlayerEnterPuzzle (from StartChapter or PuzzleStartTrigger).
+ *      She is in Puzzle mode at that point and stays in it for the whole puzzle.
+ *      The bridge turns her CharacterController off and hands her transform to
+ *      the view. She walks onto the start cell and the puzzle keys go on.
+ *   3. While the puzzle runs, the view moves her one cell at a time. The bridge
+ *      only forwards "walking / not walking" to her animator and plays sounds.
+ *   4. PuzzleController raises Solved; she is standing on the exit cell.
+ *      The bridge walks her one step out of the room, closes the room behind
+ *      her with an invisible wall and gives her back in hallway mode. From
+ *      there the player walks her to the Chapter's complete trigger, the same
+ *      way every Chapter ends.
+ *
+ * It is also the place to listen to what happens inside the puzzle. The public
+ * events below (MemoryFound, PuzzleSolved, SwitchBlocked, ObjectUncovered,
+ * ObjectPlaced) are raised from here, so sound, dialogue or UI scripts can
+ * subscribe to them without reading the puzzle code:
+ *
+ *     bridge.ObjectPlaced += id => AudioManager.Instance.PlaySFX(SFXID.Something);
+ *
+ * Put it on the Puzzle object of a Chapter (menu: Shift Happens > Add Puzzle To
+ * Selected Chapter does that and fills the fields).
+ */
+public class ChapterPuzzleBridge : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private Chapter chapter;
+    [SerializeField] private PuzzleController puzzle;
+    [SerializeField] private RoomPuzzleView view;
+
+    [Header("When the puzzle is solved")]
+    [Tooltip("Off: she gets her hallway movement back at the door and the player walks her through " +
+             "the exit hallway to the Chapter's own complete trigger. On: the Chapter is completed " +
+             "right away and the next one loads, skipping the exit hallway.")]
+    [SerializeField] private bool completeChapterOnSolve = false;
+    [Tooltip("Seconds between the last move and handing her back, so the player sees the result.")]
+    [SerializeField] private float completeDelay = 1f;
+    [Tooltip("How many cells past the exit she is walked before the player gets her back. " +
+             "If the Chapter has a hallway trigger just outside the exit she is walked through it.")]
+    [SerializeField] private float stepOutCells = 1f;
+    [Tooltip("Once she is out, close the side of the room she left through with an invisible wall, " +
+             "so she cannot walk back onto the puzzle.")]
+    [SerializeField] private bool closeRoomBehindHer = true;
+
+    [Header("Debugging")]
+    [Tooltip("Write every event below to the Console as it is raised. Editor only; a build never logs them.")]
+    [SerializeField] private bool logEvents = true;
+
+    // ---- What happens in the puzzle, for any script that wants to react ----
+
+    /// <summary>She found the memory of this room. Argument: level id ("L1").</summary>
+    public event Action<string> MemoryFound;
+    /// <summary>The room is solved. Arguments: level id, and whether the memory was found too.</summary>
+    public event Action<string, bool> PuzzleSolved;
+    /// <summary>She pressed a switch but its line cannot move (something is in the way).</summary>
+    public event Action SwitchBlocked;
+    /// <summary>The light fell on a covered object and it lost its sheet. Argument: object id.</summary>
+    public event Action<string> ObjectUncovered;
+    /// <summary>An object reached the place the room wants it in (a spot, or its frame). Argument: object id.</summary>
+    public event Action<string> ObjectPlaced;
+
+    private GameObject exitWall;                        // made once she has left the room
+    private PlayerController player;                    // found when she enters the puzzle
+    private PlayerAnimationController playerAnimation;
+    private CharacterController playerBody;
+    private bool playing;                               // true from the moment she enters until she is handed back
+
+    private void Awake()
+    {
+        if (chapter == null) chapter = GetComponentInParent<Chapter>();
+        if (puzzle == null) puzzle = GetComponent<PuzzleController>();
+        if (view == null) view = GetComponent<RoomPuzzleView>();
+
+        // Awake runs before the controller's Start, so the room appears with its
+        // keys already off and a key pressed on the stairs cannot move anything.
+        if (puzzle != null) puzzle.InputEnabled = false;
+    }
+
+    private void OnEnable()
+    {
+        if (chapter == null || puzzle == null || view == null)
+        {
+            Debug.LogError("ChapterPuzzleBridge needs a Chapter, a PuzzleController and a RoomPuzzleView.", this);
+            return;
+        }
+        chapter.PlayerEnterPuzzle += HandlePlayerEnteredPuzzle;
+        puzzle.Solved += HandleSolved;
+        view.AvatarWalking += HandleAvatarWalking;
+        view.EventShown += HandlePuzzleEvent;
+        view.StepShown += HandleStep;
+        view.Blocked += HandleBlocked;
+    }
+
+    private void OnDisable()
+    {
+        if (chapter != null) chapter.PlayerEnterPuzzle -= HandlePlayerEnteredPuzzle;
+        if (puzzle != null) puzzle.Solved -= HandleSolved;
+        if (view != null)
+        {
+            view.AvatarWalking -= HandleAvatarWalking;
+            view.EventShown -= HandlePuzzleEvent;
+            view.StepShown -= HandleStep;
+            view.Blocked -= HandleBlocked;
+        }
+        // The Chapter scene can be unloaded while the puzzle still holds the
+        // player (she lives in the Persistent scene). Never leave her frozen.
+        if (playing) ReleasePlayer();
+    }
+
+    private void HandlePlayerEnteredPuzzle(Chapter enteredChapter)
+    {
+        if (playing) return;
+
+        // The player belongs to the Persistent scene, so she cannot be dragged
+        // into a field of a Chapter scene. There is exactly one in the game.
+        player = FindFirstObjectByType<PlayerController>();
+        if (player == null)
+        {
+            Debug.LogError("ChapterPuzzleBridge: no PlayerController in the loaded scenes.", this);
+            return;
+        }
+        playerAnimation = player.GetComponent<PlayerAnimationController>();
+        playerBody = player.GetComponent<CharacterController>();
+
+        playing = true;
+
+        // Both callers of PlayerEnterPuzzle put her in Puzzle mode just before
+        // raising the event, and she stays in it. PlayerController does not
+        // move her in Puzzle mode, so the grid is the only thing that does.
+
+        // A CharacterController that is on overrides direct changes to the
+        // transform, and it would also collide with the puzzle furniture.
+        if (playerBody != null) playerBody.enabled = false;
+
+        view.AttachAvatar(player.transform, () => puzzle.InputEnabled = true);
+    }
+
+    // The room is solved. The keys go off at once, so nothing can be moved
+    // any more; the walk out of the room follows after a short pause.
+    private void HandleSolved(string levelId, bool memoryFound)
+    {
+        if (!playing) return;
+        puzzle.InputEnabled = false;
+        PuzzleSolved?.Invoke(levelId, memoryFound);
+        Log($"PuzzleSolved {levelId}, memory found: {memoryFound}");
+        Debug.Log($"Puzzle {levelId} solved. Memory found: {memoryFound}", this);
+        StartCoroutine(FinishAfterDelay());
+    }
+
+    private IEnumerator FinishAfterDelay()
+    {
+        yield return new WaitForSeconds(completeDelay);
+
+        // Out of the room first: one step through the exit, onto the start of
+        // the hallway. Only then is she the player's again.
+        Cell? exit = puzzle.Session.engine.ExitCell;
+        if (!completeChapterOnSolve && exit.HasValue && TryOutward(exit.Value, out Cell outward))
+        {
+            // Her CharacterController goes back on for this walk. The team's
+            // triggers only react to it, and the one behind the exit is what
+            // switches the camera to the hallway.
+            if (playerBody != null) playerBody.enabled = true;
+
+            float cells = StepOutDistance(exit.Value, outward);
+            bool arrived = false;
+            view.WalkAvatarTo(exit.Value.r + outward.r * cells, exit.Value.c + outward.c * cells, () => arrived = true);
+            while (!arrived) yield return null;
+
+            if (closeRoomBehindHer) CloseRoom(exit.Value, outward);
+        }
+
+        ReleasePlayer();
+
+        if (completeChapterOnSolve)
+        {
+            // She stays in Puzzle mode: the next Chapter's StartChapter decides
+            // her mode (and, for a stair start, her position).
+            chapter.CompleteChapter();
+        }
+        else
+        {
+            // She stands on the start of the hallway now. The Chapter is told
+            // so, and its complete trigger at the far end does the rest.
+            player.EnterHallwayMode();
+            chapter.PlayerEnteredHallway();
+        }
+    }
+
+    // Which way is "out" from an exit cell: away from the edge it lies on.
+    // An exit in the middle of the room has no such direction.
+    private static bool TryOutward(Cell exit, out Cell outward)
+    {
+        if (exit.r == 0) outward = Cell.Up;
+        else if (exit.r == LevelData.Rows - 1) outward = Cell.Down;
+        else if (exit.c == 0) outward = Cell.Left;
+        else if (exit.c == LevelData.Cols - 1) outward = Cell.Right;
+        else { outward = default; return false; }
+        return true;
+    }
+
+    // Normally stepOutCells. When the Chapter has a hallway trigger a little
+    // further out behind the exit, she is taken just past it, so the hallway
+    // camera is on by the time the player can move her.
+    private float StepOutDistance(Cell exit, Cell outward)
+    {
+        float cells = stepOutCells;
+        foreach (var trigger in chapter.GetComponentsInChildren<HallwayStartTrigger>(true))
+        {
+            var area = trigger.GetComponent<Collider>();
+            if (area == null) continue;
+
+            Vector2 at = view.WorldToGrid(area.bounds.center);
+            float dRow = at.x - exit.r, dCol = at.y - exit.c;
+            float along = dRow * outward.r + dCol * outward.c;
+            float aside = Mathf.Abs(dRow * outward.c - dCol * outward.r);
+            if (along > 0f && along <= 2.5f && aside <= 1.5f)
+                cells = Mathf.Max(cells, along + 0.4f);
+        }
+        return cells;
+    }
+
+    // An invisible wall along the whole side of the room she left through.
+    // It lives under the Puzzle object, in grid units, and goes away with the
+    // Chapter scene. The room models have no colliders of their own, so
+    // closing only the doorway would let her walk in through the wall next to it.
+    private void CloseRoom(Cell exit, Cell outward)
+    {
+        if (exitWall != null) return;
+
+        exitWall = new GameObject("Exit wall");
+        exitWall.transform.SetParent(view.transform, false);
+
+        bool alongRow = outward.r != 0;
+        const float margin = 2f, thickness = 0.5f, height = 4f;
+        var wall = exitWall.AddComponent<BoxCollider>();
+        if (alongRow)
+        {
+            exitWall.transform.localPosition = new Vector3((LevelData.Cols - 1) * 0.5f, height * 0.5f, -exit.r);
+            wall.size = new Vector3(LevelData.Cols + margin, height, thickness);
+        }
+        else
+        {
+            exitWall.transform.localPosition = new Vector3(exit.c, height * 0.5f, -(LevelData.Rows - 1) * 0.5f);
+            wall.size = new Vector3(thickness, height, LevelData.Rows + margin);
+        }
+    }
+
+    // Gives her back to the game: the view lets go of her transform, the walk
+    // animation is reset and her CharacterController works again. Which mode
+    // she is in afterwards is decided by the caller.
+    private void ReleasePlayer()
+    {
+        playing = false;
+        if (view != null) view.DetachAvatar();
+        if (playerAnimation != null) playerAnimation.SetWalking(false);
+        if (playerBody != null) playerBody.enabled = true;
+    }
+
+    // The view only says whether she is walking; the animator is the game's.
+    private void HandleAvatarWalking(bool walking)
+    {
+        if (playerAnimation != null) playerAnimation.SetWalking(walking);
+    }
+
+    // The engine's event list says what was done (a line shifted, something
+    // was picked up) but not what it led to. Those results are read off the
+    // room itself: whatever is true after the step and was not true before it
+    // has just happened.
+    private void HandleStep(PuzzleState before, PuzzleState after)
+    {
+        PuzzleEngine engine = puzzle.Session.engine;
+        LevelData level = puzzle.Level;
+
+        if (!engine.MemoriesFound(before) && engine.MemoriesFound(after))
+        {
+            MemoryFound?.Invoke(level.id);
+            Log($"MemoryFound {level.id}");
+        }
+
+        foreach (int covered in before.covered)
+        {
+            if (after.covered.Contains(covered)) continue;
+            ObjectUncovered?.Invoke(level.objects[covered].id);
+            Log($"ObjectUncovered {level.objects[covered].id}");
+        }
+
+        // Rooms where objects have to stand on marked spots (Atelier).
+        foreach (SpotDef spot in level.goal.spots)
+        {
+            if (FitsSpot(engine, level, before, spot) || !FitsSpot(engine, level, after, spot)) continue;
+            string placed = level.objects[engine.At(after, spot.cell)].id;
+            ObjectPlaced?.Invoke(placed);
+            Log($"ObjectPlaced {placed}");
+        }
+
+        // Rooms where paintings have to hang in their own frames (Gallery).
+        foreach (var pair in level.goal.frames)
+        {
+            int slot = engine.FrameSlot(engine.IndexOf(pair.Key));
+            int painting = engine.IndexOf(pair.Value);
+            if (slot < 0 || painting < 0) continue;
+            if (before.frameContent[slot] == painting || after.frameContent[slot] != painting) continue;
+            ObjectPlaced?.Invoke(pair.Value);
+            Log($"ObjectPlaced {pair.Value}");
+        }
+    }
+
+    // Same test the goal uses: the right kind of object, and no sheet on it.
+    private static bool FitsSpot(PuzzleEngine engine, LevelData level, PuzzleState state, SpotDef spot)
+    {
+        int index = engine.At(state, spot.cell);
+        return index != -1 && level.objects[index].kind == spot.kind && !state.covered.Contains(index);
+    }
+
+    private void HandleBlocked(char action)
+    {
+        // A rejected press counts as a blocked switch only when she really is
+        // standing on one; pressing on plain floor is rejected too.
+        if (action != PuzzleEngine.Press) return;
+        Cell here = puzzle.Session.Current.player;
+        foreach (SwitchDef puzzleSwitch in puzzle.Level.switches)
+        {
+            if (puzzleSwitch.cell != here) continue;
+            SwitchBlocked?.Invoke();
+            Log("SwitchBlocked");
+            return;
+        }
+    }
+
+    // The team's Console is busy, so the lines carry a tag to filter on.
+    [System.Diagnostics.Conditional("UNITY_EDITOR")]
+    private void Log(string what)
+    {
+        if (logEvents) Debug.Log("[PuzzleBridge] " + what, this);
+    }
+
+    private void HandlePuzzleEvent(PuzzleEvent puzzleEvent)
+    {
+        if (AudioManager.Instance == null) return;
+
+        // Every kind of line movement uses the same sound for now; add cases
+        // here as the audio team adds more.
+        switch (puzzleEvent.type)
+        {
+            case PuzzleEventType.Shift:
+            case PuzzleEventType.EventShift:
+            case PuzzleEventType.Responder:
+            case PuzzleEventType.Workers:
+                AudioManager.Instance.PlayLineMoving();
+                break;
+        }
+    }
+}

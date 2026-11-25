@@ -65,6 +65,9 @@ public class GameManager : MonoBehaviour
         }
 
         currentChapter.ChapterCompleted += HandleChapterCompleted; // Εγγραφή στο event ολοκλήρωσης του Chapter.
+        currentChapter.PlayerEnterStair += HandleStairSectionStarted;
+        currentChapter.PlayerEnterPuzzle += HandlePuzzleSectionStarted;
+        currentChapter.PlayerEnterHallway += HandleHallwaySectionStarted;
         currentChapter.StartChapter(player); // Ξεκινάμε το νέο κεφάλαιο με τον παίκτη.
         
         Debug.Log(
@@ -72,6 +75,32 @@ public class GameManager : MonoBehaviour
             $"{currentChapter.ChapterIndex}.",
             this
         );
+    }
+
+    private void HandleStairSectionStarted(Chapter chapter)
+    {
+    
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.FadeInMusic(chapter.StairMusic);
+        }
+    }
+    
+    private void HandlePuzzleSectionStarted(Chapter chapter)
+    {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopMusicTransitions();
+            AudioManager.Instance.FadeInMusic(chapter.PuzzleMusic);
+        }
+    }
+
+    private void HandleHallwaySectionStarted(Chapter chapter)
+    {
+        if (AudioManager.Instance != null)
+        {
+            //AudioManager.Instance.FadeOutMusic();
+        }
     }
 
     private void HandleChapterCompleted(Chapter completedChapter)
@@ -98,5 +127,8 @@ public class GameManager : MonoBehaviour
         }
 
         currentChapter.ChapterCompleted -= HandleChapterCompleted; // Απεγγραφή από το event ολοκλήρωσης του Chapter.
+        currentChapter.PlayerEnterStair -= HandleStairSectionStarted;
+        currentChapter.PlayerEnterPuzzle -= HandlePuzzleSectionStarted;
+        currentChapter.PlayerEnterHallway -= HandleHallwaySectionStarted;
     }
 }

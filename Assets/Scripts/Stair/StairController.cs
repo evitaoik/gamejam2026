@@ -8,7 +8,10 @@ public class StairController : MonoBehaviour
     [SerializeField] private int startingLane = 1; // Προς το παρον by default 1
     [SerializeField] private Transform[] ladderExitPoints; // Σημεία εξόδου από τη σκάλα
     [SerializeField] private Transform ladderEntryPoint; // Σημείο εισόδου στη σκάλα
-    [SerializeField] private Transform hallwayEntryPoint; // Σημείο εισόδου στο Hallway μετά την ολοκλήρωση της σκάλας
+
+    
+    [SerializeField] private Transform[] hallwayEntryPoints; // Σημείο εισόδου στο Hallway μετά την ολοκλήρωση της σκάλας
+    [SerializeField] private Transform firstHallwayCameraAnchor;
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
     
   
@@ -22,6 +25,7 @@ public class StairController : MonoBehaviour
 
     public event Action StairCompleted;
 
+   
     private void Update()
     {
         
@@ -64,7 +68,7 @@ public class StairController : MonoBehaviour
 
         if (ladderEntryPoint != null)
         {
-            player.transform.position = ladderEntryPoint.position; // Μετακινεί τον παίκτη στο σημείο εισόδου της σκάλας
+            player.transform.SetPositionAndRotation(ladderEntryPoint.position, ladderEntryPoint.rotation); // Μετακινεί τον παίκτη στο σημείο εισόδου της σκάλας
         }
 
         player.SetStairController(this); // Αποθηκεύει το StairController που είναι ενεργό (σε περιπτωση που εχουμε πολλα σετ σκαλων)
@@ -143,6 +147,7 @@ public class StairController : MonoBehaviour
         if (currentExitPoint == null) return;
 
         isActive = false; // Απενεργοποιεί τη σκάλα μετά την επίτευξη της κορυφής
+        player.PrepareLadderOut();
 
         
         player.transform.position = currentExitPoint.position;
@@ -150,23 +155,32 @@ public class StairController : MonoBehaviour
         player.ChangeMode(PlayerMode.Transition); // Μεταβαίνει τον παίκτη σε Transition mode πριν την έξοδο από τη σκάλα   
 
         player.PlayerLadderOut(); // Παίζει το animation εξόδου από τη σκάλα
-        
+
         if (cameraController != null)
         {
-            cameraController.ShowPuzzleCamera(); // Εμφανίζει την κάμερα του puzzle
+            cameraController.ShowHallwayCamera(firstHallwayCameraAnchor); // Εμφανίζει την κάμερα του διαδρόμου μετά την έξοδο από τη σκάλα
         } else
         {
             Debug.LogWarning("Camera controller is not assigned");
         }
+        
+       
     }
 
     public void CompleteStair()
     {
+        Debug.LogWarning(
+            $"StairController.CompleteStair CALLED | " +
+            $"Player position before teleport: {player.transform.position}",
+            this);
         if (player == null)
         {
             Debug.LogError("Player is null");
             return;
         }
+
+        Transform hallwayEntryPoint = GetHallwayEntryPoint();
+        
 
         if (hallwayEntryPoint == null)
         {
@@ -174,12 +188,21 @@ public class StairController : MonoBehaviour
             return;
         }
         
-
         player.transform.position = hallwayEntryPoint.position;
 
+        Chapter currentChapter = GetComponentInParent<Chapter>();
+        if (currentChapter != null)
+        {
+            currentChapter.PlayerEnterHallwaySection();
+        }
 
-        player.ChangeMode(PlayerMode.Hallway); // Αλλάζει τον παίκτη σε Hallway mode μετά την ολοκλήρωση της σκάλας
+        player.EnterHallwayMode(); // Αλλάζει τον παίκτη σε Hallway mode μετά την ολοκλήρωση της σκάλας
         Debug.Log("Player completed the stair");
+
+        Debug.LogWarning(
+            $"Player entered Hallway | " +
+            $"Position: {player.transform.position}",
+            this);
         StairCompleted?.Invoke();
         
     }
@@ -243,7 +266,20 @@ public class StairController : MonoBehaviour
 
         return ladderExitPoints[currentLaneIndex];
     }
+    private Transform GetHallwayEntryPoint()
+    {
+        Debug.Log(
+            $"LaneIndex={currentLaneIndex} | " +
+            $"HallwayPointsLength={hallwayEntryPoints?.Length}");
 
+        if (hallwayEntryPoints == null || currentLaneIndex < 0 || currentLaneIndex >= hallwayEntryPoints.Length)
+        {
+            Debug.LogError("Invalid hallway entry point");
+            return null;
+        }
+
+        return hallwayEntryPoints[currentLaneIndex];
+    }
 
     public StairLane GetRandomLane()
     {

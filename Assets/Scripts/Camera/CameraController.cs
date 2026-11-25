@@ -7,6 +7,8 @@ public class CameraController : MonoBehaviour
     [Header("Chapter Cameras")]
     [SerializeField] private GameObject stairCamera;
     [SerializeField] private GameObject puzzleCamera;
+    [SerializeField] private GameObject hallwayCamera;
+    [SerializeField] private HallwayCameraTarget hallwayCameraTarget;
 
     private CinemachineBrain cinemachineBrain;
     private Coroutine stairCameraRoutine;
@@ -37,9 +39,17 @@ public class CameraController : MonoBehaviour
         }
         
         IsStairCameraReady = false;
-
+        if (hallwayCameraTarget != null)
+        {
+            hallwayCameraTarget.StopFollowingPlayer();
+        }
+        else
+        {
+            Debug.LogWarning("Hallway camera target is not assigned", this);
+        }
         stairCamera.SetActive(true);
         puzzleCamera.SetActive(false);
+        hallwayCamera.SetActive(false);
 
         if (stairCameraRoutine != null)
         {
@@ -68,13 +78,53 @@ public class CameraController : MonoBehaviour
         IsStairCameraReady = false;
 
         stairCamera.SetActive(false);
+        hallwayCamera.SetActive(false);
+        if (hallwayCameraTarget != null)
+        {
+            hallwayCameraTarget.StopFollowingPlayer();
+        }
+        else
+        {
+            Debug.LogWarning("Hallway camera target is not assigned", this);
+        }
         puzzleCamera.SetActive(true);
 
-        Debug.Log(
-            $"CM_Puzzle active: {puzzleCamera.activeSelf}, " +
-            $"CM_Stair active: {stairCamera.activeSelf}",
-            this
-        );
+        Debug.Log("Puzzle camera activated", this);
+    }
+
+    public void ShowHallwayCamera(Transform hallwayCameraAnchor)
+    {
+        if (!ValidateCameras())
+        {
+            Debug.LogError("Cameras are not properly assigned");
+            return;
+        }
+
+        if (hallwayCameraAnchor == null)
+        {
+            Debug.LogWarning("Hallway camera anchor is not assigned", this);
+            return;
+        }
+
+        if (stairCameraRoutine != null)
+        {
+            StopCoroutine(stairCameraRoutine);
+            stairCameraRoutine = null;
+        }
+
+        stairCamera.SetActive(false);
+        puzzleCamera.SetActive(false);
+        hallwayCamera.SetActive(true);
+        if (hallwayCameraTarget != null)
+        {
+            hallwayCameraTarget.StartFollowingPlayer(hallwayCameraAnchor);
+        } else
+        {
+            Debug.LogWarning("Hallway camera target is not assigned", this);
+        }
+
+
+        Debug.Log("Hallway camera activated", this);
     }
 
     private IEnumerator WaitUntilStairCameraReady()
@@ -123,9 +173,15 @@ public class CameraController : MonoBehaviour
             Debug.LogError("Puzzle camera is not assigned");
             return false;
         }
+        if (hallwayCamera == null)
+        {
+            Debug.LogError("Hallway camera is not assigned");
+            return false;
+        }
         return true;
         
     }
 
+   
   
 }

@@ -3,8 +3,14 @@ using UnityEngine;
 public class FallingObstacle : MonoBehaviour
 {
     [Header("Falling Obstacle Settings")]
-    [SerializeField] private float fallSpeed = 5f;
+    [SerializeField] private float minFallSpeed = 2f;
+    [SerializeField] private float maxFallSpeed = 5f;
     [SerializeField] private float obstacleLifetime = 15f;
+    [SerializeField] private float minRotationSpeed = 50f;
+    [SerializeField] private float maxRotationSpeed = 180f;
+    private float currentFallSpeed;
+    private float currentRotationSpeed;
+    private Vector3 rotationAxis;
     private StairController myStairController;
     private StairLane stairLaneAssigned;
 
@@ -24,10 +30,18 @@ public class FallingObstacle : MonoBehaviour
         Destroy(gameObject, obstacleLifetime); // Καταστρέφει το αντικείμενο μετά από obstacleLifetime δευτερόλεπτα σε περιπτωση που δεν χτυπήσει τον παίκτη
     }
 
+    private void Start()
+    {
+        rotationAxis = Random.onUnitSphere; // Επιλέγει έναν τυχαίο άξονα περιστροφής
+        currentRotationSpeed = Random.Range(minRotationSpeed, maxRotationSpeed); // Επιλέγει μια τυχαία ταχύτητα περιστροφής
+        currentFallSpeed = Random.Range(minFallSpeed, maxFallSpeed); // Επιλέγει μια τυχαία ταχύτητα πτώσης 
+    }
+
     
     private void Update()
     {
-        transform.Translate(Vector3.down * fallSpeed * Time.deltaTime); // Κίνηση του αντικειμένου προς τα κάτω
+        transform.Translate(Vector3.down * currentFallSpeed * Time.deltaTime, Space.World); // Κίνηση του αντικειμένου προς τα κάτω
+        transform.Rotate(rotationAxis, currentRotationSpeed * Time.deltaTime); // Περιστροφή του αντικειμένου
     }
 
     private void OnTriggerEnter(Collider other)
