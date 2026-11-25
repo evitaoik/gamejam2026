@@ -3,5 +3,6 @@ using UnityEngine;
 public enum ChapterStartSection
 {
     Puzzle,
-    Stair
+    Stair,
+    Hallway
 }
