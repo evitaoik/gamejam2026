@@ -50,6 +50,10 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Draw a low dark slab on blocked cells, so the player can read where she cannot walk. " +
                  "Turn off once the room model has furniture standing on those cells.")]
         [SerializeField] private bool drawBlockedCells = true;
+        [Tooltip("Draw the exit on the floor: the goal tile and the small square on the exit cell, red " +
+                 "while closed and green once open. Off: nothing is drawn there. The exit still works " +
+                 "the same, and ExitStateChanged is still raised.")]
+        [SerializeField] private bool showExitTile = true;
         [Tooltip("Hide a plain obstacle (easel, drawer, crate, canvas, furniture, lamp) while it stands " +
                  "on a cell where the room model already has a piece of furniture. Things the player " +
                  "has to see, such as items, memories, people and anything under a sheet, are always shown.")]
@@ -58,6 +62,54 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Cells (row * 12 + column) on which the room model has furniture. Filled by " +
                  "Shift Happens > Find Furniture In Room Models; do not edit by hand.")]
         [SerializeField] private List<int> modelFurnitureCells = new List<int>();
+
+        [Header("Light from the window")]
+        [Tooltip("Show the level's column of light (rule window_col) as a spot light shining in " +
+                 "from the back wall, instead of pale tiles on the floor. Only the picture changes: " +
+                 "which column counts as lit is still decided by the level file.")]
+        [SerializeField] private bool windowSpotLight = false;
+        [Tooltip("Where the light comes from, in cells, measured from the middle of the lit column. " +
+                 "X: sideways (+ toward higher columns, - toward column 0). Y: height above the floor. " +
+                 "Z: toward the back wall (+) or the front (-). Move it until the light seems to come " +
+                 "through the room's window.")]
+        [SerializeField] private Vector3 windowLightSource = new Vector3(0f, 2.2f, 3f);
+        [SerializeField] private Color windowLightColor = new Color(1.00f, 0.90f, 0.68f);
+        [Tooltip("Brightness of the spot light.")]
+        [SerializeField] private float windowLightIntensity = 25f;
+        [Tooltip("Extra opening of the cone, in degrees, on top of what it needs to reach the " +
+                 "first and the last lit cell. Larger values give a softer, wider patch.")]
+        [SerializeField] private float windowLightSpread = 6f;
+
+        [Header("Memories")]
+        [Tooltip("Height at which a memory floats above the floor, in cells.")]
+        [SerializeField] private float memoryHover = 0.25f;
+        [Tooltip("How far it bobs up and down around that height, in cells.")]
+        [SerializeField] private float memoryBob = 0.06f;
+        [Tooltip("Bobs per second.")]
+        [SerializeField] private float memoryBobSpeed = 0.8f;
+        [Tooltip("Turning speed, in degrees per second.")]
+        [SerializeField] private float memorySpin = 45f;
+        [Tooltip("A small warm light under the memory, so it stands out from the floor.")]
+        [SerializeField] private bool memoryGlow = true;
+        [SerializeField] private Color memoryGlowColor = new Color(1.00f, 0.82f, 0.45f);
+        [SerializeField] private float memoryGlowIntensity = 3f;
+        [Tooltip("How far the glow reaches, in cells.")]
+        [SerializeField] private float memoryGlowRange = 1.2f;
+
+        [Header("Switches")]
+        [Tooltip("Draw each switch as a small floor button with an arrow, show which line it moves " +
+                 "while Felicity stands on it, and light a line up while it slides. Off: the old " +
+                 "yellow tiles.")]
+        [SerializeField] private bool switchButtons = true;
+        [SerializeField] private Color switchPlateColor = new Color(0.62f, 0.48f, 0.28f);
+        [SerializeField] private Color switchButtonColor = new Color(1.00f, 0.80f, 0.35f);
+        [SerializeField] private Color switchArrowColor = new Color(0.24f, 0.18f, 0.12f);
+        [Tooltip("The button blinks in this colour when the line cannot move.")]
+        [SerializeField] private Color switchBlockedColor = new Color(0.90f, 0.20f, 0.18f);
+        [Tooltip("Outline of the cells a switch will move, shown while she stands on it.")]
+        [SerializeField] private Color linePreviewColor = new Color(1.00f, 0.86f, 0.50f);
+        [Tooltip("Outline of a line while it slides.")]
+        [SerializeField] private Color lineShiftColor = new Color(1.00f, 0.97f, 0.86f);
 
         [Header("Movement")]
         [Tooltip("Seconds for a step in which she does not walk herself (a line shifting, " +
@@ -88,6 +140,12 @@ namespace ShiftHappens.Puzzles
         /// e.g. which object lost its sheet or landed on its spot.
         /// </summary>
         public event Action<PuzzleState, PuzzleState> StepShown;
+        /// <summary>
+        /// The exit opened (true) or closed again (false), e.g. after an undo.
+        /// Raised once when the room is built if it starts open. Only for rooms
+        /// that have an exit cell.
+        /// </summary>
+        public event Action<bool> ExitStateChanged;
         /// <summary>The player tried something that is not allowed. The argument is the action she tried.</summary>
         public event Action<char> Blocked;
         /// <summary>A hint was asked for: the next action, or null when off the solution path.</summary>
@@ -95,17 +153,48 @@ namespace ShiftHappens.Puzzles
 
         private PuzzleEngine engine;
         private PuzzleState shown;          // the state currently on screen
-        private Transform root;
+        private Transform root;             // parent of everything Build() makes; destroyed by ClearRoom()
+        // The keys below are object indices into level.objects, as the engine uses them.
         private readonly Dictionary<int, GameObject> objectViews = new Dictionary<int, GameObject>();
-        private readonly Dictionary<int, GameObject> sheets = new Dictionary<int, GameObject>();
-        private readonly Dictionary<int, GameObject> frameContentViews = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, GameObject> sheets = new Dictionary<int, GameObject>();            // covered objects only
+        private readonly Dictionary<int, GameObject> frameContentViews = new Dictionary<int, GameObject>(); // the painting a frame holds
         private readonly HashSet<int> obstacleObjects = new HashSet<int>(); // may be hidden in model furniture
+        private readonly List<MemoryView> memoryViews = new List<MemoryView>(); // floating, glowing memories
+        private readonly Dictionary<Cell, SwitchView> switchViews = new Dictionary<Cell, SwitchView>(); // by the switch's cell
+        private readonly Dictionary<string, GameObject> lineGlows = new Dictionary<string, GameObject>(); // per line id
+        private readonly Dictionary<string, float> lineGlowUntil = new Dictionary<string, float>();   // Time.time the glow goes off
+        private readonly Dictionary<Color, Material> markerMaterials = new Dictionary<Color, Material>(); // see Shape()
+        private SwitchView previewing;      // the switch whose line is outlined right now
+
+        // One switch on the floor: its button (pressed and blinked), and the
+        // outline of the cells it moves, shown while she stands on it.
+        private sealed class SwitchView
+        {
+            public Transform button;
+            public float buttonRestY;
+            public Material buttonMaterial;
+            public GameObject preview;
+            public Coroutine motion;
+        }
+
+        // What makes a memory float: the model inside the object's holder (the
+        // holder itself is moved by the puzzle and must stay on its cell), the
+        // place the model was put at, and its glow.
+        private sealed class MemoryView
+        {
+            public int index;
+            public Transform model;
+            public Vector3 rest;
+            public Light glow;
+            public float phase;
+        }
         private HashSet<int> furnitureLookup;                         // modelFurnitureCells, for quick tests
         private Transform avatar;           // the game's player, while attached
         private float avatarFloorY;         // her world height when she was handed over
         private GameObject exitMarker;      // tile on the exit cell, red or green
         private bool exitShownOpen;         // which of the two it shows right now
-        private Coroutine walkIn;
+        private bool? exitReported;         // last state sent through ExitStateChanged, null = none yet
+        private Coroutine walkIn;           // the walk onto the start cell, or out of the room; null when idle
         private bool walking;               // the walk animation is currently on
         private float walkStopAt = -1f;     // when to turn it off, -1 = not scheduled
 
@@ -143,6 +232,8 @@ namespace ShiftHappens.Puzzles
             walkIn = StartCoroutine(WalkStraight(target, onArrived));
         }
 
+        // Same pace as a step on the grid. With the CharacterController on she
+        // is moved through it (Move), so the team's triggers on the way fire.
         private IEnumerator WalkStraight(Vector3 target, Action onArrived)
         {
             var body = avatar.GetComponent<CharacterController>();
@@ -203,11 +294,283 @@ namespace ShiftHappens.Puzzles
             AvatarWalking?.Invoke(on);
         }
 
+        // Nothing here moves her: steps are driven by Animate(). Update only
+        // handles what runs on its own clock.
         private void Update()
         {
             if (walking && walkStopAt >= 0f && Time.time >= walkStopAt) SetWalking(false);
+            AnimateMemories();
+            UpdateLineGlows();
         }
 
+        // ------------------------------------------------------------ switches
+        // A switch used to be a yellow tile. Now it is a small brass plate with
+        // a button and an arrow along the line it moves, so it reads as a thing
+        // in the room. Standing on it outlines the cells it will move, with
+        // arrows the way they will go, so the player can see what a press does
+        // before pressing. Whenever a line slides, its cells are outlined for a
+        // moment. All of it is picture only: the rules never look at it.
+
+        // Builds the switch on a cell. False when the level has no switch there
+        // (a stray 'S' in the terrain), so the caller draws the old tile.
+        private bool BuildSwitch(LevelData level, Cell cell)
+        {
+            SwitchDef def = null;
+            foreach (var s in level.switches) if (s.cell == cell) { def = s; break; }
+            if (def == null || !level.lines.TryGetValue(def.line, out LineDef line)) return false;
+
+            var holder = new GameObject($"Switch {cell.r},{cell.c}").transform;
+            holder.SetParent(root, false);
+            holder.localPosition = CellToLocal(cell);
+
+            // A cylinder primitive is two units tall, hence the halved heights.
+            var plate = Shape(PrimitiveType.Cylinder, "Plate", switchPlateColor, holder);
+            plate.localScale = new Vector3(0.62f, 0.025f, 0.62f);
+            plate.localPosition = new Vector3(0f, 0.025f, 0f);
+
+            var button = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            button.name = "Button";
+            Destroy(button.GetComponent<Collider>());
+            button.transform.SetParent(holder, false);
+            button.transform.localScale = new Vector3(0.26f, 0.035f, 0.26f);
+            button.transform.localPosition = new Vector3(0f, 0.085f, 0f);
+            SetColor(button, switchButtonColor); // its own material: it blinks alone
+
+            Vector3 d = LineDirection(line, def.dir);
+            const float top = 0.055f; // just above the plate
+            Bar(holder, d * 0.205f + Vector3.up * top, d, 0.13f, 0.035f, switchArrowColor);
+            Chevron(holder, d * 0.29f + Vector3.up * top, d, 0.12f, 0.035f, switchArrowColor);
+
+            var view = new SwitchView
+            {
+                button = button.transform,
+                buttonRestY = button.transform.localPosition.y,
+                buttonMaterial = button.GetComponent<Renderer>().sharedMaterial,
+            };
+
+            // What she will move: the line, and the second one of a double switch.
+            view.preview = new GameObject($"Preview {cell.r},{cell.c}");
+            view.preview.transform.SetParent(root, false);
+            OutlineCells(view.preview.transform, line.cells, linePreviewColor, d);
+            if (!string.IsNullOrEmpty(def.line2) && level.lines.TryGetValue(def.line2, out LineDef second))
+                OutlineCells(view.preview.transform, second.cells, linePreviewColor, LineDirection(second, def.dir));
+            view.preview.SetActive(false);
+
+            switchViews[cell] = view;
+            return true;
+        }
+
+        // One hidden outline per line, switched on while that line slides,
+        // whatever moved it (a switch, a pickup, the colleague, the workers).
+        private void BuildLineGlows(LevelData level)
+        {
+            foreach (var kv in level.lines)
+            {
+                var glow = new GameObject($"Line glow {kv.Key}");
+                glow.transform.SetParent(root, false);
+                OutlineCells(glow.transform, kv.Value.cells, lineShiftColor, null);
+                glow.SetActive(false);
+                lineGlows[kv.Key] = glow;
+            }
+        }
+
+        // The way a line's contents travel for a given switch direction, in
+        // grid space: a row moves along the columns (+X), a column along the
+        // rows, and row + 1 lies at -Z.
+        private static Vector3 LineDirection(LineDef line, int dir) =>
+            line.axis == "row" ? new Vector3(dir, 0f, 0f) : new Vector3(0f, 0f, -dir);
+
+        // Outlines the line of the switch she stands on, if any; hides the previous one.
+        private void ShowSwitchPreview(Cell player)
+        {
+            switchViews.TryGetValue(player, out var now);
+            if (now == previewing) return;
+            if (previewing != null && previewing.preview != null) previewing.preview.SetActive(false);
+            previewing = now;
+            if (previewing != null) previewing.preview.SetActive(true);
+        }
+
+        private void ShowSwitchFeedback(PuzzleState before, IReadOnlyList<PuzzleEvent> events)
+        {
+            // The outline would lag behind if she walks off; ShowInstant puts
+            // the right one back when the step ends.
+            ShowSwitchPreview(new Cell(-1, -1));
+
+            bool pressed = false;
+            float until = Time.time + moveSeconds + 0.35f;
+            foreach (var e in events)
+            {
+                if (e.type == PuzzleEventType.Shift) pressed = true;
+                bool slides = e.type == PuzzleEventType.Shift || e.type == PuzzleEventType.EventShift ||
+                              e.type == PuzzleEventType.Responder || e.type == PuzzleEventType.Workers;
+                if (slides && e.id != null && lineGlows.ContainsKey(e.id)) lineGlowUntil[e.id] = until;
+            }
+            if (pressed && switchViews.TryGetValue(before.player, out var sw)) RunSwitchMotion(sw, PressButton(sw));
+        }
+
+        // Lines stay outlined until the time set in ShowSwitchFeedback.
+        private void UpdateLineGlows()
+        {
+            foreach (var kv in lineGlows)
+            {
+                bool on = lineGlowUntil.TryGetValue(kv.Key, out float until) && Time.time < until;
+                if (kv.Value != null && kv.Value.activeSelf != on) kv.Value.SetActive(on);
+            }
+        }
+
+        // A press and a blink can overlap on the same button; the newer one wins.
+        private void RunSwitchMotion(SwitchView sw, IEnumerator motion)
+        {
+            if (sw.motion != null) StopCoroutine(sw.motion);
+            ResetButton(sw);
+            sw.motion = StartCoroutine(motion);
+        }
+
+        private void ResetButton(SwitchView sw)
+        {
+            if (sw.button == null) return;
+            var p = sw.button.localPosition;
+            sw.button.localPosition = new Vector3(p.x, sw.buttonRestY, p.z);
+            sw.buttonMaterial.color = switchButtonColor;
+        }
+
+        // Down quickly, a short hold, back up a little slower.
+        private IEnumerator PressButton(SwitchView sw)
+        {
+            const float depth = 0.025f, down = 0.07f, hold = 0.06f, up = 0.14f;
+            for (float t = 0f; t < down + hold + up && sw.button != null; t += Time.deltaTime)
+            {
+                float k = t < down ? t / down : t < down + hold ? 1f : 1f - (t - down - hold) / up;
+                var p = sw.button.localPosition;
+                sw.button.localPosition = new Vector3(p.x, sw.buttonRestY - depth * k, p.z);
+                yield return null;
+            }
+            ResetButton(sw);
+            sw.motion = null;
+        }
+
+        // Three short red blinks.
+        private IEnumerator BlinkButton(SwitchView sw)
+        {
+            for (int i = 0; i < 3 && sw.button != null; i++)
+            {
+                sw.buttonMaterial.color = switchBlockedColor;
+                yield return new WaitForSeconds(0.1f);
+                sw.buttonMaterial.color = switchButtonColor;
+                yield return new WaitForSeconds(0.08f);
+            }
+            sw.motion = null;
+        }
+
+        // A thin frame round every cell of a line, with an arrow in each one
+        // when a direction is given.
+        private void OutlineCells(Transform parent, List<Cell> cells, Color color, Vector3? direction)
+        {
+            const float y = 0.012f, edge = 0.44f, width = 0.04f;
+            foreach (var cell in cells)
+            {
+                Vector3 c = CellToLocal(cell, y);
+                Bar(parent, c + new Vector3(0f, 0f, edge), Vector3.right, 0.92f, width, color);
+                Bar(parent, c + new Vector3(0f, 0f, -edge), Vector3.right, 0.92f, width, color);
+                Bar(parent, c + new Vector3(edge, 0f, 0f), Vector3.forward, 0.92f, width, color);
+                Bar(parent, c + new Vector3(-edge, 0f, 0f), Vector3.forward, 0.92f, width, color);
+                if (direction.HasValue) Chevron(parent, c + direction.Value * 0.12f, direction.Value, 0.2f, 0.05f, color);
+            }
+        }
+
+        // An arrow head pointing along 'direction' with its tip at 'tip'.
+        private void Chevron(Transform parent, Vector3 tip, Vector3 direction, float armLength, float width, Color color)
+        {
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector3 arm = Quaternion.Euler(0f, 135f * side, 0f) * direction;
+                Bar(parent, tip + arm * (armLength * 0.5f), arm, armLength, width, color);
+            }
+        }
+
+        // A flat strip lying on the floor, centred on 'centre', running along 'along'.
+        private void Bar(Transform parent, Vector3 centre, Vector3 along, float length, float width, Color color)
+        {
+            var bar = Shape(PrimitiveType.Cube, "Bar", color, parent);
+            bar.localPosition = centre;
+            bar.localRotation = Quaternion.LookRotation(along);
+            bar.localScale = new Vector3(width, 0.01f, length);
+        }
+
+        // A primitive without a collider, sharing one material per colour.
+        // The outlines are made of many small pieces; one material each would
+        // cost a draw call apiece in the web build.
+        private Transform Shape(PrimitiveType type, string name, Color color, Transform parent)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            var r = go.GetComponent<Renderer>();
+            if (!markerMaterials.TryGetValue(color, out var m))
+            {
+                m = new Material(r.sharedMaterial) { color = color };
+                markerMaterials[color] = m;
+            }
+            r.sharedMaterial = m;
+            return go.transform;
+        }
+
+        // ------------------------------------------------------------ memories
+        // A memory is the optional find of a room, so it should catch the eye
+        // the way collectibles do in a platformer: it floats a little above the
+        // floor, bobs, turns slowly and lights the tiles under it. All of this
+        // happens to the model inside the holder; the holder is the puzzle's
+        // and only ever sits on the memory's cell.
+        private void AddMemoryView(int index, GameObject holder)
+        {
+            if (holder.transform.childCount == 0) return;
+            var view = new MemoryView
+            {
+                index = index,
+                model = holder.transform.GetChild(0),
+                phase = index * 1.7f, // two memories in one room do not bob in step
+            };
+            view.rest = view.model.localPosition;
+
+            if (memoryGlow)
+            {
+                var lightObject = new GameObject("Memory glow");
+                lightObject.transform.SetParent(holder.transform, false);
+                lightObject.transform.localPosition = new Vector3(0f, memoryHover + 0.2f, 0f);
+                view.glow = lightObject.AddComponent<Light>();
+                view.glow.type = LightType.Point;
+                view.glow.color = memoryGlowColor;
+                view.glow.intensity = memoryGlowIntensity;
+                // A light's range is in world units and ignores the grid's scale.
+                view.glow.range = memoryGlowRange * transform.lossyScale.x;
+                view.glow.shadows = LightShadows.None;
+            }
+            memoryViews.Add(view);
+        }
+
+        private void AnimateMemories()
+        {
+            float t = Time.time;
+            foreach (var m in memoryViews)
+            {
+                if (m.model == null) continue;
+                // Under a sheet it is still a secret: it lies still and dark
+                // until the light uncovers it.
+                bool hidden = sheets.TryGetValue(m.index, out var sheet) && sheet.activeSelf;
+                if (m.glow != null) m.glow.enabled = !hidden;
+                if (hidden)
+                {
+                    m.model.localPosition = m.rest;
+                    continue;
+                }
+                float lift = memoryHover + Mathf.Sin((t * memoryBobSpeed + m.phase) * Mathf.PI * 2f) * memoryBob;
+                m.model.localPosition = m.rest + Vector3.up * lift;
+                m.model.Rotate(0f, memorySpin * Time.deltaTime, 0f, Space.World);
+            }
+        }
+
+        // From wherever the hallway left her onto the puzzle's start cell.
         private IEnumerator WalkIn(Action onArrived)
         {
             // Build() may not have run yet when the chapter starts on the same
@@ -252,6 +615,7 @@ namespace ShiftHappens.Puzzles
             return p;
         }
 
+        // Turns her towards where she is going, at turnSpeed, ignoring height.
         private void Face(Vector3 worldDirection)
         {
             worldDirection.y = 0f;
@@ -276,6 +640,8 @@ namespace ShiftHappens.Puzzles
                     char t = level.terrain[r][c];
                     if (t == '.' && !drawFloor) continue;
                     if (t == '#' && !drawBlockedCells) continue;
+                    if (t == 'P' && !showExitTile) continue;
+                    if (t == 'S' && switchButtons && BuildSwitch(level, new Cell(r, c))) continue;
                     var tile = Cube($"Tile {r},{c}", TerrainColor(t));
                     // Everything here is thin on purpose: a room model sits under
                     // the grid, and tall blocks would poke through its furniture.
@@ -285,6 +651,7 @@ namespace ShiftHappens.Puzzles
                 }
             }
             BuildGoalMarkers(level);
+            if (switchButtons) BuildLineGlows(level);
 
             for (int i = 0; i < level.objects.Count; i++)
             {
@@ -292,6 +659,7 @@ namespace ShiftHappens.Puzzles
                 var go = CreateObject(o, out float height);
                 objectViews[i] = go;
                 if (IsPlainObstacle(o)) obstacleObjects.Add(i);
+                if (o.kind == ObjectKinds.Memory) AddMemoryView(i, go);
 
                 if (o.covered)
                 {
@@ -317,6 +685,8 @@ namespace ShiftHappens.Puzzles
             ShowInstant(state);
         }
 
+        // Puts everything exactly where 'state' says, with no animation. Used
+        // after building, after undo or restart, and at the end of every step.
         public void ShowInstant(PuzzleState state)
         {
             shown = state;
@@ -329,6 +699,17 @@ namespace ShiftHappens.Puzzles
             }
             foreach (var kv in sheets)
                 kv.Value.SetActive(state.covered.Contains(kv.Key));
+            // The exit's state is reported whether or not it is drawn: a sound
+            // or a hint may want to know the moment the way out opens.
+            if (engine.ExitCell.HasValue)
+            {
+                bool nowOpen = engine.GoalReady(state);
+                if (exitReported != nowOpen)
+                {
+                    exitReported = nowOpen;
+                    ExitStateChanged?.Invoke(nowOpen);
+                }
+            }
             if (exitMarker != null)
             {
                 bool open = engine.GoalReady(state);
@@ -352,14 +733,18 @@ namespace ShiftHappens.Puzzles
             // During the walk-in the avatar is still on her way to the grid;
             // snapping her here would make her jump.
             if (avatar != null && walkIn == null) avatar.position = AvatarPosition(state.player);
+            ShowSwitchPreview(state.player);
         }
 
+        // One accepted action, shown over time. PuzzleController waits for it
+        // to finish before it reads the next key.
         public IEnumerator Animate(PuzzleState before, PuzzleState after, IReadOnlyList<PuzzleEvent> events)
         {
             // Sounds and reactions first, so a shifting line is heard as it
             // starts to move and not after it has stopped.
             foreach (var e in events) EventShown?.Invoke(e);
             StepShown?.Invoke(before, after);
+            ShowSwitchFeedback(before, events);
 
             var from = new Dictionary<int, Vector3>();
             var to = new Dictionary<int, Vector3>();
@@ -404,7 +789,13 @@ namespace ShiftHappens.Puzzles
             ShowInstant(after); // always end exactly on the logical state
         }
 
-        public void PlayBlocked(char action) => Blocked?.Invoke(action);
+        public void PlayBlocked(char action)
+        {
+            // A press that moved nothing: the button under her blinks red.
+            if (action == PuzzleEngine.Press && shown != null && switchViews.TryGetValue(shown.player, out var sw))
+                RunSwitchMotion(sw, BlinkButton(sw));
+            Blocked?.Invoke(action);
+        }
 
         public void ShowHint(char? nextAction)
         {
@@ -412,6 +803,8 @@ namespace ShiftHappens.Puzzles
             Debug.Log(nextAction.HasValue ? $"[Puzzle] Hint: next action '{nextAction.Value}'" : "[Puzzle] Hint: undo until you are back on track");
         }
 
+        // The game's reaction to solving lives in ChapterPuzzleBridge; this is
+        // only a trace for the Console.
         public void ShowSolved(bool memoryFound) =>
             Debug.Log($"[Puzzle] Solved! Memory found: {memoryFound}");
 
@@ -426,7 +819,11 @@ namespace ShiftHappens.Puzzles
         private void BuildGoalMarkers(LevelData level)
         {
             // The column of light: covered things lose their sheet in it.
-            if (level.rules.windowCol.HasValue)
+            if (level.rules.windowCol.HasValue && windowSpotLight)
+            {
+                BuildWindowLight(level, level.rules.windowCol.Value);
+            }
+            else if (level.rules.windowCol.HasValue)
             {
                 for (int r = 0; r < LevelData.Rows; r++)
                 {
@@ -454,13 +851,60 @@ namespace ShiftHappens.Puzzles
             // ShowInstant keeps the colour up to date.
             exitMarker = null;
             Cell? exit = engine.ExitCell;
-            if (exit.HasValue)
+            if (exit.HasValue && showExitTile)
             {
                 exitMarker = Cube("Exit", ExitClosedColor);
                 exitShownOpen = false;
                 exitMarker.transform.localPosition = CellToLocal(exit.Value, 0.03f);
                 exitMarker.transform.localScale = new Vector3(0.5f, 0.02f, 0.5f);
             }
+        }
+
+        // The column of light drawn as real light. A spot light stands where
+        // the room's window is (windowLightSource) and is aimed at the middle
+        // of the cells the light reaches. Its cone is opened just wide enough to
+        // cover the first and the last of them, so on the floor it reads as a
+        // long patch of sun along the column rather than a round spot.
+        private void BuildWindowLight(LevelData level, int column)
+        {
+            int first = -1, last = -1;
+            for (int r = 0; r < LevelData.Rows; r++)
+            {
+                if (level.TerrainAt(new Cell(r, column)) == '#') continue;
+                if (first < 0) first = r;
+                last = r;
+            }
+            if (first < 0) return; // the whole column is wall: nothing to light
+
+            // Row r lies at z = -r in grid space, column c at x = c.
+            Vector3 target = new Vector3(column, 0f, -(first + last) * 0.5f);
+            Vector3 source = target + windowLightSource;
+            Vector3 nearEnd = new Vector3(column, 0f, -first + 0.5f);
+            Vector3 farEnd = new Vector3(column, 0f, -last - 0.5f);
+
+            var holder = new GameObject("Window light");
+            holder.transform.SetParent(root, false);
+            holder.transform.localPosition = source;
+
+            // Angles are measured in world space: the grid is scaled to the
+            // room, and a light's range and cone do not follow that scale.
+            Vector3 from = root.TransformPoint(source);
+            Vector3 aim = root.TransformPoint(target) - from;
+            holder.transform.rotation = Quaternion.LookRotation(aim);
+            float half = Mathf.Max(Vector3.Angle(aim, root.TransformPoint(nearEnd) - from),
+                                   Vector3.Angle(aim, root.TransformPoint(farEnd) - from));
+
+            var light = holder.AddComponent<Light>();
+            light.type = LightType.Spot;
+            light.color = windowLightColor;
+            light.intensity = windowLightIntensity;
+            light.spotAngle = Mathf.Clamp(half * 2f + windowLightSpread, 1f, 179f);
+            light.innerSpotAngle = light.spotAngle * 0.6f;
+            light.range = Mathf.Max((root.TransformPoint(farEnd) - from).magnitude,
+                                    (root.TransformPoint(nearEnd) - from).magnitude) * 1.3f;
+            // The project's URP settings give extra lights no shadows anyway;
+            // saying so here keeps the web build from trying.
+            light.shadows = LightShadows.None;
         }
 
         // ------------------------------------------------------------ objects
@@ -580,6 +1024,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 
+        // Colours of the stand-in tiles, keyed by the terrain letters of the level files.
         private static Color TerrainColor(char t)
         {
             switch (t)
@@ -616,6 +1061,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 
+        // A coloured box under root, with its own material (it may be recoloured later).
         private GameObject Cube(string name, Color color)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -636,6 +1082,7 @@ namespace ShiftHappens.Puzzles
             r.sharedMaterial = m;
         }
 
+        // Removes what the last Build() made, so a level can be loaded again in place.
         private void ClearRoom()
         {
             for (int i = transform.childCount - 1; i >= 0; i--)
@@ -650,7 +1097,14 @@ namespace ShiftHappens.Puzzles
             sheets.Clear();
             frameContentViews.Clear();
             obstacleObjects.Clear();
+            memoryViews.Clear();
             furnitureLookup = null;
+            foreach (var sw in switchViews.Values) if (sw.motion != null) StopCoroutine(sw.motion);
+            switchViews.Clear();
+            lineGlows.Clear();
+            lineGlowUntil.Clear();
+            previewing = null;
+            exitReported = null;
         }
     }
 }

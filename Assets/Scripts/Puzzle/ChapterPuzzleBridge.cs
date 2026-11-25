@@ -25,7 +25,7 @@ using ShiftHappens.Puzzles;
  *
  * It is also the place to listen to what happens inside the puzzle. The public
  * events below (MemoryFound, PuzzleSolved, SwitchBlocked, ObjectUncovered,
- * ObjectPlaced) are raised from here, so sound, dialogue or UI scripts can
+ * ObjectPlaced, ExitOpened) are raised from here, so sound, dialogue or UI scripts can
  * subscribe to them without reading the puzzle code:
  *
  *     bridge.ObjectPlaced += id => AudioManager.Instance.PlaySFX(SFXID.Something);
@@ -70,13 +70,25 @@ public class ChapterPuzzleBridge : MonoBehaviour
     public event Action<string> ObjectUncovered;
     /// <summary>An object reached the place the room wants it in (a spot, or its frame). Argument: object id.</summary>
     public event Action<string> ObjectPlaced;
+    /// <summary>
+    /// The way out of the room just opened: the goal is done and she may walk
+    /// out. In rooms whose exit is open from the start it is raised as soon as
+    /// she enters. Raised again if an undo closes the exit and it opens anew.
+    /// </summary>
+    public event Action ExitOpened;
 
     private GameObject exitWall;                        // made once she has left the room
     private PlayerController player;                    // found when she enters the puzzle
     private PlayerAnimationController playerAnimation;
     private CharacterController playerBody;
+    private Animator playerAnimator;                    // its footstep events are muted on the grid
+    private PlayerAudio playerAudio;                    // plays one footstep per cell instead
+    private bool stepWasPressOrWait;                    // set by the events of the step being shown
     private bool playing;                               // true from the moment she enters until she is handed back
+    private bool exitOpen;                              // the view's last word on the exit
 
+    // The fields are filled by the setup menu; the lookups only cover a
+    // Puzzle object that was put together by hand.
     private void Awake()
     {
         if (chapter == null) chapter = GetComponentInParent<Chapter>();
@@ -101,6 +113,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         view.EventShown += HandlePuzzleEvent;
         view.StepShown += HandleStep;
         view.Blocked += HandleBlocked;
+        view.ExitStateChanged += HandleExitState;
     }
 
     private void OnDisable()
@@ -113,6 +126,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
             view.EventShown -= HandlePuzzleEvent;
             view.StepShown -= HandleStep;
             view.Blocked -= HandleBlocked;
+            view.ExitStateChanged -= HandleExitState;
         }
         // The Chapter scene can be unloaded while the puzzle still holds the
         // player (she lives in the Persistent scene). Never leave her frozen.
@@ -133,8 +147,22 @@ public class ChapterPuzzleBridge : MonoBehaviour
         }
         playerAnimation = player.GetComponent<PlayerAnimationController>();
         playerBody = player.GetComponent<CharacterController>();
+        playerAnimator = player.GetComponentInChildren<Animator>();
+        playerAudio = player.GetComponentInChildren<PlayerAudio>();
 
         playing = true;
+
+        // Footsteps. The walk clip calls WalkingSound twice per loop, once per
+        // foot. In the hallway she walks without stopping and that is right.
+        // On the grid she walks one cell and stops, and a cell takes long
+        // enough for both feet to fire, so a single move sounded like two
+        // steps. While she is on the grid the clip's events are muted and
+        // HandleStep plays exactly one footstep for every cell she walks.
+        SetAnimationFootsteps(false);
+
+        // The room was built while she was still on the stairs. If its exit was
+        // open from the start, now is the moment the player can hear about it.
+        if (exitOpen) RaiseExitOpened();
 
         // Both callers of PlayerEnterPuzzle put her in Puzzle mode just before
         // raising the event, and she stays in it. PlayerController does not
@@ -159,6 +187,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         StartCoroutine(FinishAfterDelay());
     }
 
+    // Runs once per solve: pause, step out through the exit, close the room,
+    // give her back. completeChapterOnSolve skips the hallway instead.
     private IEnumerator FinishAfterDelay()
     {
         yield return new WaitForSeconds(completeDelay);
@@ -172,6 +202,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
             // triggers only react to it, and the one behind the exit is what
             // switches the camera to the hallway.
             if (playerBody != null) playerBody.enabled = true;
+            // The walk out of the room is ordinary walking: the clip's own
+            // footsteps are right again.
+            SetAnimationFootsteps(true);
 
             float cells = StepOutDistance(exit.Value, outward);
             bool arrived = false;
@@ -266,6 +299,14 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (view != null) view.DetachAvatar();
         if (playerAnimation != null) playerAnimation.SetWalking(false);
         if (playerBody != null) playerBody.enabled = true;
+        SetAnimationFootsteps(true);
+    }
+
+    // Mutes or restores every animation event of her animator. Only the
+    // footsteps matter on the grid; she does not climb there.
+    private void SetAnimationFootsteps(bool on)
+    {
+        if (playerAnimator != null) playerAnimator.fireEvents = on;
     }
 
     // The view only says whether she is walking; the animator is the game's.
@@ -282,6 +323,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
     {
         PuzzleEngine engine = puzzle.Session.engine;
         LevelData level = puzzle.Level;
+
+        // One footstep per cell she walks. A press or a wait can move her too
+        // (she stands on the line that shifts), but she does not step then.
+        bool walked = before.player != after.player && !stepWasPressOrWait;
+        stepWasPressOrWait = false;
+        if (walked && playerAudio != null && AudioManager.Instance != null) playerAudio.WalkingSound();
 
         if (!engine.MemoriesFound(before) && engine.MemoriesFound(after))
         {
@@ -339,6 +386,21 @@ public class ChapterPuzzleBridge : MonoBehaviour
         }
     }
 
+    // The view reports the exit as it changes, also while she is still outside
+    // the room. Only an opening seen during the puzzle is passed on.
+    private void HandleExitState(bool open)
+    {
+        bool wasOpen = exitOpen;
+        exitOpen = open;
+        if (open && !wasOpen && playing) RaiseExitOpened();
+    }
+
+    private void RaiseExitOpened()
+    {
+        ExitOpened?.Invoke();
+        Log("ExitOpened");
+    }
+
     // The team's Console is busy, so the lines carry a tag to filter on.
     [System.Diagnostics.Conditional("UNITY_EDITOR")]
     private void Log(string what)
@@ -346,8 +408,14 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (logEvents) Debug.Log("[PuzzleBridge] " + what, this);
     }
 
+    // Sounds for what the rules report, played the moment the step starts.
     private void HandlePuzzleEvent(PuzzleEvent puzzleEvent)
     {
+        // A step's events arrive just before the step itself (HandleStep).
+        // Shift only follows a press, Wait only a wait: neither is a walk.
+        if (puzzleEvent.type == PuzzleEventType.Shift || puzzleEvent.type == PuzzleEventType.Wait)
+            stepWasPressOrWait = true;
+
         if (AudioManager.Instance == null) return;
 
         // Every kind of line movement uses the same sound for now; add cases

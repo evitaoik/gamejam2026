@@ -221,7 +221,11 @@ MonoBehaviour:
   art: {fileID: 11400000, guid: 19d9da70d4a0db44b85447e8f886a1c2, type: 2}
   drawFloor: 0
   drawBlockedCells: 0
+  showExitTile: 0
   hideObstaclesOnModelFurniture: 1
+  windowSpotLight: 1
+  windowLightSource: {x: -1.6, y: 2.4, z: 0}
+  windowLightIntensity: 60
   modelFurnitureCells: 050000000f000000230000002d0000002f000000
   moveSeconds: 0.18
   avatarSpeed: 5

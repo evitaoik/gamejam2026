@@ -39,8 +39,8 @@ MonoBehaviour:
     maxHeight: 0.4
     yaw: 0
   - key: memory
-    model: {fileID: 919132149155446097, guid: 1548f467710f9fc4f8db4be8647d7686, type: 3}
-    footprint: 0.45
+    model: {fileID: 919132149155446097, guid: 2ed7f4f8a8c3ba34b9842ba96137b858, type: 3}
+    footprint: 0.6
     maxHeight: 0.45
     yaw: 0
   - key: person
@@ -49,9 +49,9 @@ MonoBehaviour:
     maxHeight: 1.1
     yaw: 0
   - key: easel
-    model: {fileID: 0}
+    model: {fileID: 919132149155446097, guid: c97c0278da9d72740aa3284ad51ff667, type: 3}
     footprint: 0.8
-    maxHeight: 0
+    maxHeight: 1.2
     yaw: 0
   - key: drawer
     model: {fileID: 0}

@@ -59,6 +59,8 @@ namespace ShiftHappens.Puzzles
         private bool finished;  // the room is solved
         private Cmd lastMove = Cmd.Up; // the move key pressed most recently
 
+        // The View can be any component implementing IPuzzleView, which is why
+        // the field is a plain Component and checked here.
         private void Start()
         {
             if (View == null)
@@ -163,6 +165,8 @@ namespace ShiftHappens.Puzzles
             busy = false;
         }
 
+        // Called once per solve. Undo after solving clears 'finished', so the
+        // player can go back for the memory and solve again.
         private void AnnounceSolved()
         {
             finished = true;
@@ -224,6 +228,7 @@ namespace ShiftHappens.Puzzles
             return move;
         }
 
+        // Remembers the most recent move key pressed, even mid-step (see HeldMove).
         private void TrackLastMove()
         {
             foreach (var c in MoveCmds)
@@ -240,6 +245,7 @@ namespace ShiftHappens.Puzzles
             return null;
         }
 
+        // Key command to the engine's action letter.
         private static char ToAction(Cmd move)
         {
             switch (move)
@@ -293,6 +299,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 #else
+        // Same keys through the old Input Manager, for projects without the Input System.
         private static bool Pressed(Cmd k)
         {
             switch (k)
