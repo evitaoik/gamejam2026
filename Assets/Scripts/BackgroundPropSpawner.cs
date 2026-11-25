@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.Pool;
 
 public class BackgroundPropSpawner : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class BackgroundPropSpawner : MonoBehaviour
 
     [Header("Prop Prefabs")]
     [SerializeField] private GameObject[] propPrefabs;
+
 
     [Header("Spawn Area")]
     [SerializeField] private Vector3 spawnAreaSize = new Vector3(30f, 30f, 15f);
@@ -28,9 +30,10 @@ public class BackgroundPropSpawner : MonoBehaviour
     [SerializeField] private float maxScaleMultiplier = 1.5f;
 
     private readonly List<FallingProp> activeProps = new List<FallingProp>();
+
     private float spawnTimer;
 
-
+  
     private void Start()
     {
         for (int i = 0; i < initialSpawnCount; i++)
@@ -135,5 +138,7 @@ public class BackgroundPropSpawner : MonoBehaviour
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireCube(transform.position, spawnAreaSize); // Σχεδιάζει ένα κυκλικό πλαίσιο για το spawn area
     }
+
+
     
 }

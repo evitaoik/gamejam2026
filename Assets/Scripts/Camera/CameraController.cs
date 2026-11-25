@@ -91,6 +91,7 @@ public class CameraController : MonoBehaviour
 
         Debug.Log("Puzzle camera activated", this);
     }
+    
 
     public void ShowHallwayCamera(Transform hallwayCameraAnchor)
     {

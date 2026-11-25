@@ -4,7 +4,7 @@ public class FallingObstacle : MonoBehaviour
 {
     [Header("Falling Obstacle Settings")]
     [SerializeField] private float minFallSpeed = 2f;
-    [SerializeField] private float maxFallSpeed = 5f;
+    [SerializeField] private float maxFallSpeed = 3f;
     [SerializeField] private float obstacleLifetime = 15f;
     [SerializeField] private float minRotationSpeed = 50f;
     [SerializeField] private float maxRotationSpeed = 180f;

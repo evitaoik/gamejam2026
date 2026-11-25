@@ -69,6 +69,9 @@ public class Chapter : MonoBehaviour
             case ChapterStartSection.Stair:
                 PlayerEnterStairSection(player);
                 break;
+            case ChapterStartSection.Hallway:
+                PlayerEnterHallwaySection();
+                break;
             default:
                 Debug.LogError("Invalid start section: " + startSection);
                 return;
