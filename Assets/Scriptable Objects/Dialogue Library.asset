@@ -19,8 +19,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 2e895f4d938f35a40a7fc161bb7ea20a, type: 3}
   - {fileID: 8300000, guid: 8621dfa7bec9f66428cea62730da2698, type: 3}
   dialogues:
-  - id: 0
+  - id: 3
     clip:
-    - {fileID: 8300000, guid: 069c60cc76c87384a991efc61f5e8623, type: 3}
-    - {fileID: 8300000, guid: 43c445476bafd4a46ac90b64c3fb7aae, type: 3}
+    - {fileID: 8300000, guid: ba09504beafda494abeb7dde8ebffbaf, type: 3}
     volume: 1

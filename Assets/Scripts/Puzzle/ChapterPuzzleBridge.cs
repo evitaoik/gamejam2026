@@ -152,12 +152,26 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private void HandleSolved(string levelId, bool memoryFound)
     {
         if (!playing) return;
+
         puzzle.InputEnabled = false;
+
         AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
+
+        StartCoroutine(PlayDialogueAfterDelay(3f));
+
         PuzzleSolved?.Invoke(levelId, memoryFound);
+
         Log($"PuzzleSolved {levelId}, memory found: {memoryFound}");
         Debug.Log($"Puzzle {levelId} solved. Memory found: {memoryFound}", this);
+
         StartCoroutine(FinishAfterDelay());
+    }
+
+    private IEnumerator PlayDialogueAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        AudioManager.Instance.PlayDialogue(DialogueID.TutorialExitingLine);
     }
 
     private IEnumerator FinishAfterDelay()
