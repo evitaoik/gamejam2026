@@ -4,6 +4,8 @@ public class PuzzleStartTrigger : MonoBehaviour
 {
     private bool hasTriggered;
     [SerializeField] private CameraController cameraController;
+    [SerializeField] private TutorialTextController hallwayTutorialText;
+    [SerializeField] private TutorialTextController puzzleTutorialText;
 
     private void OnTriggerEnter(Collider other)
     {
@@ -22,6 +24,16 @@ public class PuzzleStartTrigger : MonoBehaviour
 
         hasTriggered = true;
         player.ChangeMode(PlayerMode.Puzzle); // Αλλάζει τον παίκτη σε Puzzle mode όταν εισέρχεται στο puzzle
+
+        if (hallwayTutorialText != null)
+        {
+            hallwayTutorialText.FadeOut();
+        }
+
+        if (puzzleTutorialText != null)
+        {
+            puzzleTutorialText.FadeIn();
+        }
 
         Chapter chapter = GetComponentInParent<Chapter>();
         if (chapter != null)

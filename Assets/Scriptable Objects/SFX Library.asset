@@ -19,7 +19,11 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 67ad42ce11652d742bdcbfcc236b5d18, type: 3}
   - {fileID: 8300000, guid: 4c5e974861b14324f9b929cdb6490802, type: 3}
   Running:
-  - {fileID: 8300000, guid: 6a34edfc3a76acf42af6912f28403061, type: 3}
+  - {fileID: 8300000, guid: f370b7e6258839a40a5428cf3bec6e8d, type: 3}
+  - {fileID: 8300000, guid: 69a157b405d802c44945fea1ee0223ed, type: 3}
+  - {fileID: 8300000, guid: 42c865401e74e1d4fb9ff1bdc69c1b94, type: 3}
+  - {fileID: 8300000, guid: f97179965d22e5e4ead3759f7f627de8, type: 3}
+  - {fileID: 8300000, guid: 1649f05768402c345a284226209bbef6, type: 3}
   Climbing:
   - {fileID: 8300000, guid: dc2e86a37fff147458d02eefb79af22c, type: 3}
   - {fileID: 8300000, guid: 779f03f1c4a0ed04fa04b6a33bc511b4, type: 3}
