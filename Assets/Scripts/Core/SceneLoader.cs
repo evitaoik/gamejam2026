@@ -23,6 +23,7 @@ public class SceneLoader : MonoBehaviour
 
     public Chapter CurrentChapter { get; private set; } 
     public bool IsLoading { get; private set; } // Καταγράφει αν γίνεται φόρτωση chapter.
+    public bool GameHasStarted => gameHasStarted; // Καταγράφει αν το παιχνίδι έχει ξεκινήσει.
     public event Action<Chapter> CurrentChapterChanged; // Event για την αλλαγή του τρέχοντος chapter. O GameManager ακούει αυτό το event.
 
 
