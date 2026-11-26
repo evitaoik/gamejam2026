@@ -25,20 +25,26 @@ public class MainMenuButtons : MonoBehaviour
     public Slider soundSlider;
     public Slider musicSlider;
 
+    private SceneLoader sceneLoader;
+
     private void Start()
-    {
+    {   
+        sceneLoader = FindFirstObjectByType<SceneLoader>();
+        if (sceneLoader == null)
+        {
+            Debug.LogError("SceneLoader not found in the scene.", this);
+        }
+
         float savedSound = PlayerPrefs.GetFloat("SoundVolume", 1f);
         float savedMusic = PlayerPrefs.GetFloat("MusicVolume", 1f);
 
         if (soundSlider != null)
         {
             soundSlider.value = savedSound;
-
         }
 
         if (musicSlider != null)
-        {
-            
+        { 
             musicSlider.value = savedMusic;
         }
 
@@ -65,9 +71,22 @@ public class MainMenuButtons : MonoBehaviour
 
     public void StartGame()
     {
+        if (sceneLoader == null)
+        { 
+            Debug.LogError("SceneLoader not found in the scene.", this);
+            return;
+        }
+
+        if (sceneLoader.IsLoading)
+        {
+            Debug.LogWarning("SceneLoader is currently loading a scene.", this);
+            return;
+        }
+
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Persistent");
-        Debug.Log("Start button clicked!");
+        sceneLoader.StartGame();
+
+        Debug.Log("Start Game button clicked!");
     }
         
     public void OpenHowToPlay()

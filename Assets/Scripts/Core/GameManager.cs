@@ -9,7 +9,7 @@ public class GameManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private SceneLoader sceneLoader;
     [SerializeField] private PlayerController player;
-    private Chapter currentChapter;
+    private Chapter currentChapter; 
 
     private void OnEnable() // Καλείται όταν το GameObject ενεργοποιείται. Συνδέει το GameManager με το SceneLoader.
     {
@@ -24,19 +24,16 @@ public class GameManager : MonoBehaviour
     {
         if (sceneLoader == null)
         {
-            Debug.LogError(
-                "SceneLoader is not assigned.",
-                this
-            );
+            Debug.LogError("SceneLoader is not assigned.", this);
             return;
         }
 
         // Αν το SceneLoader πρόλαβε να φορτώσει το πρώτο Chapter, το συνδέουμε εδώ.
         // Αυτό διασφαλίζει ότι ο GameManager είναι συνδεδεμένος με το πρώτο Chapter ακόμα και αν φορτώθηκε πριν το Start.
-        if (sceneLoader.CurrentChapter != null)
-        {
-            HandleCurrentChapterChanged(sceneLoader.CurrentChapter); 
-        }
+        // if (sceneLoader.CurrentChapter != null)
+        // {
+        //     HandleCurrentChapterChanged(sceneLoader.CurrentChapter); 
+        // }
     }
 
     private void OnDisable()
