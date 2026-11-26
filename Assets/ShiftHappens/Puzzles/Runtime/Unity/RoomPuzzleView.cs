@@ -34,6 +34,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 using UnityEngine.Serialization;
 
 namespace ShiftHappens.Puzzles
@@ -50,10 +52,14 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Draw a low dark slab on blocked cells, so the player can read where she cannot walk. " +
                  "Turn off once the room model has furniture standing on those cells.")]
         [SerializeField] private bool drawBlockedCells = true;
-        [Tooltip("Draw the exit on the floor: the goal tile and the small square on the exit cell, red " +
-                 "while closed and green once open. Off: nothing is drawn there. The exit still works " +
-                 "the same, and ExitStateChanged is still raised.")]
+        [Tooltip("Outline the exit cell: a faint grey frame while the exit is closed, a green frame " +
+                 "that slowly breathes once it is open. Off: nothing is drawn there. The exit still " +
+                 "works the same, and ExitStateChanged is still raised.")]
         [SerializeField] private bool showExitTile = true;
+        [SerializeField] private Color exitClosedColor = new Color(0.62f, 0.60f, 0.63f);
+        [SerializeField] private Color exitOpenColor = new Color(0.25f, 0.72f, 0.36f);
+        [Tooltip("Breaths per second of the open exit's frame.")]
+        [SerializeField] private float exitBreathSpeed = 0.5f;
         [Tooltip("Hide a plain obstacle (easel, drawer, crate, canvas, furniture, lamp) while it stands " +
                  "on a cell where the room model already has a piece of furniture. Things the player " +
                  "has to see, such as items, memories, people and anything under a sheet, are always shown.")]
@@ -89,12 +95,13 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private float memoryBobSpeed = 0.8f;
         [Tooltip("Turning speed, in degrees per second.")]
         [SerializeField] private float memorySpin = 45f;
-        [Tooltip("A small warm light under the memory, so it stands out from the floor.")]
-        [SerializeField] private bool memoryGlow = true;
+        [Tooltip("A small warm light under the memory. Off by default: in the rooms it read as a " +
+                 "halo on the walls, and the floating already makes the memory easy to spot.")]
+        [SerializeField] private bool memoryGlow = false;
         [SerializeField] private Color memoryGlowColor = new Color(1.00f, 0.82f, 0.45f);
-        [SerializeField] private float memoryGlowIntensity = 3f;
+        [SerializeField] private float memoryGlowIntensity = 0.35f;
         [Tooltip("How far the glow reaches, in cells.")]
-        [SerializeField] private float memoryGlowRange = 1.2f;
+        [SerializeField] private float memoryGlowRange = 0.6f;
 
         [Header("Switches")]
         [Tooltip("Draw each switch as a small floor button with an arrow, show which line it moves " +
@@ -160,6 +167,7 @@ namespace ShiftHappens.Puzzles
         private readonly Dictionary<int, GameObject> frameContentViews = new Dictionary<int, GameObject>(); // the painting a frame holds
         private readonly HashSet<int> obstacleObjects = new HashSet<int>(); // may be hidden in model furniture
         private readonly List<MemoryView> memoryViews = new List<MemoryView>(); // floating, glowing memories
+        private readonly Dictionary<int, ClipPlayer> clipPlayers = new Dictionary<int, ClipPlayer>(); // objects with clips
         private readonly Dictionary<Cell, SwitchView> switchViews = new Dictionary<Cell, SwitchView>(); // by the switch's cell
         private readonly Dictionary<string, GameObject> lineGlows = new Dictionary<string, GameObject>(); // per line id
         private readonly Dictionary<string, float> lineGlowUntil = new Dictionary<string, float>();   // Time.time the glow goes off
@@ -191,8 +199,9 @@ namespace ShiftHappens.Puzzles
         private HashSet<int> furnitureLookup;                         // modelFurnitureCells, for quick tests
         private Transform avatar;           // the game's player, while attached
         private float avatarFloorY;         // her world height when she was handed over
-        private GameObject exitMarker;      // tile on the exit cell, red or green
-        private bool exitShownOpen;         // which of the two it shows right now
+        private GameObject exitClosedFrame; // outline of the exit cell while it is closed
+        private GameObject exitOpenFrame;   // and once it is open; its material breathes
+        private Material exitOpenMaterial;  // its own, so the breathing touches nothing else
         private bool? exitReported;         // last state sent through ExitStateChanged, null = none yet
         private Coroutine walkIn;           // the walk onto the start cell, or out of the room; null when idle
         private bool walking;               // the walk animation is currently on
@@ -301,6 +310,8 @@ namespace ShiftHappens.Puzzles
             if (walking && walkStopAt >= 0f && Time.time >= walkStopAt) SetWalking(false);
             AnimateMemories();
             UpdateLineGlows();
+            BreatheExit();
+            foreach (var clips in clipPlayers.Values) clips.Tick();
         }
 
         // ------------------------------------------------------------ switches
@@ -516,12 +527,105 @@ namespace ShiftHappens.Puzzles
             return go.transform;
         }
 
+        // ------------------------------------------------------------ clips
+        // Objects whose art set entry has clips are animated through a small
+        // PlayableGraph each, so no Animator Controller asset is needed per
+        // model. The graph only drives the model's bones; where the object
+        // stands is still decided by the puzzle and moved by Animate().
+        private sealed class ClipPlayer
+        {
+            public Transform model;
+            public AnimationClip idle, leanLeft, leanRight;
+            private PlayableGraph graph;
+            private AnimationPlayableOutput output;
+            private AnimationClipPlayable playing;
+            private AnimationClip playingClip;
+            private bool looping;
+
+            public ClipPlayer(Animator animator, PuzzleArtSet.Entry entry)
+            {
+                model = animator.transform;
+                idle = entry.idle;
+                leanLeft = entry.leanLeft;
+                leanRight = entry.leanRight;
+                graph = PlayableGraph.Create($"Puzzle clips {animator.name}");
+                // Game time, so a pause that sets timeScale to 0 also stops them.
+                graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+                output = AnimationPlayableOutput.Create(graph, "Clips", animator);
+                Play(idle, true);
+                graph.Play();
+            }
+
+            public void Play(AnimationClip clip, bool loop)
+            {
+                if (clip == null) return;
+                if (playing.IsValid()) playing.Destroy();
+                playing = AnimationClipPlayable.Create(graph, clip);
+                playingClip = clip;
+                looping = loop;
+                output.SetSourcePlayable(playing);
+            }
+
+            // The imported clips are not marked as looping, so idle is wrapped
+            // here, and a side step hands back to idle when it has finished.
+            public void Tick()
+            {
+                if (!playing.IsValid() || playingClip == null) return;
+                if (playing.GetTime() < playingClip.length) return;
+                if (looping) playing.SetTime(0);
+                else if (idle != null) Play(idle, true);
+            }
+
+            public void Destroy()
+            {
+                if (graph.IsValid()) graph.Destroy();
+            }
+        }
+
+        private void AddClipPlayer(int index, GameObject holder, PuzzleArtSet.Entry entry)
+        {
+            if (entry == null || !entry.HasClips || holder.transform.childCount == 0) return;
+            var model = holder.transform.GetChild(0).gameObject;
+            var animator = model.GetComponentInChildren<Animator>();
+            if (animator == null) animator = model.AddComponent<Animator>();
+            // Movement belongs to the puzzle. Root motion in a clip would make
+            // the model drift off its cell.
+            animator.applyRootMotion = false;
+            clipPlayers[index] = new ClipPlayer(animator, entry);
+        }
+
+        // Left and right are the object's own, read from where its model faces,
+        // so the yaw set in the art set is taken into account. A line that wraps
+        // round sends the object to the far end, so a jump of more than one
+        // cell means the opposite direction.
+        //
+        // The body leans against the motion. The line pulls the chair and the
+        // person on it lags behind, so a slide to the right tips the body to
+        // the left, and the other way round.
+        private void PlaySideStep(ClipPlayer clips, Cell from, Cell to)
+        {
+            int dc = to.c - from.c, dr = to.r - from.r;
+            dc = Mathf.Abs(dc) > 1 ? -Math.Sign(dc) : Math.Sign(dc);
+            dr = Mathf.Abs(dr) > 1 ? -Math.Sign(dr) : Math.Sign(dr);
+            Vector3 world = root.TransformDirection(new Vector3(dc, 0f, -dr));
+            Vector3 local = clips.model.InverseTransformDirection(world);
+            if (Mathf.Abs(local.x) <= Mathf.Abs(local.z)) return; // moved forward or back: no clip for that
+            clips.Play(local.x > 0f ? clips.leanLeft : clips.leanRight, false);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var clips in clipPlayers.Values) clips.Destroy();
+            clipPlayers.Clear();
+        }
+
         // ------------------------------------------------------------ memories
         // A memory is the optional find of a room, so it should catch the eye
         // the way collectibles do in a platformer: it floats a little above the
         // floor, bobs, turns slowly and lights the tiles under it. All of this
         // happens to the model inside the holder; the holder is the puzzle's
-        // and only ever sits on the memory's cell.
+        // and only ever sits on the memory's cell. Other finds can opt in
+        // through floatLikeMemory in the art set (the sketchbook of L1 does).
         private void AddMemoryView(int index, GameObject holder)
         {
             if (holder.transform.childCount == 0) return;
@@ -640,7 +744,8 @@ namespace ShiftHappens.Puzzles
                     char t = level.terrain[r][c];
                     if (t == '.' && !drawFloor) continue;
                     if (t == '#' && !drawBlockedCells) continue;
-                    if (t == 'P' && !showExitTile) continue;
+                    // The exit cell gets an outline instead of a filled tile (BuildGoalMarkers).
+                    if (engine.ExitCell.HasValue && engine.ExitCell.Value == new Cell(r, c)) continue;
                     if (t == 'S' && switchButtons && BuildSwitch(level, new Cell(r, c))) continue;
                     var tile = Cube($"Tile {r},{c}", TerrainColor(t));
                     // Everything here is thin on purpose: a room model sits under
@@ -659,7 +764,9 @@ namespace ShiftHappens.Puzzles
                 var go = CreateObject(o, out float height);
                 objectViews[i] = go;
                 if (IsPlainObstacle(o)) obstacleObjects.Add(i);
-                if (o.kind == ObjectKinds.Memory) AddMemoryView(i, go);
+                var entry = art != null ? art.Find(o) : null;
+                if (o.kind == ObjectKinds.Memory || (entry != null && entry.floatLikeMemory)) AddMemoryView(i, go);
+                AddClipPlayer(i, go, entry);
 
                 if (o.covered)
                 {
@@ -710,14 +817,11 @@ namespace ShiftHappens.Puzzles
                     ExitStateChanged?.Invoke(nowOpen);
                 }
             }
-            if (exitMarker != null)
+            if (exitClosedFrame != null)
             {
                 bool open = engine.GoalReady(state);
-                if (open != exitShownOpen)
-                {
-                    exitShownOpen = open;
-                    SetColor(exitMarker, open ? ExitOpenColor : ExitClosedColor);
-                }
+                exitClosedFrame.SetActive(!open);
+                exitOpenFrame.SetActive(open);
             }
             foreach (var kv in frameContentViews)
                 kv.Value.SetActive(state.frameContent[engine.FrameSlot(kv.Key)] != -1);
@@ -760,6 +864,7 @@ namespace ShiftHappens.Puzzles
                     // One that slides into furniture stays visible until then;
                     // ShowInstant hides it once it has arrived.
                     if (!HiddenInFurniture(kv.Key, b)) kv.Value.SetActive(true);
+                    if (clipPlayers.TryGetValue(kv.Key, out var clips)) PlaySideStep(clips, a, b);
                 }
             }
 
@@ -812,8 +917,6 @@ namespace ShiftHappens.Puzzles
         // What the room wants is painted on the floor, so it can be read
         // without a tutorial: where things have to stand, where the light
         // falls, and where the way out is.
-        private static readonly Color ExitOpenColor = new Color(0.20f, 0.70f, 0.30f);
-        private static readonly Color ExitClosedColor = new Color(0.75f, 0.22f, 0.20f);
         private static readonly Color LightColor = new Color(1.00f, 0.95f, 0.70f);
 
         private void BuildGoalMarkers(LevelData level)
@@ -847,17 +950,35 @@ namespace ShiftHappens.Puzzles
                 middle.transform.localScale = new Vector3(0.62f, 0.028f, 0.62f);
             }
 
-            // The way out is red until the room is done and green after.
-            // ShowInstant keeps the colour up to date.
-            exitMarker = null;
+            // The way out is a thin frame round its cell, like the outline of
+            // a switch's line: faint grey while closed, green once the room is
+            // done. The floor of the room shows through. ShowInstant picks the
+            // frame, Update makes the green one breathe.
+            exitClosedFrame = exitOpenFrame = null;
             Cell? exit = engine.ExitCell;
             if (exit.HasValue && showExitTile)
             {
-                exitMarker = Cube("Exit", ExitClosedColor);
-                exitShownOpen = false;
-                exitMarker.transform.localPosition = CellToLocal(exit.Value, 0.03f);
-                exitMarker.transform.localScale = new Vector3(0.5f, 0.02f, 0.5f);
+                var cells = new List<Cell> { exit.Value };
+                exitClosedFrame = new GameObject("Exit (closed)");
+                exitClosedFrame.transform.SetParent(root, false);
+                OutlineCells(exitClosedFrame.transform, cells, exitClosedColor, null);
+
+                exitOpenFrame = new GameObject("Exit (open)");
+                exitOpenFrame.transform.SetParent(root, false);
+                OutlineCells(exitOpenFrame.transform, cells, exitOpenColor, null);
+                exitOpenMaterial = new Material(exitOpenFrame.GetComponentInChildren<Renderer>().sharedMaterial);
+                foreach (var r in exitOpenFrame.GetComponentsInChildren<Renderer>()) r.sharedMaterial = exitOpenMaterial;
+                exitOpenFrame.SetActive(false);
             }
+        }
+
+        // The open exit fades between its green and a paler one, slowly, so
+        // it draws the eye without blinking.
+        private void BreatheExit()
+        {
+            if (exitOpenFrame == null || !exitOpenFrame.activeSelf) return;
+            float k = (Mathf.Sin(Time.time * exitBreathSpeed * Mathf.PI * 2f) + 1f) * 0.5f;
+            exitOpenMaterial.color = Color.Lerp(Color.Lerp(exitOpenColor, Color.white, 0.55f), exitOpenColor, k);
         }
 
         // The column of light drawn as real light. A spot light stands where
@@ -952,9 +1073,20 @@ namespace ShiftHappens.Puzzles
         {
             if (!TryLocalBounds(holder, model, out Bounds b)) return 0.75f;
 
-            float widest = Mathf.Max(b.size.x, b.size.z);
-            float k = widest > 0.0001f ? entry.footprint / widest : 1f;
-            if (entry.maxHeight > 0f && b.size.y * k > entry.maxHeight) k = entry.maxHeight / b.size.y;
+            float k;
+            if (entry.keepImportedSize)
+            {
+                // The grid is scaled to the room (one cell = 1.6 m), and the
+                // holder inherits that. Undo it, so one metre of the model is
+                // one metre in the world, the same as Felicity's own model.
+                k = 1f / Mathf.Max(0.0001f, holder.lossyScale.x);
+            }
+            else
+            {
+                float widest = Mathf.Max(b.size.x, b.size.z);
+                k = widest > 0.0001f ? entry.footprint / widest : 1f;
+                if (entry.maxHeight > 0f && b.size.y * k > entry.maxHeight) k = entry.maxHeight / b.size.y;
+            }
 
             model.localScale *= k;
             // The model was at the holder's origin, so scaling it by k moved the
@@ -1092,12 +1224,16 @@ namespace ShiftHappens.Puzzles
             }
             root = null;
             shown = null;
-            exitMarker = null;
+            exitClosedFrame = exitOpenFrame = null;
+            if (exitOpenMaterial != null) Destroy(exitOpenMaterial);
+            exitOpenMaterial = null;
             objectViews.Clear();
             sheets.Clear();
             frameContentViews.Clear();
             obstacleObjects.Clear();
             memoryViews.Clear();
+            foreach (var clips in clipPlayers.Values) clips.Destroy();
+            clipPlayers.Clear();
             furnitureLookup = null;
             foreach (var sw in switchViews.Values) if (sw.motion != null) StopCoroutine(sw.motion);
             switchViews.Clear();

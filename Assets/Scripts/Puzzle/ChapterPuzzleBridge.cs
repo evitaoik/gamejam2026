@@ -19,7 +19,8 @@ using ShiftHappens.Puzzles;
  *      only forwards "walking / not walking" to her animator and plays sounds.
  *   4. PuzzleController raises Solved; she is standing on the exit cell.
  *      The bridge walks her one step out of the room, closes the room behind
- *      her with an invisible wall and gives her back in hallway mode. From
+ *      her with invisible walls on all four sides and gives her back in
+ *      hallway mode. A solved room never takes her back onto the grid. From
  *      there the player walks her to the Chapter's complete trigger, the same
  *      way every Chapter ends.
  *
@@ -50,8 +51,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [Tooltip("How many cells past the exit she is walked before the player gets her back. " +
              "If the Chapter has a hallway trigger just outside the exit she is walked through it.")]
     [SerializeField] private float stepOutCells = 1f;
-    [Tooltip("Once she is out, close the side of the room she left through with an invisible wall, " +
-             "so she cannot walk back onto the puzzle.")]
+    [Tooltip("Once she is out, close the room with invisible walls on all four sides, so she " +
+             "cannot walk back into it, not even round the side of the exit.")]
     [SerializeField] private bool closeRoomBehindHer = true;
 
     [Header("Debugging")]
@@ -77,7 +78,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
     /// </summary>
     public event Action ExitOpened;
 
-    private GameObject exitWall;                        // made once she has left the room
+    private GameObject roomWalls;                       // made once she has left the room
+    private bool solved;                                // set for good once the room is solved
     private PlayerController player;                    // found when she enters the puzzle
     private PlayerAnimationController playerAnimation;
     private CharacterController playerBody;
@@ -135,7 +137,10 @@ public class ChapterPuzzleBridge : MonoBehaviour
 
     private void HandlePlayerEnteredPuzzle(Chapter enteredChapter)
     {
-        if (playing) return;
+        // A solved room is finished. If she reaches the entry trigger again
+        // (a gap in the hallway's bounds, say), she must not be put back on a
+        // grid where nothing can move any more.
+        if (playing || solved) return;
 
         // The player belongs to the Persistent scene, so she cannot be dragged
         // into a field of a Chapter scene. There is exactly one in the game.
@@ -180,6 +185,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private void HandleSolved(string levelId, bool memoryFound)
     {
         if (!playing) return;
+        solved = true;
         puzzle.InputEnabled = false;
         PuzzleSolved?.Invoke(levelId, memoryFound);
         Log($"PuzzleSolved {levelId}, memory found: {memoryFound}");
@@ -211,7 +217,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
             view.WalkAvatarTo(exit.Value.r + outward.r * cells, exit.Value.c + outward.c * cells, () => arrived = true);
             while (!arrived) yield return null;
 
-            if (closeRoomBehindHer) CloseRoom(exit.Value, outward);
+            if (closeRoomBehindHer) CloseRoom();
         }
 
         ReleasePlayer();
@@ -264,30 +270,39 @@ public class ChapterPuzzleBridge : MonoBehaviour
         return cells;
     }
 
-    // An invisible wall along the whole side of the room she left through.
-    // It lives under the Puzzle object, in grid units, and goes away with the
-    // Chapter scene. The room models have no colliders of their own, so
-    // closing only the doorway would let her walk in through the wall next to it.
-    private void CloseRoom(Cell exit, Cell outward)
+    // Invisible walls round the whole grid, put up once she is outside. The
+    // room models have no colliders of their own, so a wall on the exit side
+    // alone let her walk round its end and in through the side of the room.
+    // They live under the Puzzle object, in grid units (cell c spans x from
+    // c - 0.5 to c + 0.5, row r spans z from -r - 0.5 to -r + 0.5), and go away
+    // with the Chapter scene. They stand on the inner side of the grid's edge,
+    // over the outer half of the outer cells: she has been walked a full cell
+    // past the exit, so her capsule is clear of them, and nobody walks on the
+    // grid any more.
+    private void CloseRoom()
     {
-        if (exitWall != null) return;
+        if (roomWalls != null) return;
 
-        exitWall = new GameObject("Exit wall");
-        exitWall.transform.SetParent(view.transform, false);
+        roomWalls = new GameObject("Room walls");
+        roomWalls.transform.SetParent(view.transform, false);
 
-        bool alongRow = outward.r != 0;
-        const float margin = 2f, thickness = 0.5f, height = 4f;
-        var wall = exitWall.AddComponent<BoxCollider>();
-        if (alongRow)
-        {
-            exitWall.transform.localPosition = new Vector3((LevelData.Cols - 1) * 0.5f, height * 0.5f, -exit.r);
-            wall.size = new Vector3(LevelData.Cols + margin, height, thickness);
-        }
-        else
-        {
-            exitWall.transform.localPosition = new Vector3(exit.c, height * 0.5f, -(LevelData.Rows - 1) * 0.5f);
-            wall.size = new Vector3(thickness, height, LevelData.Rows + margin);
-        }
+        const float thickness = 0.5f, height = 4f;
+        float left = -0.5f, right = LevelData.Cols - 0.5f;   // x of the outer edges
+        float back = 0.5f, front = -LevelData.Rows + 0.5f;   // z of the outer edges
+        float midX = (left + right) * 0.5f, midZ = (back + front) * 0.5f;
+        float width = right - left, depth = back - front;
+
+        AddWall(new Vector3(midX, height * 0.5f, back - thickness * 0.5f), new Vector3(width, height, thickness));
+        AddWall(new Vector3(midX, height * 0.5f, front + thickness * 0.5f), new Vector3(width, height, thickness));
+        AddWall(new Vector3(left + thickness * 0.5f, height * 0.5f, midZ), new Vector3(thickness, height, depth));
+        AddWall(new Vector3(right - thickness * 0.5f, height * 0.5f, midZ), new Vector3(thickness, height, depth));
+    }
+
+    private void AddWall(Vector3 centre, Vector3 size)
+    {
+        var wall = roomWalls.AddComponent<BoxCollider>();
+        wall.center = centre;
+        wall.size = size;
     }
 
     // Gives her back to the game: the view lets go of her transform, the walk

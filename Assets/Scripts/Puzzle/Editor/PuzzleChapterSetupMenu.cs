@@ -104,10 +104,46 @@ public static class PuzzleChapterSetupMenu
             added++;
         }
 
+        int clipsFound = FillClips(set);
+
         EditorUtility.SetDirty(set);
         AssetDatabase.SaveAssets();
-        Debug.Log($"Puzzle Art Set: {added} line(s) added, {missing} of them still without a model. {ArtSetPath}", set);
+        Debug.Log($"Puzzle Art Set: {added} line(s) added, {missing} of them still without a model, " +
+                  $"{clipsFound} clip(s) filled in. {ArtSetPath}", set);
         return set;
+    }
+
+    // Fills the empty clip slots of every entry from the clips inside its
+    // model's file, matched by name: "idle", "left", "right". The artists name
+    // them like npc_chair1_left, so no setup is needed when a model arrives.
+    // Only files that have both a left and a right clip count: the ladder NPC
+    // has an idle too, but it is a pose on the ladder and looks wrong in a
+    // room. Slots that already hold a clip are left alone.
+    private static int FillClips(PuzzleArtSet set)
+    {
+        int found = 0;
+        foreach (var entry in set.entries)
+        {
+            if (entry.model == null) continue;
+            string path = AssetDatabase.GetAssetPath(entry.model);
+            if (string.IsNullOrEmpty(path)) continue;
+
+            AnimationClip idle = null, left = null, right = null;
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (!(asset is AnimationClip clip) || clip.name.StartsWith("__preview__")) continue;
+                string n = clip.name.ToLowerInvariant();
+                if (n.Contains("idle")) idle = clip;
+                else if (n.Contains("left")) left = clip;
+                else if (n.Contains("right")) right = clip;
+            }
+            if (left == null || right == null) continue;
+
+            if (entry.idle == null && idle != null) { entry.idle = idle; found++; }
+            if (entry.leanLeft == null) { entry.leanLeft = left; found++; }
+            if (entry.leanRight == null) { entry.leanRight = right; found++; }
+        }
+        return found;
     }
 
     [MenuItem("Shift Happens/Add Puzzle To Selected Chapter")]
