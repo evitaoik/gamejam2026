@@ -12,4 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c218722f3274d5840abeb17ea785721d, type: 3}
   m_Name: Ambience Library
   m_EditorClassIdentifier: 
-  ambienceStorageRoom: {fileID: 8300000, guid: b9c77445951e9e541abb321929e0fa1b, type: 3}
+  ambience:
+  - id: 0
+    clip: {fileID: 8300000, guid: 31dd85c2ad0074744a65b6696c0df0ff, type: 3}
+    volume: 1
+  - id: 1
+    clip: {fileID: 8300000, guid: 968d36100aeda074ba002601f01ea9a4, type: 3}
+    volume: 1

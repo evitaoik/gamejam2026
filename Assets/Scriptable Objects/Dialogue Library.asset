@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c52f1737fb718bb4a9ba78e56fff8ffc, type: 3}
   m_Name: Dialogue Library
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLibrary
+  VoiceGettingHit:
+  - {fileID: 8300000, guid: f6b377021fc578743961d534ca7fe23a, type: 3}
+  - {fileID: 8300000, guid: 14fcd616d8c5fe84cadef75d66a9e43b, type: 3}
+  - {fileID: 8300000, guid: 1e3b7883dfb2b6a4588acd149ba1e1ea, type: 3}
+  - {fileID: 8300000, guid: 2e895f4d938f35a40a7fc161bb7ea20a, type: 3}
+  - {fileID: 8300000, guid: 8621dfa7bec9f66428cea62730da2698, type: 3}
   dialogues:
   - id: 0
     clip:
