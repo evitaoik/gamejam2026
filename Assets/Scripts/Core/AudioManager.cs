@@ -15,6 +15,7 @@ public class AudioManager : MonoBehaviour
 
     [Header("Audio Sources")]
     [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource characterSFXSource;
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource secondaryMusicSource;
     [SerializeField] private AudioSource thirdMusicSource;
@@ -44,6 +45,7 @@ public class AudioManager : MonoBehaviour
     private List<AudioClip> recentRunningClips = new List<AudioClip>();
     private List<AudioClip> recentClimbingClips = new List<AudioClip>();
     private List<AudioClip> recentLineMovingClips = new List<AudioClip>();
+    private List<AudioClip> recentVoiceHitClips = new List<AudioClip>();
 
     private void Awake()
     {
@@ -423,9 +425,9 @@ public class AudioManager : MonoBehaviour
 
         if (clip == null) return;
 
-        sfxSource.pitch = Random.Range(0.9f, 1.1f);
-        sfxSource.PlayOneShot(clip, 1f);
-        sfxSource.pitch = 1f;
+        characterSFXSource.pitch = Random.Range(0.9f, 1.1f);
+        characterSFXSource.PlayOneShot(clip, 1f);
+        characterSFXSource.pitch = 1f;
     }
 
 
@@ -438,24 +440,24 @@ public class AudioManager : MonoBehaviour
 
         if (clip == null) return;
 
-        sfxSource.pitch = Random.Range(0.9f, 1.1f);
-        sfxSource.PlayOneShot(clip, 1f);
-        sfxSource.pitch = 1f;
+        characterSFXSource.pitch = Random.Range(0.9f, 1.1f);
+        characterSFXSource.PlayOneShot(clip, 1f);
+        characterSFXSource.pitch = 1f;
     }
 
-    public void PlayClimbing()
-    {
-        AudioClip clip = GetRandomClip(
-            sfxLibrary.Climbing,
-            recentClimbingClips
-        );
+public void PlayClimbing()
+{
+    AudioClip clip = GetRandomClip(
+        sfxLibrary.Climbing,
+        recentClimbingClips
+    );
 
-        if (clip == null) return;
+    if (clip == null) return;
 
-        sfxSource.pitch = Random.Range(0.9f, 1.1f);
-        sfxSource.PlayOneShot(clip, 1f);
-        sfxSource.pitch = 1f;
-    }
+    characterSFXSource.pitch = Random.Range(0.9f, 1.1f);
+    characterSFXSource.PlayOneShot(clip, 1f);
+    characterSFXSource.pitch = 1f;
+}
 
 
     public void PlayLineMoving()
@@ -490,6 +492,18 @@ public class AudioManager : MonoBehaviour
     }
 
 
+    public void PlayVoiceGettingHit()
+    {
+        AudioClip clip = GetRandomClip(
+            dialogueLibrary.VoiceGettingHit,
+            recentVoiceHitClips
+        );
+
+        if (clip == null) return;
+
+        dialogueSource.PlayOneShot(clip, 1f);
+
+    }
     //AMBIENCE METHODS
     public void PlayAmbience(AmbienceID id)
     {
@@ -510,6 +524,10 @@ public class AudioManager : MonoBehaviour
     {
         ambienceSource.Stop();
         ambienceSource.clip = null;
+    }
+    public void FadePuzzleFilter(float targetFrequency, float duration)
+    {
+        audioMixer.FadePuzzleFilter(targetFrequency, duration);
     }
 
     public void ReadProgressAndBalanceMusic(float progressPercentage)

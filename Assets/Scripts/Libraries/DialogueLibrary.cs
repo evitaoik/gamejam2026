@@ -14,6 +14,7 @@ public class DialogueLibrary : ScriptableObject
         public float volume = 1f;
     }
 
+    public List<AudioClip> VoiceGettingHit = new List<AudioClip>();
 
     [SerializeField] private DialogueEntry[] dialogues;
 
