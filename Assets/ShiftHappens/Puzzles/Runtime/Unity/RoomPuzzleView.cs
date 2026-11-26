@@ -103,6 +103,41 @@ namespace ShiftHappens.Puzzles
         [Tooltip("How far the glow reaches, in cells.")]
         [SerializeField] private float memoryGlowRange = 0.6f;
 
+        [Header("Door guard")]
+        [Tooltip("Art set key of a character who stands in front of the exit " +
+                 "with its Idle clip while the exit is closed. When the exit opens it plays its Done " +
+                 "clip and steps aside to let her through. Empty: no guard.")]
+        [SerializeField] private string doorGuard = "";
+        [Tooltip("How far from the middle of the exit cell the guard stands, towards the door, in cells. " +
+                 "0.5 is the doorway itself; less puts him inside the room, where the camera sees him; " +
+                 "more puts him outside, where the room's own wall may hide him.")]
+        [SerializeField] private float doorGuardDistance = 0.8f;
+        [Tooltip("How far the guard steps to the side once the exit is open, in cells.")]
+        [SerializeField] private float doorGuardStepAside = 0.9f;
+        [Tooltip("Seconds the step aside takes. It starts when the Done clip is half way through.")]
+        [SerializeField] private float doorGuardStepSeconds = 0.6f;
+
+        [Header("Props")]
+        [Tooltip("Models put on cells for looks only, such as blocked cells the room model left " +
+                 "empty. The rules never see them. Art set key, cell and a turn in degrees.")]
+        [SerializeField] private List<CellProp> cellProps = new List<CellProp>();
+
+        [Tooltip("Name of a material of the room model to paint over, such as tiles the artist " +
+                 "marked while modelling. Only meshes that also use the material below are touched, " +
+                 "and only while the game runs; the model and its materials stay as they are.")]
+        [SerializeField] private string paintOverModelMaterial = "";
+        [Tooltip("The material of the same mesh that takes its place, usually the plain floor.")]
+        [SerializeField] private string paintOverWith = "";
+
+        [Serializable]
+        public class CellProp
+        {
+            public int row;
+            public int column;
+            public string artKey;
+            public float yaw;
+        }
+
         [Header("Switches")]
         [Tooltip("Draw each switch as a small floor button with an arrow, show which line it moves " +
                  "while Felicity stands on it, and light a line up while it slides. Off: the old " +
@@ -168,6 +203,10 @@ namespace ShiftHappens.Puzzles
         private readonly HashSet<int> obstacleObjects = new HashSet<int>(); // may be hidden in model furniture
         private readonly List<MemoryView> memoryViews = new List<MemoryView>(); // floating, glowing memories
         private readonly Dictionary<int, ClipPlayer> clipPlayers = new Dictionary<int, ClipPlayer>(); // objects with clips
+        private Transform guard;            // the door guard's holder, null when the room has none
+        private ClipPlayer guardClips;
+        private Vector3 guardRest, guardAside; // where he blocks the door, and where he lets her by
+        private Coroutine guardMove;
         private readonly Dictionary<Cell, SwitchView> switchViews = new Dictionary<Cell, SwitchView>(); // by the switch's cell
         private readonly Dictionary<string, GameObject> lineGlows = new Dictionary<string, GameObject>(); // per line id
         private readonly Dictionary<string, float> lineGlowUntil = new Dictionary<string, float>();   // Time.time the glow goes off
@@ -203,6 +242,7 @@ namespace ShiftHappens.Puzzles
         private GameObject exitOpenFrame;   // and once it is open; its material breathes
         private Material exitOpenMaterial;  // its own, so the breathing touches nothing else
         private bool? exitReported;         // last state sent through ExitStateChanged, null = none yet
+        private bool guardLetsBy;           // the door guard has stepped aside
         private Coroutine walkIn;           // the walk onto the start cell, or out of the room; null when idle
         private bool walking;               // the walk animation is currently on
         private float walkStopAt = -1f;     // when to turn it off, -1 = not scheduled
@@ -312,6 +352,7 @@ namespace ShiftHappens.Puzzles
             UpdateLineGlows();
             BreatheExit();
             foreach (var clips in clipPlayers.Values) clips.Tick();
+            guardClips?.Tick();
         }
 
         // ------------------------------------------------------------ switches
@@ -535,12 +576,13 @@ namespace ShiftHappens.Puzzles
         private sealed class ClipPlayer
         {
             public Transform model;
-            public AnimationClip idle, leanLeft, leanRight;
+            public AnimationClip idle, leanLeft, leanRight, done;
             private PlayableGraph graph;
             private AnimationPlayableOutput output;
             private AnimationClipPlayable playing;
             private AnimationClip playingClip;
             private bool looping;
+            private bool holding;   // a one-shot that stays on its last frame instead of going back to idle
 
             public ClipPlayer(Animator animator, PuzzleArtSet.Entry entry)
             {
@@ -548,6 +590,7 @@ namespace ShiftHappens.Puzzles
                 idle = entry.idle;
                 leanLeft = entry.leanLeft;
                 leanRight = entry.leanRight;
+                done = entry.done;
                 graph = PlayableGraph.Create($"Puzzle clips {animator.name}");
                 // Game time, so a pause that sets timeScale to 0 also stops them.
                 graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
@@ -556,15 +599,18 @@ namespace ShiftHappens.Puzzles
                 graph.Play();
             }
 
-            public void Play(AnimationClip clip, bool loop)
+            public void Play(AnimationClip clip, bool loop, bool hold = false)
             {
                 if (clip == null) return;
                 if (playing.IsValid()) playing.Destroy();
                 playing = AnimationClipPlayable.Create(graph, clip);
                 playingClip = clip;
                 looping = loop;
+                holding = hold;
                 output.SetSourcePlayable(playing);
             }
+
+            public float Length(AnimationClip clip) => clip != null ? clip.length : 0f;
 
             // The imported clips are not marked as looping, so idle is wrapped
             // here, and a side step hands back to idle when it has finished.
@@ -573,6 +619,7 @@ namespace ShiftHappens.Puzzles
                 if (!playing.IsValid() || playingClip == null) return;
                 if (playing.GetTime() < playingClip.length) return;
                 if (looping) playing.SetTime(0);
+                else if (holding) return; // a clip that is not looping stays on its last pose
                 else if (idle != null) Play(idle, true);
             }
 
@@ -617,6 +664,175 @@ namespace ShiftHappens.Puzzles
         {
             foreach (var clips in clipPlayers.Values) clips.Destroy();
             clipPlayers.Clear();
+            guardClips?.Destroy();
+        }
+
+        // ------------------------------------------------------------ door guard
+        // A character standing in the doorway of the exit, facing into the room.
+        // He is the picture of "the way out is closed": arms crossed (Idle)
+        // until she has what the room asks for and walks up to him, then he
+        // lets her through (Done) and steps to the side so she does not walk
+        // through him. Nothing in the rules knows about him; the view moves
+        // him from the state it shows, like everything else in the room.
+        private void BuildDoorGuard()
+        {
+            guard = null;
+            guardClips = null;
+            if (string.IsNullOrEmpty(doorGuard) || art == null || !engine.ExitCell.HasValue) return;
+            var entry = art.FindByKey(doorGuard);
+            if (entry == null) { Debug.LogWarning($"Door guard '{doorGuard}' is not in the art set.", this); return; }
+
+            Cell exit = engine.ExitCell.Value;
+            Vector3 outward = OutwardFrom(exit);
+            if (outward == Vector3.zero) return; // an exit in the middle of the room has no outside
+
+            guard = new GameObject("Door guard").transform;
+            guard.SetParent(root, false);
+            guardRest = CellToLocal(exit) + outward * doorGuardDistance;
+            guardAside = guardRest + GuardStepSide(exit, outward) * doorGuardStepAside;
+            guard.localPosition = guardRest;
+            guard.localRotation = Quaternion.LookRotation(-outward);
+
+            PlaceModel(entry, guard);
+            if (!entry.HasClips || guard.childCount == 0) return;
+            var animator = guard.GetChild(0).GetComponentInChildren<Animator>();
+            if (animator == null) animator = guard.GetChild(0).gameObject.AddComponent<Animator>();
+            animator.applyRootMotion = false;
+            guardClips = new ClipPlayer(animator, entry);
+        }
+
+        // Set dressing. A blocked cell is a wall to the rules whatever stands
+        // on it, so these are plain models with no part in the puzzle; they
+        // only stop a cell from looking like empty floor you cannot walk on.
+        private void BuildCellProps()
+        {
+            if (art == null) return;
+            foreach (var prop in cellProps)
+            {
+                if (string.IsNullOrEmpty(prop.artKey)) continue;
+                var entry = art.FindByKey(prop.artKey);
+                if (entry == null || entry.model == null)
+                {
+                    Debug.LogWarning($"Prop '{prop.artKey}' has no model in the art set.", this);
+                    continue;
+                }
+                var holder = new GameObject($"Prop {prop.artKey} {prop.row},{prop.column}").transform;
+                holder.SetParent(root, false);
+                holder.localPosition = CellToLocal(new Cell(prop.row, prop.column));
+                holder.localRotation = Quaternion.Euler(0f, prop.yaw, 0f);
+                PlaceModel(entry, holder);
+            }
+        }
+
+        // The room model belongs to the artists, so marks in it are covered up
+        // here instead of in the file. A renderer's shared materials are its
+        // own array; swapping a slot leaves the material assets untouched.
+        // The search stays inside this Chapter (the top of this hierarchy).
+        private void PaintOverModelMaterial()
+        {
+            if (string.IsNullOrEmpty(paintOverModelMaterial) || string.IsNullOrEmpty(paintOverWith)) return;
+            foreach (var renderer in transform.root.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] mats = renderer.sharedMaterials;
+                Material with = null;
+                foreach (var m in mats) if (m != null && m.name == paintOverWith) with = m;
+                if (with == null) continue;
+
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] != null && mats[i].name == paintOverModelMaterial) { mats[i] = with; changed = true; }
+                }
+                if (changed) renderer.sharedMaterials = mats;
+            }
+        }
+
+        // Which way along the wall the guard steps once the exit opens. He
+        // usually stands just inside the door, so he must not step onto a cell
+        // with furniture on it: the side whose neighbour is free floor wins.
+        // If both are free (or both taken) he steps towards the middle of the
+        // wall and stays in front of the room.
+        private Vector3 GuardStepSide(Cell exit, Vector3 outward)
+        {
+            Vector3 side = new Vector3(outward.z, 0f, -outward.x);
+            Vector3 toCentre = new Vector3((LevelData.Cols - 1) * 0.5f, 0f, -(LevelData.Rows - 1) * 0.5f) - CellToLocal(exit);
+            if (Vector3.Dot(side, toCentre) < 0f) side = -side;
+
+            // Grid space is (column, 0, -row), so a step of side is this many cells.
+            bool towardsCentreFree = IsFreeFloor(new Cell(exit.r - Mathf.RoundToInt(side.z), exit.c + Mathf.RoundToInt(side.x)));
+            bool awayFree = IsFreeFloor(new Cell(exit.r + Mathf.RoundToInt(side.z), exit.c - Mathf.RoundToInt(side.x)));
+            return !towardsCentreFree && awayFree ? -side : side;
+        }
+
+        // Floor with nothing standing on it at the start of the room. Hidden
+        // objects count as standing there too, they appear on that cell later.
+        private bool IsFreeFloor(Cell cell)
+        {
+            if (cell.r < 0 || cell.r >= LevelData.Rows || cell.c < 0 || cell.c >= LevelData.Cols) return false;
+            var level = engine.level;
+            if (level.TerrainAt(cell) == '#') return false;
+            foreach (var o in level.objects)
+            {
+                if (o.r == cell.r && o.c == cell.c) return false;
+            }
+            return true;
+        }
+
+        // The side of the grid an edge cell opens onto, in grid space; zero
+        // for a cell that is not on the edge.
+        private static Vector3 OutwardFrom(Cell c)
+        {
+            if (c.r == 0) return new Vector3(0f, 0f, 1f);
+            if (c.r == LevelData.Rows - 1) return new Vector3(0f, 0f, -1f);
+            if (c.c == 0) return new Vector3(-1f, 0f, 0f);
+            if (c.c == LevelData.Cols - 1) return new Vector3(1f, 0f, 0f);
+            return Vector3.zero;
+        }
+
+        // He waits for her, not for the goal: an open exit only lets her by
+        // once she walks up to him (a cell next to the exit, or the exit
+        // itself). After that he stays aside while the exit is open, even if
+        // she wanders off again; an undo that closes it brings him back.
+        private void UpdateDoorGuard(PuzzleState state, bool exitOpen)
+        {
+            Cell exit = engine.ExitCell.Value;
+            bool nextToHim = Mathf.Abs(state.player.r - exit.r) + Mathf.Abs(state.player.c - exit.c) <= 1;
+            bool letsBy = exitOpen && (guardLetsBy || nextToHim);
+            if (letsBy == guardLetsBy) return;
+            guardLetsBy = letsBy;
+            ShowDoorGuard(letsBy);
+        }
+
+        private void ShowDoorGuard(bool open)
+        {
+            if (guard == null) return;
+            if (guardMove != null) StopCoroutine(guardMove);
+            guardMove = null;
+            if (open)
+            {
+                guardClips?.Play(guardClips.done, false, hold: true);
+                guardMove = StartCoroutine(StepGuardAside());
+            }
+            else
+            {
+                // An undo closed the exit again: back in front of the door.
+                guard.localPosition = guardRest;
+                guardClips?.Play(guardClips.idle, true);
+            }
+        }
+
+        private IEnumerator StepGuardAside()
+        {
+            float wait = guardClips != null ? guardClips.Length(guardClips.done) * 0.5f : 0f;
+            if (wait > 0f) yield return new WaitForSeconds(wait);
+            for (float t = 0f; t < doorGuardStepSeconds && guard != null; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / doorGuardStepSeconds);
+                guard.localPosition = Vector3.Lerp(guardRest, guardAside, k);
+                yield return null;
+            }
+            if (guard != null) guard.localPosition = guardAside;
+            guardMove = null;
         }
 
         // ------------------------------------------------------------ memories
@@ -757,6 +973,9 @@ namespace ShiftHappens.Puzzles
             }
             BuildGoalMarkers(level);
             if (switchButtons) BuildLineGlows(level);
+            BuildDoorGuard();
+            BuildCellProps();
+            PaintOverModelMaterial();
 
             for (int i = 0; i < level.objects.Count; i++)
             {
@@ -816,6 +1035,7 @@ namespace ShiftHappens.Puzzles
                     exitReported = nowOpen;
                     ExitStateChanged?.Invoke(nowOpen);
                 }
+                UpdateDoorGuard(state, nowOpen);
             }
             if (exitClosedFrame != null)
             {
@@ -1049,7 +1269,15 @@ namespace ShiftHappens.Puzzles
                 return holder;
             }
 
-            var model = Instantiate(entry.model, holder.transform);
+            height = PlaceModel(entry, holder.transform);
+            return holder;
+        }
+
+        // Puts the entry's model under 'holder', sized and centred on it, and
+        // returns its height in cells.
+        private float PlaceModel(PuzzleArtSet.Entry entry, Transform holder)
+        {
+            var model = Instantiate(entry.model, holder);
             model.name = entry.model.name;
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.Euler(0f, entry.yaw, 0f) * model.transform.localRotation;
@@ -1060,8 +1288,7 @@ namespace ShiftHappens.Puzzles
             foreach (var body in model.GetComponentsInChildren<Rigidbody>()) body.isKinematic = true;
             foreach (var script in model.GetComponentsInChildren<MonoBehaviour>()) script.enabled = false;
 
-            height = FitToCell(holder.transform, model.transform, entry);
-            return holder;
+            return FitToCell(holder, model.transform, entry);
         }
 
         // Scales the model so its widest side on the floor is 'footprint' cells
@@ -1234,6 +1461,11 @@ namespace ShiftHappens.Puzzles
             memoryViews.Clear();
             foreach (var clips in clipPlayers.Values) clips.Destroy();
             clipPlayers.Clear();
+            guardClips?.Destroy();
+            guardClips = null;
+            guard = null;
+            if (guardMove != null) StopCoroutine(guardMove);
+            guardMove = null;
             furnitureLookup = null;
             foreach (var sw in switchViews.Values) if (sw.motion != null) StopCoroutine(sw.motion);
             switchViews.Clear();
@@ -1241,6 +1473,7 @@ namespace ShiftHappens.Puzzles
             lineGlowUntil.Clear();
             previewing = null;
             exitReported = null;
+            guardLetsBy = false;
         }
     }
 }

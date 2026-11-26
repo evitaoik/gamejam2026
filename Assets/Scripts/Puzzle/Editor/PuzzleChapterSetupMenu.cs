@@ -116,7 +116,8 @@ public static class PuzzleChapterSetupMenu
     // Fills the empty clip slots of every entry from the clips inside its
     // model's file, matched by name: "idle", "left", "right". The artists name
     // them like npc_chair1_left, so no setup is needed when a model arrives.
-    // Only files that have both a left and a right clip count: the ladder NPC
+    // Only files made for the rooms count: those with a left and a right
+    // clip (the seated NPCs) or a "done" clip (the door guard). The ladder NPC
     // has an idle too, but it is a pose on the ladder and looks wrong in a
     // room. Slots that already hold a clip are left alone.
     private static int FillClips(PuzzleArtSet set)
@@ -128,7 +129,7 @@ public static class PuzzleChapterSetupMenu
             string path = AssetDatabase.GetAssetPath(entry.model);
             if (string.IsNullOrEmpty(path)) continue;
 
-            AnimationClip idle = null, left = null, right = null;
+            AnimationClip idle = null, left = null, right = null, done = null;
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
             {
                 if (!(asset is AnimationClip clip) || clip.name.StartsWith("__preview__")) continue;
@@ -136,12 +137,15 @@ public static class PuzzleChapterSetupMenu
                 if (n.Contains("idle")) idle = clip;
                 else if (n.Contains("left")) left = clip;
                 else if (n.Contains("right")) right = clip;
+                else if (n.Contains("done")) done = clip;
             }
-            if (left == null || right == null) continue;
+            bool sideSteps = left != null && right != null;
+            if (!sideSteps && done == null) continue;
 
             if (entry.idle == null && idle != null) { entry.idle = idle; found++; }
-            if (entry.leanLeft == null) { entry.leanLeft = left; found++; }
-            if (entry.leanRight == null) { entry.leanRight = right; found++; }
+            if (sideSteps && entry.leanLeft == null) { entry.leanLeft = left; found++; }
+            if (sideSteps && entry.leanRight == null) { entry.leanRight = right; found++; }
+            if (done != null && entry.done == null) { entry.done = done; found++; }
         }
         return found;
     }

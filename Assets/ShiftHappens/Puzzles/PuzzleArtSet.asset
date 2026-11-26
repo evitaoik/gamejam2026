@@ -18,124 +18,166 @@ MonoBehaviour:
     footprint: 0.8
     maxHeight: 1.1
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: painting
     model: {fileID: 919132149155446097, guid: 24bbd3030b1562046b2cde16103f0881, type: 3}
     footprint: 0.7
     maxHeight: 0.9
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: frame
     model: {fileID: 919132149155446097, guid: 24bbd3030b1562046b2cde16103f0881, type: 3}
     footprint: 0.8
     maxHeight: 1
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: furniture
     model: {fileID: 919132149155446097, guid: b8d028e255cbde548bad9f8a526cc8e6, type: 3}
     footprint: 0.75
     maxHeight: 1
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: item
     model: {fileID: 919132149155446097, guid: 6204c7f711beb22439d838839e719cfb, type: 3}
     footprint: 0.45
     maxHeight: 0.4
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: memory
     model: {fileID: 919132149155446097, guid: 2ed7f4f8a8c3ba34b9842ba96137b858, type: 3}
     footprint: 0.6
     maxHeight: 0.45
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: person
     model: {fileID: 919132149155446097, guid: eb7a068d18a4cf24d86039e8e6cc6ec0, type: 3}
     footprint: 0.55
     maxHeight: 1.1
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: easel
     model: {fileID: 919132149155446097, guid: c97c0278da9d72740aa3284ad51ff667, type: 3}
     footprint: 0.8
     maxHeight: 1.2
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: drawer
     model: {fileID: 0}
     footprint: 0.8
     maxHeight: 0
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: lamp
     model: {fileID: 0}
     footprint: 0.6
     maxHeight: 0
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: crate
     model: {fileID: 0}
     footprint: 0.8
     maxHeight: 0
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: follower
     model: {fileID: 0}
     footprint: 0.6
     maxHeight: 0
     yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: npc_chair1
     model: {fileID: 919132149155446097, guid: cad96275120a6484db6d331b6e27ed7a, type: 3}
     footprint: 0.6
     maxHeight: 1.1
     yaw: 180
     keepImportedSize: 1
+    floatLikeMemory: 0
     idle: {fileID: -1132626158058407655, guid: cad96275120a6484db6d331b6e27ed7a, type: 3}
     leanLeft: {fileID: -7646715794169392684, guid: cad96275120a6484db6d331b6e27ed7a, type: 3}
     leanRight: {fileID: -778343724847721237, guid: cad96275120a6484db6d331b6e27ed7a, type: 3}
+    done: {fileID: 0}
   - key: npc_chair2
     model: {fileID: 919132149155446097, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     footprint: 0.6
     maxHeight: 1.1
     yaw: 0
     keepImportedSize: 1
+    floatLikeMemory: 0
     idle: {fileID: -1690994347588484880, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     leanLeft: {fileID: -5039831659787188879, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     leanRight: {fileID: 8332918288571033604, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
+    done: {fileID: 0}
   - key: easel_back
     model: {fileID: 919132149155446097, guid: c97c0278da9d72740aa3284ad51ff667, type: 3}
     footprint: 0.8
     maxHeight: 1.2
     yaw: 180
     keepImportedSize: 0
+    floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
   - key: sketchbook
     model: {fileID: 919132149155446097, guid: 48bd64bc3983a1a47b267d2ee0892b96, type: 3}
     footprint: 0.5
@@ -146,3 +188,70 @@ MonoBehaviour:
     idle: {fileID: 0}
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: office_drawers
+    model: {fileID: 919132149155446097, guid: db2d127ffada4d66b7f68f41378585db, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 0
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: plans
+    model: {fileID: 919132149155446097, guid: b7e9cf3876b24b79b780aadef664402a, type: 3}
+    footprint: 0.55
+    maxHeight: 0.4
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: roll
+    model: {fileID: 919132149155446097, guid: 11779cf5745744afa8ceea649f1b2af2, type: 3}
+    footprint: 0.6
+    maxHeight: 0.4
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: npc_prof
+    model: {fileID: 919132149155446097, guid: c92ecef20108403b8ad19392a3dac1a6, type: 3}
+    footprint: 0.6
+    maxHeight: 1.3
+    yaw: 0
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 4128033318762540742, guid: c92ecef20108403b8ad19392a3dac1a6, type: 3}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 5125590295138042454, guid: c92ecef20108403b8ad19392a3dac1a6, type: 3}
+  - key: npc_chair_l2
+    model: {fileID: 919132149155446097, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
+    footprint: 0.6
+    maxHeight: 1.1
+    yaw: 0
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: -1690994347588484880, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
+    leanLeft: {fileID: -5039831659787188879, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
+    leanRight: {fileID: 8332918288571033604, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
+    done: {fileID: 0}
+  - key: office_plant
+    model: {fileID: 919132149155446097, guid: c710a4e1ce824ad8af3a5a887c775017, type: 3}
+    footprint: 0.7
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}

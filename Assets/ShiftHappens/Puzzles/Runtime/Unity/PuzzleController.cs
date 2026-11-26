@@ -52,7 +52,20 @@ namespace ShiftHappens.Puzzles
         /// bridge keeps it off until Felicity has walked onto the grid, and
         /// turns it off again once the room is solved.
         /// </summary>
-        public bool InputEnabled { get; set; } = true;
+        public bool InputEnabled
+        {
+            get => inputEnabled;
+            set
+            {
+                // She arrives from the hallway with a move key usually still
+                // held. That key belongs to the walk that brought her here, not
+                // to the puzzle, so it must not carry her on into the room.
+                if (value && !inputEnabled) ignoreHeldMoves = true;
+                inputEnabled = value;
+            }
+        }
+        private bool inputEnabled = true;
+        private bool ignoreHeldMoves;   // until every move key has been let go, or a new one pressed
 
         private IPuzzleView View => view as IPuzzleView;
         private bool busy;      // an animation is playing
@@ -239,6 +252,19 @@ namespace ShiftHappens.Puzzles
         // direction while still holding the old one turns her right away.
         private char? HeldMove()
         {
+            if (ignoreHeldMoves)
+            {
+                bool anyHeld = false, anyNew = false;
+                foreach (var c in MoveCmds)
+                {
+                    anyHeld |= Held(c);
+                    anyNew |= Pressed(c);
+                }
+                // A fresh press is a decision made in the puzzle: honour it.
+                // Otherwise she stands still until the old key is released.
+                if (anyNew || !anyHeld) ignoreHeldMoves = false;
+                if (!anyNew) return null;
+            }
             if (Held(lastMove)) return ToAction(lastMove);
             foreach (var c in MoveCmds)
                 if (Held(c)) return ToAction(c);

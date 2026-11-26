@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using ShiftHappens.Puzzles;
 
@@ -15,6 +16,8 @@ using ShiftHappens.Puzzles;
  *      She is in Puzzle mode at that point and stays in it for the whole puzzle.
  *      The bridge turns her CharacterController off and hands her transform to
  *      the view. She walks onto the start cell and the puzzle keys go on.
+ *      With walkInByHand the player walks her from the door to the start
+ *      cell with the hallway controls, and the grid takes over there.
  *   3. While the puzzle runs, the view moves her one cell at a time. The bridge
  *      only forwards "walking / not walking" to her animator and plays sounds.
  *   4. PuzzleController raises Solved; she is standing on the exit cell.
@@ -40,6 +43,23 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [SerializeField] private Chapter chapter;
     [SerializeField] private PuzzleController puzzle;
     [SerializeField] private RoomPuzzleView view;
+
+    [Header("Entering the room")]
+    [Tooltip("On: she keeps her hallway walk when she comes through the door, and the player walks " +
+             "her in. The grid takes her over once she stands on the start cell. Off: she is walked " +
+             "from the door to the start cell on her own.")]
+    [SerializeField] private bool walkInByHand = false;
+    [Tooltip("How close to the middle of the start cell she has to come, in cells, before the grid takes her.")]
+    [SerializeField] private float startCellReach = 0.35f;
+    [Tooltip("Floor of the room outside the puzzle grid that she may walk on before the grid " +
+             "takes her, as cells (x = row, y = column; rows past the last one and negative " +
+             "columns are fine). Anything else is a wall or the void. Empty: she may only walk " +
+             "the straight way from the door to the start cell.")]
+    [SerializeField] private List<Vector2Int> walkInArea = new List<Vector2Int>();
+    [Tooltip("Half the width of that straight way, in cells, when no area is given.")]
+    [SerializeField] private float walkInHalfWidth = 0.45f;
+    [Tooltip("How far, in cells, she keeps from the edge of the floor: about half her width.")]
+    [SerializeField] private float walkInBodyRadius = 0.15f;
 
     [Header("When the puzzle is solved")]
     [Tooltip("Off: she gets her hallway movement back at the door and the player walks her through " +
@@ -87,6 +107,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private PlayerAudio playerAudio;                    // plays one footstep per cell instead
     private bool stepWasPressOrWait;                    // set by the events of the step being shown
     private bool playing;                               // true from the moment she enters until she is handed back
+    private bool walkingIn;                             // the player walks her from the door to the grid
+    private Vector2 walkInFrom;                         // where she stood when she came in, in grid units
+    private Vector2 lastGoodSpot;                       // her last place on the walk-in floor, in grid units
     private bool exitOpen;                              // the view's last word on the exit
 
     // The fields are filled by the setup menu; the lookups only cover a
@@ -157,6 +180,126 @@ public class ChapterPuzzleBridge : MonoBehaviour
 
         playing = true;
 
+        // The room was built while she was still on the stairs. If its exit was
+        // open from the start, now is the moment the player can hear about it.
+        if (exitOpen) RaiseExitOpened();
+
+        if (walkInByHand)
+        {
+            // Chapter has just put her in Puzzle mode, which freezes her. Give
+            // the hallway walk back until she reaches the start cell herself.
+            player.EnterHallwayMode();
+            StartCoroutine(WaitForStartCell());
+            return;
+        }
+        TakeOverOnGrid();
+    }
+
+    // Runs while the player walks her in by hand. The trigger that started the
+    // puzzle sits in the doorway, so the start cell is a few steps away.
+    private IEnumerator WaitForStartCell()
+    {
+        while (playing && puzzle.Level == null) yield return null;
+        walkInFrom = view.WorldToGrid(player.transform.position);
+        lastGoodSpot = walkInFrom;
+        walkingIn = true;
+        Log($"Walking in by hand from grid {walkInFrom}, start cell {puzzle.Level.player}");
+        while (playing && !ReachedTheGrid()) yield return null;
+        walkingIn = false;
+        if (playing) TakeOverOnGrid();
+    }
+
+    // While she walks in by hand she has the hallway walk, which knows nothing
+    // of the room: no gravity and no walls of its own. So she is kept on the
+    // room's floor here: the cells of walkInArea and the grid itself (the
+    // grid takes her the moment she steps on it). A step that would leave the
+    // floor is taken back. Runs after PlayerController has moved her for
+    // this frame.
+    private void LateUpdate()
+    {
+        if (!walkingIn || player == null) return;
+
+        Vector2 at = view.WorldToGrid(player.transform.position);
+        Vector2 kept;
+        if (walkInArea.Count == 0)
+        {
+            kept = KeepOnStraightWay(at);
+        }
+        else if (OnWalkInFloor(at))
+        {
+            kept = at;
+        }
+        else
+        {
+            // She comes in standing in the doorway, which is not floor of the
+            // room yet. From there any step towards the start cell is fine,
+            // or she could never get in.
+            Vector2 start = new Vector2(puzzle.Level.player.r, puzzle.Level.player.c);
+            bool cameFromDoor = !OnWalkInFloor(lastGoodSpot);
+            kept = cameFromDoor && (at - start).sqrMagnitude < (lastGoodSpot - start).sqrMagnitude ? at : lastGoodSpot;
+        }
+        lastGoodSpot = kept;
+        if ((kept - at).sqrMagnitude < 0.000001f) return;
+
+        Vector3 world = view.GridToWorld(kept.x, kept.y);
+        world.y = player.transform.position.y;
+        // A CharacterController that is on puts her back where it thinks she
+        // is, so it is switched off for the move.
+        bool bodyOn = playerBody != null && playerBody.enabled;
+        if (bodyOn) playerBody.enabled = false;
+        player.transform.position = world;
+        if (bodyOn) playerBody.enabled = true;
+    }
+
+    // Her middle and four points round it, a body radius away, must all be on
+    // floor: an area cell or a cell of the grid.
+    private bool OnWalkInFloor(Vector2 at)
+    {
+        float r = walkInBodyRadius;
+        return IsWalkInCell(at) && IsWalkInCell(at + new Vector2(r, 0f)) && IsWalkInCell(at - new Vector2(r, 0f))
+            && IsWalkInCell(at + new Vector2(0f, r)) && IsWalkInCell(at - new Vector2(0f, r));
+    }
+
+    private bool IsWalkInCell(Vector2 at)
+    {
+        var cell = new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y));
+        bool onGrid = cell.x >= 0 && cell.x < LevelData.Rows && cell.y >= 0 && cell.y < LevelData.Cols;
+        return onGrid || walkInArea.Contains(cell);
+    }
+
+    // Without an area: the straight way from where she came in to the start
+    // cell, a little under a cell wide.
+    private Vector2 KeepOnStraightWay(Vector2 at)
+    {
+        Cell start = puzzle.Level.player;
+        Vector2 a = walkInFrom, b = new Vector2(start.r, start.c);
+        Vector2 ab = b - a;
+        float t = ab.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector2.Dot(at - a, ab) / ab.sqrMagnitude) : 0f;
+        Vector2 onPath = a + ab * t;
+        Vector2 off = at - onPath;
+        return off.magnitude <= walkInHalfWidth ? at : onPath + off.normalized * walkInHalfWidth;
+    }
+
+    // The grid takes her on the start cell, or on the first step she puts
+    // anywhere on the grid. Free walking must never go on inside the room:
+    // the hallway walk knows nothing of the room's walls or its switches.
+    // The start cell sits right inside the door, so taking her early only
+    // means the short walk onto it is done for her.
+    private bool ReachedTheGrid()
+    {
+        Cell start = puzzle.Level.player;
+        Vector2 at = view.WorldToGrid(player.transform.position); // x is the row, y the column
+        bool onStart = Mathf.Abs(at.x - start.r) <= startCellReach && Mathf.Abs(at.y - start.c) <= startCellReach;
+        bool onGrid = at.x > -0.5f && at.x < LevelData.Rows - 0.5f && at.y > -0.5f && at.y < LevelData.Cols - 0.5f;
+        return onStart || onGrid;
+    }
+
+    // From here on the grid moves her and the player's keys go to the puzzle.
+    private void TakeOverOnGrid()
+    {
+        Log($"Grid takes her at {view.WorldToGrid(player.transform.position)}");
+        player.ChangeMode(PlayerMode.Puzzle);
+
         // Footsteps. The walk clip calls WalkingSound twice per loop, once per
         // foot. In the hallway she walks without stopping and that is right.
         // On the grid she walks one cell and stops, and a cell takes long
@@ -165,13 +308,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // HandleStep plays exactly one footstep for every cell she walks.
         SetAnimationFootsteps(false);
 
-        // The room was built while she was still on the stairs. If its exit was
-        // open from the start, now is the moment the player can hear about it.
-        if (exitOpen) RaiseExitOpened();
-
-        // Both callers of PlayerEnterPuzzle put her in Puzzle mode just before
-        // raising the event, and she stays in it. PlayerController does not
-        // move her in Puzzle mode, so the grid is the only thing that does.
+        // She stays in Puzzle mode until she is handed back. PlayerController
+        // does not move her in Puzzle mode, so the grid is the only thing that does.
 
         // A CharacterController that is on overrides direct changes to the
         // transform, and it would also collide with the puzzle furniture.
@@ -311,6 +449,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private void ReleasePlayer()
     {
         playing = false;
+        walkingIn = false;
         if (view != null) view.DetachAvatar();
         if (playerAnimation != null) playerAnimation.SetWalking(false);
         if (playerBody != null) playerBody.enabled = true;

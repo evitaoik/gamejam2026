@@ -63,11 +63,17 @@ namespace ShiftHappens.Puzzles
                      "the object to its left.")]
             [FormerlySerializedAs("moveRight")]
             public AnimationClip leanRight;
+            [Tooltip("Optional. Played once and held at its last frame, e.g. the door guard " +
+                     "letting her through when the exit opens.")]
+            public AnimationClip done;
 
-            public bool HasClips => idle != null || leanLeft != null || leanRight != null;
+            public bool HasClips => idle != null || leanLeft != null || leanRight != null || done != null;
         }
 
         public List<Entry> entries = new List<Entry>();
+
+        /// <summary>The entry with this key, for things that are not puzzle objects (the door guard).</summary>
+        public Entry FindByKey(string key) => ByKey(key);
 
         /// <summary>The entry for an object, or null when it should stay a cube.</summary>
         public Entry Find(ObjectDef o)

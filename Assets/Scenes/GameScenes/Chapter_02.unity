@@ -169,6 +169,19 @@ MonoBehaviour:
   chapter: {fileID: 626635604}
   puzzle: {fileID: 85792228}
   view: {fileID: 85792229}
+  walkInByHand: 1
+  startCellReach: 0.35
+  walkInArea:
+  - x: 6
+    y: 0
+  - x: 6
+    y: 1
+  - x: 7
+    y: 0
+  - x: 7
+    y: 1
+  - x: 8
+    y: 0
   completeChapterOnSolve: 0
   completeDelay: 1
   stepOutCells: 1
@@ -222,7 +235,20 @@ MonoBehaviour:
   drawFloor: 0
   drawBlockedCells: 0
   hideObstaclesOnModelFurniture: 1
+  doorGuard: npc_prof
+  doorGuardDistance: 0.15
   modelFurnitureCells: 0000000003000000040000000500000007000000080000000c0000000f000000110000001400000027000000290000002c00000033000000340000003500000037000000380000004000000041000000
+  paintOverModelMaterial: green
+  paintOverWith: floor1.1
+  cellProps:
+  - row: 4
+    column: 1
+    artKey: office_plant
+    yaw: 0
+  - row: 4
+    column: 10
+    artKey: office_plant
+    yaw: 0
   moveSeconds: 0.18
   avatarSpeed: 2
   turnSpeed: 1080
