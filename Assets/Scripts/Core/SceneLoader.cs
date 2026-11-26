@@ -13,14 +13,19 @@ public class SceneLoader : MonoBehaviour
 {
     [Header("Starting Chapter")]
     [SerializeField] private string firstChapterScene = "Chapter_01"; // Το πρώτο chapter που θα φορτωθεί. Προς το παρόν είναι το Chapter_01.
-    public Chapter CurrentChapter { get; private set; } 
-    private CinemachineBrain cinemachineBrain;
-
-    public bool IsLoading { get; private set; } // Καταγράφει αν γίνεται φόρτωση chapter.
-    public event Action<Chapter> CurrentChapterChanged; // Event για την αλλαγή του τρέχοντος chapter. O GameManager ακούει αυτό το event.
-
+    [SerializeField] private string menuSceneName = "MainMenuScene";
+    
     [Header("Chapter Transition Settings")]
     [SerializeField] private float chapterTransitionDelay = 1f; // Καθυστέρηση πριν την εναλλαγή chapter.
+   
+    private CinemachineBrain cinemachineBrain;
+    private bool gameHasStarted;
+
+    public Chapter CurrentChapter { get; private set; } 
+    public bool IsLoading { get; private set; } // Καταγράφει αν γίνεται φόρτωση chapter.
+    public bool GameHasStarted => gameHasStarted; // Καταγράφει αν το παιχνίδι έχει ξεκινήσει.
+    public event Action<Chapter> CurrentChapterChanged; // Event για την αλλαγή του τρέχοντος chapter. O GameManager ακούει αυτό το event.
+
 
     private void Awake()
     {
@@ -43,11 +48,63 @@ public class SceneLoader : MonoBehaviour
         }
     }
 
+    public void StartGame()
+    {
+        if (gameHasStarted) return;
+        if (IsLoading) return;
+        if (CurrentChapter == null) return;
+        StartCoroutine(StartGameCoroutine());
+    }
+
+    private IEnumerator StartGameCoroutine()
+    {
+        gameHasStarted = true;
+        IsLoading = true; // Καταγράφει ότι ξεκίνησε η διαδικασία εκκίνησης του παιχνιδιού.
+
+        CurrentChapterChanged?.Invoke(CurrentChapter); // Ειδοποιεί άλλα συστήματα ότι το παιχνίδι ξεκίνησε με το τρέχον chapter.
+
+        yield return null; // Περιμένει ένα frame πριν συνεχίσει.
+
+        Scene menuScene = SceneManager.GetSceneByName(menuSceneName);
+
+        if (menuScene.IsValid() && menuScene.isLoaded)
+        {
+            AsyncOperation unloadOperation = SceneManager.UnloadSceneAsync(menuScene);
+            if (unloadOperation != null)
+            {
+                yield return unloadOperation;
+            }
+        }
+        IsLoading = false; // Τερματίστηκε η διαδικασία εκκίνησης του παιχνιδιού.
+        Debug.Log("Menu scene unloaded successfully.", this);
+    
+    }
 
     private IEnumerator Start()
     {
+        yield return LoadMenuScene();
         yield return LoadInitialChapter(); // Ξεκινάει η φόρτωση του αρχικού chapter.
+
     }
+
+    private IEnumerator LoadMenuScene()
+    {
+        Scene menuScene = SceneManager.GetSceneByName(menuSceneName);
+
+        if (menuScene.IsValid() && menuScene.isLoaded) yield break;
+
+        AsyncOperation loadOperation = SceneManager.LoadSceneAsync(menuSceneName, LoadSceneMode.Additive);
+
+        if (loadOperation == null)
+        {
+            Debug.LogError("Failed to start loading the menu scene.",this);
+            yield break;
+        }
+        yield return loadOperation;
+
+        Debug.Log("Menu scene loaded successfully.",this);
+    }
+    
 
     private IEnumerator LoadInitialChapter()
     {
@@ -70,7 +127,7 @@ public class SceneLoader : MonoBehaviour
             yield break;
         }
 
-        CurrentChapterChanged?.Invoke(CurrentChapter); // Ειδοποιεί άλλα συστήματα για την αλλαγή του τρέχοντος chapter.
+        //CurrentChapterChanged?.Invoke(CurrentChapter); // Ειδοποιεί άλλα συστήματα για την αλλαγή του τρέχοντος chapter.
 
         Debug.Log(
             $"Current chapter: {CurrentChapter.ChapterIndex}",

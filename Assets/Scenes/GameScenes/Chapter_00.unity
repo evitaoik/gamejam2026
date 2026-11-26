@@ -499,6 +499,17 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4.288317, y: 1.32586, z: 0.3451805}
   m_Center: {x: -0.4044156, y: -0.16293001, z: -0.031648636}
+--- !u!114 &1069652159 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7552635356033982914, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
+  m_PrefabInstance: {fileID: 1830596901}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
 --- !u!1 &1336578969
 GameObject:
   m_ObjectHideFlags: 0
@@ -556,6 +567,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1761155832 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 838018972874842346, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
+  m_PrefabInstance: {fileID: 1830596901}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1830596901
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -568,6 +584,10 @@ PrefabInstance:
       propertyPath: hallwayCamera
       value: 
       objectReference: {fileID: 739039351}
+    - target: {fileID: 616540378685136054, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
+      propertyPath: introZoomCamera
+      value: 
+      objectReference: {fileID: 1069652159}
     - target: {fileID: 616540378685136054, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
       propertyPath: hallwayCameraTarget
       value: 
@@ -650,7 +670,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7552635356033982914, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
       propertyPath: Lens.OrthographicSize
-      value: 11.71
+      value: 20
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -673,14 +693,17 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3221431279409453708, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
       insertIndex: 2
       addedObject: {fileID: 890311018}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 838018972874842346, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1830596907}
   m_SourcePrefab: {fileID: 100100000, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
 --- !u!114 &1830596902 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 616540378685136054, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
   m_PrefabInstance: {fileID: 1830596901}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1761155832}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8d98f0c9c707334e9175f25790733b2, type: 3}
@@ -696,7 +719,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4120012658185107216, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
   m_PrefabInstance: {fileID: 1830596901}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1761155832}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 79238ea1999902a4bbf498c82acbadf8, type: 3}
@@ -712,6 +735,20 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2455600421424165277, guid: 3edab60b0e97dec4da7eeef0168dabf0, type: 3}
   m_PrefabInstance: {fileID: 1830596901}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1830596907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761155832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1cae97315a473e45a2dc1563acec745, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterIntroZoom
+  chapter: {fileID: 1830596904}
+  cameraController: {fileID: 1830596902}
 --- !u!1001 &4132822221488821269
 PrefabInstance:
   m_ObjectHideFlags: 0
