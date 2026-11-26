@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 /*
  * Συντονίζει την ροή του παιχνιδιού, διαχειρίζεται την αλλαγή Chapters και την ολοκλήρωση τους.
@@ -82,21 +83,23 @@ public class GameManager : MonoBehaviour
             AudioManager.Instance.FadeInMusic(chapter.StairMusic);
         }
     }
-    
+
     private void HandlePuzzleSectionStarted(Chapter chapter)
     {
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.StopMusicTransitions();
             AudioManager.Instance.FadeInMusic(chapter.PuzzleMusic);
+
+            AudioManager.Instance.FadePuzzleFilter(3500f, 6f);
         }
     }
-
     private void HandleHallwaySectionStarted(Chapter chapter)
     {
         if (AudioManager.Instance != null)
         {
-            //AudioManager.Instance.FadeOutMusic();
+
+            AudioManager.Instance.FadePuzzleFilter(100f, 6f);
         }
     }
 

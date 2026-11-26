@@ -1,5 +1,7 @@
 public enum DialogueID
 {
     Hit,
-    Relief
+    Relief,
+    TutorialEnteringLine,
+    TutorialExitingLine
 }
