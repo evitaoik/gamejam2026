@@ -54,17 +54,17 @@ public static class PuzzleChapterSetupMenu
     // no model yet and is drawn as a cube.
     private static readonly (string key, string path, float footprint, float maxHeight)[] KnownArt =
     {
-        (ObjectKinds.Canvas,    "Assets/Art/Ladder Assets/canvas.fbx",  0.80f, 1.10f),
+        (ObjectKinds.Canvas,    "Assets/Art/Models/Level Assets/canvas.fbx",  0.80f, 1.10f),
         (ObjectKinds.Painting,  "Assets/Art/Ladder Assets/korniza.fbx", 0.70f, 0.90f),
         (ObjectKinds.Frame,     "Assets/Art/Ladder Assets/korniza.fbx", 0.80f, 1.00f),
         (ObjectKinds.Furniture, "Assets/Art/Ladder Assets/chair.fbx",   0.75f, 1.00f),
         (ObjectKinds.Item,      "Assets/Art/Ladder Assets/book1.fbx",   0.45f, 0.40f),
-        (ObjectKinds.Memory,    "Assets/Art/OtherAssets/SketchPad_01.fbx", 0.60f, 0.45f),
+        (ObjectKinds.Memory,    "Assets/Art/Models/Interactables/sketchpad.fbx", 0.60f, 0.45f),
         (ObjectKinds.Person,    "Assets/Art/Models/npc_ladder.fbx",     0.55f, 1.10f),
-        (ObjectKinds.Easel,     "Assets/Art/OtherAssets/Easel_01.fbx", 0.80f, 1.20f),
-        (ObjectKinds.Drawer,    null, 0.80f, 0f),
-        (ObjectKinds.Lamp,      null, 0.60f, 0f),
-        (ObjectKinds.Crate,     null, 0.80f, 0f),
+        (ObjectKinds.Easel,     "Assets/Art/Models/Level Assets/easel.fbx", 0.80f, 1.20f),
+        (ObjectKinds.Drawer,    "Assets/Art/Models/Level Assets/drawers.fbx", 0.80f, 0f),
+        (ObjectKinds.Lamp,      "Assets/Art/Models/Level Assets/Floorlamp1.fbx", 0.60f, 0f),
+        (ObjectKinds.Crate,     "Assets/Art/Models/Level Assets/crate.fbx", 0.80f, 0f),
         (ObjectKinds.Follower,  null, 0.60f, 0f),
     };
 
@@ -233,6 +233,49 @@ public static class PuzzleChapterSetupMenu
         string where = room != null ? $"fitted on '{room.name}'" : "no room model found, placed at the puzzle section's origin";
         Debug.Log($"Puzzle added to Chapter {chapter.ChapterIndex}: level index {levelIndex}, {where}. " +
                   "Check the grid gizmo against the room and move the Puzzle object if it is off.", puzzleObject);
+    }
+
+    // Where Chapter_02's room model sits inside its puzzle section. Every
+    // Chapter is built from the same prefab, so a room placed here lines up
+    // with the hallway the same way level2 does.
+    private static readonly Vector3 RoomInSection = new Vector3(62.5f, 9.96f, 10.68f);
+
+    [MenuItem("Shift Happens/Add Room Model To Selected Chapter")]
+    public static void AddRoomModelToSelectedChapter()
+    {
+        Chapter chapter = FindChapter();
+        if (chapter == null)
+        {
+            EditorUtility.DisplayDialog("Add Room Model",
+                "Open a Chapter scene and select its Chapter root (or any object inside it) first.", "OK");
+            return;
+        }
+        if (FindRoomModel(chapter) is Transform existing && existing.name.ToLowerInvariant() == "level" + chapter.ChapterIndex)
+        {
+            Selection.activeGameObject = existing.gameObject;
+            Debug.Log($"Chapter {chapter.ChapterIndex} already has its room model. It is selected now.", existing);
+            return;
+        }
+
+        string path = $"Assets/Art/Levels/level{chapter.ChapterIndex}.fbx";
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (model == null)
+        {
+            EditorUtility.DisplayDialog("Add Room Model", $"There is no {path}.", "OK");
+            return;
+        }
+
+        Transform section = chapter.PuzzleSection != null ? chapter.PuzzleSection.transform : chapter.transform;
+        var room = (GameObject)PrefabUtility.InstantiatePrefab(model, section);
+        Undo.RegisterCreatedObjectUndo(room, "Add Room Model");
+        room.transform.localPosition = RoomInSection;
+        room.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        room.transform.localScale = Vector3.one;
+
+        EditorSceneManager.MarkSceneDirty(room.scene);
+        Selection.activeGameObject = room;
+        Debug.Log($"Room model {model.name} added to Chapter {chapter.ChapterIndex} where Chapter 2 has its room. " +
+                  "Add Puzzle To Selected Chapter will now fit the grid onto it.", room);
     }
 
     [MenuItem("Shift Happens/Find Furniture In Room Models")]

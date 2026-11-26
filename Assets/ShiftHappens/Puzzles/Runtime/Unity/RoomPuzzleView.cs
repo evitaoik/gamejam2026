@@ -117,6 +117,43 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Seconds the step aside takes. It starts when the Done clip is half way through.")]
         [SerializeField] private float doorGuardStepSeconds = 0.6f;
 
+        [Header("Inner doors")]
+        [Tooltip("Art set key of the door put on door cells other than the exit (L3's door that " +
+                 "waits for brush strokes). It swings open on its hinge when the rules open it, and " +
+                 "shuts again if an undo closes it. Empty: the old blue tile.")]
+        [SerializeField] private string innerDoor = "";
+        [Tooltip("How far the door swings open, in degrees. Negative swings it the other way.")]
+        [SerializeField] private float innerDoorOpenAngle = 100f;
+        [Tooltip("Seconds a full swing takes. The exit door uses it too.")]
+        [SerializeField] private float innerDoorSwingSeconds = 0.7f;
+
+        [Header("Exit door")]
+        [Tooltip("Art set key of a door hung in the doorway of the exit (L4's door at row 0, " +
+                 "column 2). It swings open when the room is done and shuts again if an undo " +
+                 "undoes that. Empty: no door.")]
+        [SerializeField] private string exitDoor = "";
+        [Tooltip("How far the doorway is from the middle of the exit cell, towards the outside, in " +
+                 "cells. 0.5 is the edge of the grid; some room models have their wall further out.")]
+        [SerializeField] private float exitDoorDistance = 0.5f;
+        [Tooltip("How far it swings open, in degrees. Negative swings it the other way.")]
+        [SerializeField] private float exitDoorOpenAngle = -100f;
+        [Tooltip("Names of objects inside the room model to switch off while the game runs: a door " +
+                 "the artist left shut in the doorway, now that the puzzle hangs its own there.")]
+        [SerializeField] private List<string> hideRoomObjects = new List<string>();
+
+        [Header("Spotlights on the mats")]
+        [Tooltip("A blinking spotlight over every mat a follower has to be put on (L3's dishes and " +
+                 "laundry). It goes out once its follower is there, and comes back on an undo.")]
+        [SerializeField] private bool matSpotlights = false;
+        [SerializeField] private Color matSpotColor = new Color(1.00f, 0.88f, 0.60f);
+        [SerializeField] private float matSpotIntensity = 40f;
+        [Tooltip("Height of the light above the mat, in cells.")]
+        [SerializeField] private float matSpotHeight = 2.2f;
+        [Tooltip("Width of the cone, in degrees.")]
+        [SerializeField] private float matSpotAngle = 32f;
+        [Tooltip("Blinks per second.")]
+        [SerializeField] private float matSpotBlinkSpeed = 1.2f;
+
         [Header("Props")]
         [Tooltip("Models put on cells for looks only, such as blocked cells the room model left " +
                  "empty. The rules never see them. Art set key, cell and a turn in degrees.")]
@@ -143,6 +180,13 @@ namespace ShiftHappens.Puzzles
                  "while Felicity stands on it, and light a line up while it slides. Off: the old " +
                  "yellow tiles.")]
         [SerializeField] private bool switchButtons = true;
+        [Tooltip("Art set keys of the artists' switch tile, up and pressed. Their arrow is turned " +
+                 "along the line the switch moves. If the art set has no such models the switch is " +
+                 "drawn from primitives, as before.")]
+        [SerializeField] private string switchModelOff = "switch_off";
+        [SerializeField] private string switchModelOn = "switch_on";
+        [Tooltip("Extra turn of the switch models, in degrees, if their arrow points the wrong way.")]
+        [SerializeField] private float switchModelYaw = 0f;
         [SerializeField] private Color switchPlateColor = new Color(0.62f, 0.48f, 0.28f);
         [SerializeField] private Color switchButtonColor = new Color(1.00f, 0.80f, 0.35f);
         [SerializeField] private Color switchArrowColor = new Color(0.24f, 0.18f, 0.12f);
@@ -222,6 +266,7 @@ namespace ShiftHappens.Puzzles
             public Material buttonMaterial;
             public GameObject preview;
             public Coroutine motion;
+            public GameObject modelOff, modelOn; // the artists' tile; null when drawn from primitives
         }
 
         // What makes a memory float: the model inside the object's holder (the
@@ -243,6 +288,18 @@ namespace ShiftHappens.Puzzles
         private Material exitOpenMaterial;  // its own, so the breathing touches nothing else
         private bool? exitReported;         // last state sent through ExitStateChanged, null = none yet
         private bool guardLetsBy;           // the door guard has stepped aside
+        private readonly List<Transform> innerDoorHinges = new List<Transform>();
+        private readonly List<MatSpot> matSpots = new List<MatSpot>();
+        private Transform exitDoorHinge;
+        private float exitDoorAngle, exitDoorTarget;
+
+        private class MatSpot
+        {
+            public Light light;
+            public int follower;   // object index of the follower this mat waits for
+            public Cell cell;
+        }
+        private float innerDoorAngle, innerDoorTarget; // all inner doors swing together, the rules open them together
         private Coroutine walkIn;           // the walk onto the start cell, or out of the room; null when idle
         private bool walking;               // the walk animation is currently on
         private float walkStopAt = -1f;     // when to turn it off, -1 = not scheduled
@@ -351,6 +408,8 @@ namespace ShiftHappens.Puzzles
             AnimateMemories();
             UpdateLineGlows();
             BreatheExit();
+            SwingDoors();
+            BlinkMatSpotlights();
             foreach (var clips in clipPlayers.Values) clips.Tick();
             guardClips?.Tick();
         }
@@ -375,6 +434,51 @@ namespace ShiftHappens.Puzzles
             holder.SetParent(root, false);
             holder.localPosition = CellToLocal(cell);
 
+            Vector3 d = LineDirection(line, def.dir);
+            var view = BuildSwitchModels(holder, d);
+            if (view == null) view = BuildSwitchShapes(holder, d);
+
+            // What she will move: the line, and the second one of a double switch.
+            view.preview = new GameObject($"Preview {cell.r},{cell.c}");
+            view.preview.transform.SetParent(root, false);
+            OutlineCells(view.preview.transform, line.cells, linePreviewColor, d);
+            if (!string.IsNullOrEmpty(def.line2) && level.lines.TryGetValue(def.line2, out LineDef second))
+                OutlineCells(view.preview.transform, second.cells, linePreviewColor, LineDirection(second, def.dir));
+            view.preview.SetActive(false);
+
+            switchViews[cell] = view;
+            return true;
+        }
+
+        // The artists' switch: one tile with an arrow, in an "up" and a
+        // "pressed" version. Both sit on the cell and only one shows at a
+        // time. Their arrow points along -X once imported, so the holder is
+        // turned until that lies along the line's direction. Null when the
+        // art set does not have the models.
+        private SwitchView BuildSwitchModels(Transform holder, Vector3 d)
+        {
+            if (art == null) return null;
+            var off = art.FindByKey(switchModelOff);
+            var on = art.FindByKey(switchModelOn);
+            if (off == null || off.model == null || on == null || on.model == null) return null;
+
+            var turned = new GameObject("Model").transform;
+            turned.SetParent(holder, false);
+            turned.localRotation = Quaternion.Euler(0f, Mathf.Atan2(d.z, -d.x) * Mathf.Rad2Deg + switchModelYaw, 0f);
+
+            var offHolder = new GameObject("Up").transform;
+            offHolder.SetParent(turned, false);
+            PlaceModel(off, offHolder);
+            var onHolder = new GameObject("Pressed").transform;
+            onHolder.SetParent(turned, false);
+            PlaceModel(on, onHolder);
+            onHolder.gameObject.SetActive(false);
+            return new SwitchView { modelOff = offHolder.gameObject, modelOn = onHolder.gameObject };
+        }
+
+        // The stand-in from before the art arrived: plate, button and arrow.
+        private SwitchView BuildSwitchShapes(Transform holder, Vector3 d)
+        {
             // A cylinder primitive is two units tall, hence the halved heights.
             var plate = Shape(PrimitiveType.Cylinder, "Plate", switchPlateColor, holder);
             plate.localScale = new Vector3(0.62f, 0.025f, 0.62f);
@@ -388,28 +492,16 @@ namespace ShiftHappens.Puzzles
             button.transform.localPosition = new Vector3(0f, 0.085f, 0f);
             SetColor(button, switchButtonColor); // its own material: it blinks alone
 
-            Vector3 d = LineDirection(line, def.dir);
             const float top = 0.055f; // just above the plate
             Bar(holder, d * 0.205f + Vector3.up * top, d, 0.13f, 0.035f, switchArrowColor);
             Chevron(holder, d * 0.29f + Vector3.up * top, d, 0.12f, 0.035f, switchArrowColor);
 
-            var view = new SwitchView
+            return new SwitchView
             {
                 button = button.transform,
                 buttonRestY = button.transform.localPosition.y,
                 buttonMaterial = button.GetComponent<Renderer>().sharedMaterial,
             };
-
-            // What she will move: the line, and the second one of a double switch.
-            view.preview = new GameObject($"Preview {cell.r},{cell.c}");
-            view.preview.transform.SetParent(root, false);
-            OutlineCells(view.preview.transform, line.cells, linePreviewColor, d);
-            if (!string.IsNullOrEmpty(def.line2) && level.lines.TryGetValue(def.line2, out LineDef second))
-                OutlineCells(view.preview.transform, second.cells, linePreviewColor, LineDirection(second, def.dir));
-            view.preview.SetActive(false);
-
-            switchViews[cell] = view;
-            return true;
         }
 
         // One hidden outline per line, switched on while that line slides,
@@ -480,15 +572,31 @@ namespace ShiftHappens.Puzzles
 
         private void ResetButton(SwitchView sw)
         {
+            ShowPressed(sw, false);
             if (sw.button == null) return;
             var p = sw.button.localPosition;
             sw.button.localPosition = new Vector3(p.x, sw.buttonRestY, p.z);
             sw.buttonMaterial.color = switchButtonColor;
         }
 
+        private static void ShowPressed(SwitchView sw, bool pressed)
+        {
+            if (sw.modelOff == null) return;
+            sw.modelOff.SetActive(!pressed);
+            sw.modelOn.SetActive(pressed);
+        }
+
         // Down quickly, a short hold, back up a little slower.
         private IEnumerator PressButton(SwitchView sw)
         {
+            if (sw.modelOff != null)
+            {
+                ShowPressed(sw, true);
+                yield return new WaitForSeconds(0.3f);
+                ShowPressed(sw, false);
+                sw.motion = null;
+                yield break;
+            }
             const float depth = 0.025f, down = 0.07f, hold = 0.06f, up = 0.14f;
             for (float t = 0f; t < down + hold + up && sw.button != null; t += Time.deltaTime)
             {
@@ -504,6 +612,14 @@ namespace ShiftHappens.Puzzles
         // Three short red blinks.
         private IEnumerator BlinkButton(SwitchView sw)
         {
+            // The models cannot turn red; a blocked press flickers instead.
+            for (int i = 0; i < 3 && sw.modelOff != null; i++)
+            {
+                ShowPressed(sw, true);
+                yield return new WaitForSeconds(0.07f);
+                ShowPressed(sw, false);
+                yield return new WaitForSeconds(0.07f);
+            }
             for (int i = 0; i < 3 && sw.button != null; i++)
             {
                 sw.buttonMaterial.color = switchBlockedColor;
@@ -699,6 +815,141 @@ namespace ShiftHappens.Puzzles
             if (animator == null) animator = guard.GetChild(0).gameObject.AddComponent<Animator>();
             animator.applyRootMotion = false;
             guardClips = new ClipPlayer(animator, entry);
+        }
+
+        // ------------------------------------------------------------ inner doors
+        // A door cell that is not the way out is a door inside the room. It
+        // stands across the cell along the wall it belongs to: the blocked
+        // cells on either side say which way that wall runs. The leaf hangs
+        // on a hinge at one edge, so opening is a turn of the hinge only.
+        // False when there is no door model, so the caller draws the tile.
+        private bool BuildInnerDoor(LevelData level, Cell cell)
+        {
+            if (string.IsNullOrEmpty(innerDoor) || art == null) return false;
+            var entry = art.FindByKey(innerDoor);
+            if (entry == null || entry.model == null) return false;
+
+            var holder = new GameObject($"Door {cell.r},{cell.c}").transform;
+            holder.SetParent(root, false);
+            holder.localPosition = CellToLocal(cell);
+            // A wall running along the row (blocked cells left and right) needs
+            // the door across the columns; otherwise it is turned a quarter.
+            bool wallAlongRow = IsWall(level, new Cell(cell.r, cell.c - 1)) || IsWall(level, new Cell(cell.r, cell.c + 1));
+            holder.localRotation = Quaternion.Euler(0f, wallAlongRow ? 0f : 90f, 0f);
+
+            innerDoorHinges.Add(HangDoor(entry, holder));
+            return true;
+        }
+
+        // Puts the door model under the holder, wide along the holder's x, and
+        // hangs it on a hinge at its left edge. Returns the hinge; turning it
+        // about y opens the door.
+        private Transform HangDoor(PuzzleArtSet.Entry entry, Transform holder)
+        {
+            var leaf = new GameObject("Leaf").transform;
+            leaf.SetParent(holder, false);
+            PlaceModel(entry, leaf);
+            // The model may come wide along either axis.
+            if (TryLocalBounds(holder, leaf, out Bounds b) && b.size.z > b.size.x)
+            {
+                leaf.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                TryLocalBounds(holder, leaf, out b);
+            }
+            var hinge = new GameObject("Hinge").transform;
+            hinge.SetParent(holder, false);
+            hinge.localPosition = new Vector3(b.min.x, 0f, b.center.z);
+            leaf.SetParent(hinge, true);
+            return hinge;
+        }
+
+        // Only this Chapter's hierarchy is searched, and nothing is deleted:
+        // the objects are switched off for this run of the scene.
+        private void HideRoomObjects()
+        {
+            if (hideRoomObjects.Count == 0) return;
+            foreach (var t in transform.root.GetComponentsInChildren<Transform>(true))
+                if (hideRoomObjects.Contains(t.name)) t.gameObject.SetActive(false);
+        }
+
+        // The exit's own door stands in the doorway, out from the exit cell
+        // along the side of the grid the exit opens onto, across that side.
+        private void BuildExitDoor()
+        {
+            if (string.IsNullOrEmpty(exitDoor) || art == null || !engine.ExitCell.HasValue) return;
+            var entry = art.FindByKey(exitDoor);
+            if (entry == null || entry.model == null)
+            {
+                Debug.LogWarning($"Exit door '{exitDoor}' has no model in the art set.", this);
+                return;
+            }
+            Cell exit = engine.ExitCell.Value;
+            Vector3 outward = OutwardFrom(exit);
+            if (outward == Vector3.zero) return;
+
+            var holder = new GameObject("Exit door").transform;
+            holder.SetParent(root, false);
+            holder.localPosition = CellToLocal(exit) + outward * exitDoorDistance;
+            // A row edge (outward along z) has its wall along x: no turn needed.
+            holder.localRotation = Quaternion.Euler(0f, Mathf.Abs(outward.z) > 0.5f ? 0f : 90f, 0f);
+            exitDoorHinge = HangDoor(entry, holder);
+        }
+
+        private static bool IsWall(LevelData level, Cell c) =>
+            c.r >= 0 && c.r < LevelData.Rows && c.c >= 0 && c.c < LevelData.Cols && level.TerrainAt(c) == '#';
+
+        private void SwingDoors()
+        {
+            if (innerDoorHinges.Count == 0 && exitDoorHinge == null) return;
+            float speed = Mathf.Abs(innerDoorOpenAngle) / Mathf.Max(0.01f, innerDoorSwingSeconds);
+            innerDoorAngle = Mathf.MoveTowards(innerDoorAngle, innerDoorTarget, speed * Time.deltaTime);
+            foreach (var hinge in innerDoorHinges)
+                if (hinge != null) hinge.localRotation = Quaternion.Euler(0f, innerDoorAngle, 0f);
+            if (exitDoorHinge != null)
+            {
+                float exitSpeed = Mathf.Abs(exitDoorOpenAngle) / Mathf.Max(0.01f, innerDoorSwingSeconds);
+                exitDoorAngle = Mathf.MoveTowards(exitDoorAngle, exitDoorTarget, exitSpeed * Time.deltaTime);
+                exitDoorHinge.localRotation = Quaternion.Euler(0f, exitDoorAngle, 0f);
+            }
+        }
+
+        // ------------------------------------------------------------ mat spotlights
+        // The mats are where the followers end up after a brush stroke. A
+        // light blinking over each one tells the player where things belong
+        // without any text; it goes out the moment its follower is there.
+        private void BuildMatSpotlights(LevelData level)
+        {
+            if (!matSpotlights) return;
+            foreach (var kv in level.rules.mats)
+            {
+                int follower = level.objects.FindIndex(o => o.id == kv.Key);
+                if (follower < 0) continue;
+
+                var holder = new GameObject($"Mat light {kv.Key}");
+                holder.transform.SetParent(root, false);
+                holder.transform.localPosition = CellToLocal(kv.Value, matSpotHeight);
+                holder.transform.rotation = Quaternion.LookRotation(Vector3.down, root.forward);
+
+                var light = holder.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.color = matSpotColor;
+                light.intensity = matSpotIntensity;
+                light.spotAngle = matSpotAngle;
+                light.innerSpotAngle = matSpotAngle * 0.5f;
+                // Range is in world metres; the grid's scale does not reach it.
+                light.range = matSpotHeight * root.lossyScale.y * 1.6f;
+                light.shadows = LightShadows.None;
+                matSpots.Add(new MatSpot { light = light, follower = follower, cell = kv.Value });
+            }
+        }
+
+        // A soft blink rather than an on/off flicker: it draws the eye without
+        // looking like a broken bulb. It never quite reaches zero.
+        private void BlinkMatSpotlights()
+        {
+            if (matSpots.Count == 0) return;
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * matSpotBlinkSpeed * 2f * Mathf.PI);
+            float intensity = matSpotIntensity * Mathf.Lerp(0.08f, 1f, wave);
+            foreach (var spot in matSpots) spot.light.intensity = intensity;
         }
 
         // Set dressing. A blocked cell is a wall to the rules whatever stands
@@ -963,6 +1214,7 @@ namespace ShiftHappens.Puzzles
                     // The exit cell gets an outline instead of a filled tile (BuildGoalMarkers).
                     if (engine.ExitCell.HasValue && engine.ExitCell.Value == new Cell(r, c)) continue;
                     if (t == 'S' && switchButtons && BuildSwitch(level, new Cell(r, c))) continue;
+                    if (t == 'D' && BuildInnerDoor(level, new Cell(r, c))) continue;
                     var tile = Cube($"Tile {r},{c}", TerrainColor(t));
                     // Everything here is thin on purpose: a room model sits under
                     // the grid, and tall blocks would poke through its furniture.
@@ -975,6 +1227,9 @@ namespace ShiftHappens.Puzzles
             if (switchButtons) BuildLineGlows(level);
             BuildDoorGuard();
             BuildCellProps();
+            BuildMatSpotlights(level);
+            BuildExitDoor();
+            HideRoomObjects();
             PaintOverModelMaterial();
 
             for (int i = 0; i < level.objects.Count; i++)
@@ -992,10 +1247,24 @@ namespace ShiftHappens.Puzzles
                     // The sheet is a plain pale box around the object. It belongs
                     // to the object, so it slides with it, and ShowInstant only
                     // switches it on and off.
-                    var sheet = Cube($"{o.id} sheet", new Color(0.93f, 0.91f, 0.86f));
-                    sheet.transform.SetParent(go.transform, false);
-                    sheet.transform.localPosition = new Vector3(0f, height * 0.5f + 0.02f, 0f);
-                    sheet.transform.localScale = new Vector3(0.86f, height + 0.06f, 0.86f);
+                    // Where the artists made the covered version of a thing
+                    // (key "<kind>_covered", e.g. the lamp under its dust
+                    // sheet), that model is the sheet instead of the box.
+                    var draped = art != null ? art.FindByKey(o.kind + "_covered") : null;
+                    GameObject sheet;
+                    if (draped != null && draped.model != null)
+                    {
+                        sheet = new GameObject($"{o.id} sheet");
+                        sheet.transform.SetParent(go.transform, false);
+                        PlaceModel(draped, sheet.transform);
+                    }
+                    else
+                    {
+                        sheet = Cube($"{o.id} sheet", new Color(0.93f, 0.91f, 0.86f));
+                        sheet.transform.SetParent(go.transform, false);
+                        sheet.transform.localPosition = new Vector3(0f, height * 0.5f + 0.02f, 0f);
+                        sheet.transform.localScale = new Vector3(0.86f, height + 0.06f, 0.86f);
+                    }
                     sheets[i] = sheet;
                 }
                 if (o.kind == ObjectKinds.Frame)
@@ -1015,7 +1284,19 @@ namespace ShiftHappens.Puzzles
         // after building, after undo or restart, and at the end of every step.
         public void ShowInstant(PuzzleState state)
         {
+            bool firstLook = shown == null;
             shown = state;
+            innerDoorTarget = engine.DoorOpen(state) ? innerDoorOpenAngle : 0f;
+            foreach (var spot in matSpots)
+                spot.light.gameObject.SetActive(engine.Find(state, spot.follower) != spot.cell);
+            exitDoorTarget = engine.ExitCell.HasValue && engine.GoalReady(state) ? exitDoorOpenAngle : 0f;
+            if (firstLook)
+            {
+                // No swing while the room appears: the doors start the way the state says.
+                innerDoorAngle = innerDoorTarget;
+                exitDoorAngle = exitDoorTarget;
+                SwingDoors();
+            }
             foreach (var kv in objectViews)
             {
                 Cell cell = engine.Find(state, kv.Key);
@@ -1473,6 +1754,9 @@ namespace ShiftHappens.Puzzles
             lineGlowUntil.Clear();
             previewing = null;
             exitReported = null;
+            innerDoorHinges.Clear();
+            exitDoorHinge = null;
+            matSpots.Clear();
             guardLetsBy = false;
         }
     }

@@ -169,6 +169,11 @@ MonoBehaviour:
   chapter: {fileID: 1830596904}
   puzzle: {fileID: 83332751}
   view: {fileID: 83332752}
+  walkInByHand: 0
+  startCellReach: 0.35
+  walkInArea: []
+  walkInHalfWidth: 0.45
+  walkInBodyRadius: 0.15
   completeChapterOnSolve: 0
   completeDelay: 1
   stepOutCells: 1
@@ -222,11 +227,51 @@ MonoBehaviour:
   drawFloor: 0
   drawBlockedCells: 0
   showExitTile: 0
+  exitClosedColor: {r: 0.62, g: 0.6, b: 0.63, a: 1}
+  exitOpenColor: {r: 0.25, g: 0.72, b: 0.36, a: 1}
+  exitBreathSpeed: 0.5
   hideObstaclesOnModelFurniture: 1
+  modelFurnitureCells: 050000000f000000230000002d0000002f000000
   windowSpotLight: 1
   windowLightSource: {x: -1.6, y: 2.4, z: 0}
+  windowLightColor: {r: 1, g: 0.9, b: 0.68, a: 1}
   windowLightIntensity: 60
-  modelFurnitureCells: 050000000f000000230000002d0000002f000000
+  windowLightSpread: 6
+  memoryHover: 0.25
+  memoryBob: 0.06
+  memoryBobSpeed: 0.8
+  memorySpin: 45
+  memoryGlow: 0
+  memoryGlowColor: {r: 1, g: 0.82, b: 0.45, a: 1}
+  memoryGlowIntensity: 0.35
+  memoryGlowRange: 0.6
+  doorGuard: 
+  doorGuardDistance: 0.8
+  doorGuardStepAside: 0.9
+  doorGuardStepSeconds: 0.6
+  innerDoor: 
+  innerDoorOpenAngle: 100
+  innerDoorSwingSeconds: 0.7
+  exitDoor: 
+  exitDoorDistance: 0.5
+  exitDoorOpenAngle: -100
+  hideRoomObjects: []
+  matSpotlights: 0
+  matSpotColor: {r: 1, g: 0.88, b: 0.6, a: 1}
+  matSpotIntensity: 40
+  matSpotHeight: 2.2
+  matSpotAngle: 32
+  matSpotBlinkSpeed: 1.2
+  cellProps: []
+  paintOverModelMaterial: 
+  paintOverWith: 
+  switchButtons: 1
+  switchPlateColor: {r: 0.62, g: 0.48, b: 0.28, a: 1}
+  switchButtonColor: {r: 1, g: 0.8, b: 0.35, a: 1}
+  switchArrowColor: {r: 0.24, g: 0.18, b: 0.12, a: 1}
+  switchBlockedColor: {r: 0.9, g: 0.2, b: 0.18, a: 1}
+  linePreviewColor: {r: 1, g: 0.86, b: 0.5, a: 1}
+  lineShiftColor: {r: 1, g: 0.97, b: 0.86, a: 1}
   moveSeconds: 0.18
   avatarSpeed: 5
   turnSpeed: 1080

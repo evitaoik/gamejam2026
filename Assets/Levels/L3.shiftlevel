@@ -21,9 +21,9 @@
   ],
   "legend": {
     "1": {"id": "memory1", "kind": "memory", "label": "Memory", "memory": true},
-    "2": {"id": "follower1", "kind": "follower", "label": "Dirty dishes"},
-    "3": {"id": "follower2", "kind": "follower", "label": "Laundry basket"},
-    "f": "furniture",
+    "2": {"id": "follower1", "kind": "follower", "label": "Dirty dishes", "look": "dishes"},
+    "3": {"id": "follower2", "kind": "follower", "label": "Laundry basket", "look": "laundry"},
+    "f": {"kind": "furniture", "look": "armchair"},
     "k": "canvas"
   },
   "lines": [
