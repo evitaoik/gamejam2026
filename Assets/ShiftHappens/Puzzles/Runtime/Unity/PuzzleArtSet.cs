@@ -32,6 +32,7 @@ namespace ShiftHappens.Puzzles
     [CreateAssetMenu(fileName = "PuzzleArtSet", menuName = "Shift Happens/Puzzle Art Set")]
     public sealed class PuzzleArtSet : ScriptableObject
     {
+        // One model and how to stand it on a cell.
         [Serializable]
         public sealed class Entry
         {

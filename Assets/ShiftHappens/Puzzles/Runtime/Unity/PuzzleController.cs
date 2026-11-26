@@ -116,6 +116,8 @@ namespace ShiftHappens.Puzzles
             View.Build(engine, Session.Current);
         }
 
+        // One action per frame at most, and none while the view is still showing
+        // the previous one.
         private void Update()
         {
             // Runs even while an animation plays, so a change of direction in
@@ -344,6 +346,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 
+        // The same question for the legacy Input Manager.
         private static bool Held(Cmd k)
         {
             switch (k)

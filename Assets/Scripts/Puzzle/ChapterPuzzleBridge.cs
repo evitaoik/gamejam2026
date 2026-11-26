@@ -16,13 +16,14 @@ using ShiftHappens.Puzzles;
  *      She is in Puzzle mode at that point and stays in it for the whole puzzle.
  *      The bridge turns her CharacterController off and hands her transform to
  *      the view. She walks onto the start cell and the puzzle keys go on.
- *      With walkInByHand the player walks her from the door to the start
- *      cell with the hallway controls, and the grid takes over there.
+ *      With walkInByHand the player walks her from the door onto the start
+ *      cell with the hallway controls, and the grid takes over there; she
+ *      never walks into the room on her own.
  *   3. While the puzzle runs, the view moves her one cell at a time. The bridge
  *      only forwards "walking / not walking" to her animator and plays sounds.
  *   4. PuzzleController raises Solved; she is standing on the exit cell.
- *      The bridge walks her one step out of the room, closes the room behind
- *      her with invisible walls on all four sides and gives her back in
+ *      The bridge walks her out of the room, past its door, shuts the door,
+ *      closes the room behind her with invisible walls and gives her back in
  *      hallway mode. A solved room never takes her back onto the grid. From
  *      there the player walks her to the Chapter's complete trigger, the same
  *      way every Chapter ends.
@@ -48,8 +49,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [Tooltip("On: she keeps her hallway walk when she comes through the door, and the player walks " +
              "her in. The grid takes her over once she stands on the start cell. Off: she is walked " +
              "from the door to the start cell on her own.")]
-    [SerializeField] private bool walkInByHand = false;
-    [Tooltip("How close to the middle of the start cell she has to come, in cells, before the grid takes her.")]
+    [SerializeField] private bool walkInByHand = true;
+    [Tooltip("How close to the middle of the start cell she has to come, in cells, along its row or its column, before the grid takes her.")]
     [SerializeField] private float startCellReach = 0.35f;
     [Tooltip("Floor of the room outside the puzzle grid that she may walk on before the grid " +
              "takes her, as cells (x = row, y = column; rows past the last one and negative " +
@@ -74,6 +75,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [Tooltip("Once she is out, close the room with invisible walls on all four sides, so she " +
              "cannot walk back into it, not even round the side of the exit.")]
     [SerializeField] private bool closeRoomBehindHer = true;
+    [Tooltip("How far past the exit's own door she is walked, in cells, when the room has one. " +
+             "Enough for her to stand clear of it once it has shut.")]
+    [SerializeField] private float clearOfDoorCells = 0.4f;
 
     [Header("Debugging")]
     [Tooltip("Write every event below to the Console as it is raised. Editor only; a build never logs them.")]
@@ -111,6 +115,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private Vector2 walkInFrom;                         // where she stood when she came in, in grid units
     private Vector2 lastGoodSpot;                       // her last place on the walk-in floor, in grid units
     private bool exitOpen;                              // the view's last word on the exit
+    private bool doorSoundPlayed;                       // the door was heard for the current opening
+    private const string TutorialLevelId = "L0";
 
     // The fields are filled by the setup menu; the lookups only cover a
     // Puzzle object that was put together by hand.
@@ -125,6 +131,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (puzzle != null) puzzle.InputEnabled = false;
     }
 
+    // Subscriptions live between OnEnable and OnDisable, so a Chapter that is
+    // switched off and on again does not end up listening twice.
     private void OnEnable()
     {
         if (chapter == null || puzzle == null || view == null)
@@ -158,6 +166,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (playing) ReleasePlayer();
     }
 
+    // Chapter's signal that she has reached the room. From here to ReleasePlayer
+    // the bridge is responsible for her.
     private void HandlePlayerEnteredPuzzle(Chapter enteredChapter)
     {
         // A solved room is finished. If she reaches the entry trigger again
@@ -211,9 +221,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
 
     // While she walks in by hand she has the hallway walk, which knows nothing
     // of the room: no gravity and no walls of its own. So she is kept on the
-    // room's floor here: the cells of walkInArea and the grid itself (the
-    // grid takes her the moment she steps on it). A step that would leave the
-    // floor is taken back. Runs after PlayerController has moved her for
+    // room's floor here: the cells of walkInArea and the start cell of the
+    // grid. A step that would leave that floor is taken back. Runs after PlayerController has moved her for
     // this frame.
     private void LateUpdate()
     {
@@ -260,11 +269,14 @@ public class ChapterPuzzleBridge : MonoBehaviour
             && IsWalkInCell(at + new Vector2(0f, r)) && IsWalkInCell(at - new Vector2(0f, r));
     }
 
+    // The cell a point falls in is the nearest whole row and column. Of the
+    // grid only the start cell is open to her: that is where the puzzle
+    // begins, and she has to be walked onto it.
     private bool IsWalkInCell(Vector2 at)
     {
         var cell = new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y));
-        bool onGrid = cell.x >= 0 && cell.x < LevelData.Rows && cell.y >= 0 && cell.y < LevelData.Cols;
-        return onGrid || walkInArea.Contains(cell);
+        Cell start = puzzle.Level.player;
+        return (cell.x == start.r && cell.y == start.c) || walkInArea.Contains(cell);
     }
 
     // Without an area: the straight way from where she came in to the start
@@ -280,18 +292,25 @@ public class ChapterPuzzleBridge : MonoBehaviour
         return off.magnitude <= walkInHalfWidth ? at : onPath + off.normalized * walkInHalfWidth;
     }
 
-    // The grid takes her on the start cell, or on the first step she puts
-    // anywhere on the grid. Free walking must never go on inside the room:
-    // the hallway walk knows nothing of the room's walls or its switches.
-    // The start cell sits right inside the door, so taking her early only
-    // means the short walk onto it is done for her.
+    // The grid takes her once the player has walked her onto the start cell:
+    // inside it, and within reach of its middle along the row or the column.
+    // Asking for both would leave her stuck beside the middle when she comes
+    // in a little off line. All that is left for the view is to centre her on
+    // the cell, so she is never seen walking into the room on her own.
+    //
+    // The second test is a safety net. LateUpdate keeps her off every other
+    // cell of the grid, but should she end up on one anyway she is taken at
+    // once: free walking must never go on inside the room, where the hallway
+    // walk knows nothing of the walls or the switches.
     private bool ReachedTheGrid()
     {
         Cell start = puzzle.Level.player;
         Vector2 at = view.WorldToGrid(player.transform.position); // x is the row, y the column
-        bool onStart = Mathf.Abs(at.x - start.r) <= startCellReach && Mathf.Abs(at.y - start.c) <= startCellReach;
+        float offRow = Mathf.Abs(at.x - start.r), offCol = Mathf.Abs(at.y - start.c);
+        bool onStart = Mathf.Max(offRow, offCol) <= 0.5f && Mathf.Min(offRow, offCol) <= startCellReach;
         bool onGrid = at.x > -0.5f && at.x < LevelData.Rows - 0.5f && at.y > -0.5f && at.y < LevelData.Cols - 0.5f;
-        return onStart || onGrid;
+        bool onAnotherCell = onGrid && (offRow > 0.5f || offCol > 0.5f);
+        return onStart || onAnotherCell;
     }
 
     // From here on the grid moves her and the player's keys go to the puzzle.
@@ -326,9 +345,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
         solved = true;
         puzzle.InputEnabled = false;
 
-        AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
+        // Rooms whose exit opened during the puzzle have already played the
+        // door there; a room that was open from the start plays it now.
+        if (!doorSoundPlayed) PlayDoorSound();
 
-        StartCoroutine(PlayDialogueAfterDelay(3f));
+        // The line Felicity says on her way out belongs to the tutorial room.
+        if (levelId == TutorialLevelId) StartCoroutine(PlayDialogueAfterDelay(3f));
 
         PuzzleSolved?.Invoke(levelId, memoryFound);
 
@@ -338,11 +360,20 @@ public class ChapterPuzzleBridge : MonoBehaviour
         StartCoroutine(FinishAfterDelay());
     }
 
+    // The audio team wanted the line a moment after the door, not on top of it.
     private IEnumerator PlayDialogueAfterDelay(float delay)
     {
         yield return new WaitForSeconds(delay);
 
-        AudioManager.Instance.PlayDialogue(DialogueID.TutorialExitingLine);
+        // A Chapter scene opened on its own for testing has no AudioManager.
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayDialogue(DialogueID.TutorialExitingLine);
+    }
+
+    // One place for the door sound, so it can never play twice for one opening.
+    private void PlayDoorSound()
+    {
+        doorSoundPlayed = true;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
     }
 
     // Runs once per solve: pause, step out through the exit, close the room,
@@ -369,7 +400,11 @@ public class ChapterPuzzleBridge : MonoBehaviour
             view.WalkAvatarTo(exit.Value.r + outward.r * cells, exit.Value.c + outward.c * cells, () => arrived = true);
             while (!arrived) yield return null;
 
-            if (closeRoomBehindHer) CloseRoom();
+            if (closeRoomBehindHer)
+            {
+                CloseRoom(exit.Value, outward, cells);
+                view.ShutExitDoor();
+            }
         }
 
         ReleasePlayer();
@@ -407,6 +442,13 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private float StepOutDistance(Cell exit, Cell outward)
     {
         float cells = stepOutCells;
+
+        // Some rooms have their door a cell or more out from the grid (the
+        // Atelier has a strip of floor between the two). Stopping short of it
+        // would hand her back while she is still inside the room.
+        if (view.ExitDoorDistance > 0f)
+            cells = Mathf.Max(cells, view.ExitDoorDistance + clearOfDoorCells);
+
         foreach (var trigger in chapter.GetComponentsInChildren<HallwayStartTrigger>(true))
         {
             var area = trigger.GetComponent<Collider>();
@@ -431,7 +473,11 @@ public class ChapterPuzzleBridge : MonoBehaviour
     // over the outer half of the outer cells: she has been walked a full cell
     // past the exit, so her capsule is clear of them, and nobody walks on the
     // grid any more.
-    private void CloseRoom()
+    //
+    // A fifth wall goes up right behind her, across the doorway. The grid's
+    // own wall on that side stands half a cell further in, which left the
+    // doorway itself, and any floor between the grid and the door, open to her.
+    private void CloseRoom(Cell exit, Cell outward, float walkedOut)
     {
         if (roomWalls != null) return;
 
@@ -448,8 +494,29 @@ public class ChapterPuzzleBridge : MonoBehaviour
         AddWall(new Vector3(midX, height * 0.5f, front + thickness * 0.5f), new Vector3(width, height, thickness));
         AddWall(new Vector3(left + thickness * 0.5f, height * 0.5f, midZ), new Vector3(thickness, height, depth));
         AddWall(new Vector3(right - thickness * 0.5f, height * 0.5f, midZ), new Vector3(thickness, height, depth));
+
+        // Its outer face stops a little short of her capsule (radius plus
+        // skin is about 0.3 of a cell), so it can never be built on top of her.
+        const float behindHer = 0.45f, doorWall = 0.2f, pastTheSides = 3f;
+        float face = walkedOut - behindHer;
+        if (face <= 0.5f) return; // she was not walked past the edge of the grid
+
+        // Grid to local: a column is x, a row is -z.
+        float middle = face - doorWall * 0.5f;
+        var centre = new Vector3(exit.c + outward.c * middle, height * 0.5f, -(exit.r + outward.r * middle));
+        if (outward.r != 0)
+        {
+            centre.x = midX;
+            AddWall(centre, new Vector3(width + pastTheSides * 2f, height, doorWall));
+        }
+        else
+        {
+            centre.z = midZ;
+            AddWall(centre, new Vector3(doorWall, height, depth + pastTheSides * 2f));
+        }
     }
 
+    // One invisible box of the closed room, in the grid's own space.
     private void AddWall(Vector3 centre, Vector3 size)
     {
         var wall = roomWalls.AddComponent<BoxCollider>();
@@ -539,6 +606,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         return index != -1 && level.objects[index].kind == spot.kind && !state.covered.Contains(index);
     }
 
+    // The view reports every refused action; only a refused switch is news.
     private void HandleBlocked(char action)
     {
         // A rejected press counts as a blocked switch only when she really is
@@ -560,9 +628,16 @@ public class ChapterPuzzleBridge : MonoBehaviour
     {
         bool wasOpen = exitOpen;
         exitOpen = open;
-        if (open && !wasOpen && playing) RaiseExitOpened();
+        if (open && !wasOpen && playing)
+        {
+            RaiseExitOpened();
+            PlayDoorSound(); // the moment the door is seen to open
+        }
+        // An undo shut it again: the next opening is heard again.
+        if (!open) doorSoundPlayed = false;
     }
 
+    // Both callers (entering an open room, and the exit opening) come through here.
     private void RaiseExitOpened()
     {
         ExitOpened?.Invoke();

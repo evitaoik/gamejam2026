@@ -68,6 +68,9 @@ public static class PuzzleChapterSetupMenu
         (ObjectKinds.Follower,  null, 0.60f, 0f),
     };
 
+    // Makes the art set if it is missing and adds a line for every kind in
+    // KnownArt that it does not have yet. Lines that exist are never touched,
+    // so models and numbers set by hand in the Inspector survive a re-run.
     [MenuItem("Shift Happens/Create or Update Puzzle Art Set")]
     public static PuzzleArtSet CreateOrUpdateArtSet()
     {
@@ -150,6 +153,9 @@ public static class PuzzleChapterSetupMenu
         return found;
     }
 
+    // Puts a Puzzle object (view, controller, gizmo, bridge) into the open
+    // Chapter, fitted on its room model and wired to the Chapter. Safe to
+    // run again: a Chapter that already has a puzzle is left as it is.
     [MenuItem("Shift Happens/Add Puzzle To Selected Chapter")]
     public static void AddPuzzleToSelectedChapter()
     {
@@ -240,6 +246,8 @@ public static class PuzzleChapterSetupMenu
     // with the hallway the same way level2 does.
     private static readonly Vector3 RoomInSection = new Vector3(62.5f, 9.96f, 10.68f);
 
+    // For Chapters the level designers have not reached yet: drops the room
+    // model level<N>.fbx into the puzzle section.
     [MenuItem("Shift Happens/Add Room Model To Selected Chapter")]
     public static void AddRoomModelToSelectedChapter()
     {
@@ -278,6 +286,9 @@ public static class PuzzleChapterSetupMenu
                   "Add Puzzle To Selected Chapter will now fit the grid onto it.", room);
     }
 
+    // Re-reads every Chapter's room model and stores which cells its furniture
+    // covers. Run it after an artist updates a room. It opens and saves each
+    // Chapter scene in turn and then restores the scenes that were open.
     [MenuItem("Shift Happens/Find Furniture In Room Models")]
     public static void FindFurnitureInAllChapters()
     {

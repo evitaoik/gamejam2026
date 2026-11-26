@@ -17,7 +17,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: 43f57350423f4518bce376706c7b9862, type: 3}
     footprint: 0.8
     maxHeight: 1.1
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -94,7 +94,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: c72183658455416796b96eee17996ecc, type: 3}
     footprint: 0.8
     maxHeight: 1.2
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -105,7 +105,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: 7af2ce36f56c46b8812030b1ee4013ed, type: 3}
     footprint: 0.8
     maxHeight: 0
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -171,7 +171,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: c72183658455416796b96eee17996ecc, type: 3}
     footprint: 0.8
     maxHeight: 1.2
-    yaw: 180
+    yaw: 0
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -204,7 +204,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: cf62f92c68534b32b5c14bb803557739, type: 3}
     footprint: 0.55
     maxHeight: 0.4
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 1
     idle: {fileID: 0}
@@ -215,7 +215,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: e4cab53b4aa5472ab19d2dc7b437c409, type: 3}
     footprint: 0.6
     maxHeight: 0.4
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 1
     idle: {fileID: 0}
@@ -248,7 +248,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: acbfb96b79d14fb4998993c199174a34, type: 3}
     footprint: 0.7
     maxHeight: 0
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -292,7 +292,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: 041596c74dd04a81ba4fa8a72cbc8bcd, type: 3}
     footprint: 0.5
     maxHeight: 0
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -358,7 +358,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: 2500afef38614916b00d0243c2a3cea4, type: 3}
     footprint: 0.8
     maxHeight: 0
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -369,7 +369,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: 3b0b6f0f05ef46889ed9b4fe8d78744e, type: 3}
     footprint: 0.8
     maxHeight: 0
-    yaw: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -380,7 +380,7 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: 252f778afcda4aec9c1053ceccf32828, type: 3}
     footprint: 0.95
     maxHeight: 0
-    yaw: 0
+    yaw: 180
     keepImportedSize: 0
     floatLikeMemory: 0
     idle: {fileID: 0}
@@ -391,7 +391,205 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: 6f9348a906434abd823be7a80b09fbbc, type: 3}
     footprint: 0.8
     maxHeight: 0
-    yaw: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: p1
+    model: {fileID: 919132149155446097, guid: 2899d24a20404430bf774ca4a40c7f54, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: p2
+    model: {fileID: 919132149155446097, guid: 6d39be8b34db4438a537bb64366b323a, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: p3
+    model: {fileID: 919132149155446097, guid: 37434be6eb614b69907794b182f7c3b1, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: pm
+    model: {fileID: 919132149155446097, guid: d0c580a4b006409989fa0d6bb2e72f8c, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame1
+    model: {fileID: 919132149155446097, guid: 8b13330f817948c7a05b13a969f276d5, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame1_full
+    model: {fileID: 919132149155446097, guid: 67b09364cab6499dbde61a892a7ea99e, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame2
+    model: {fileID: 919132149155446097, guid: 8ad8807eb2fc4c0eae83ba04505e2a69, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame2_full
+    model: {fileID: 919132149155446097, guid: 1c8aca4356fe460080c8ba6f1ba2d333, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame3
+    model: {fileID: 919132149155446097, guid: ad5627f3c95c475ab816b5d013ad9eea, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame3_full
+    model: {fileID: 919132149155446097, guid: f575550cde40486f863e4b153d8dee19, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame_hidden
+    model: {fileID: 919132149155446097, guid: dc4734705b6649f6993220f2d64771d0, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: frame_hidden_full
+    model: {fileID: 919132149155446097, guid: ff1a48b666a04345add2de6167924afe, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: pUniversity
+    model: {fileID: 919132149155446097, guid: 2899d24a20404430bf774ca4a40c7f54, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: pOffice
+    model: {fileID: 919132149155446097, guid: 6d39be8b34db4438a537bb64366b323a, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: pAtelier
+    model: {fileID: 919132149155446097, guid: 37434be6eb614b69907794b182f7c3b1, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: pGallery
+    model: {fileID: 919132149155446097, guid: d0c580a4b006409989fa0d6bb2e72f8c, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: pHome
+    model: {fileID: 919132149155446097, guid: 43f57350423f4518bce376706c7b9862, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 1
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: basket
+    model: {fileID: 919132149155446097, guid: 041596c74dd04a81ba4fa8a72cbc8bcd, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 180
     keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}

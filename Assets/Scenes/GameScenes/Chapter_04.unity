@@ -370,7 +370,7 @@ MonoBehaviour:
   chapter: {fileID: 3413405603100218939}
   puzzle: {fileID: 288124420}
   view: {fileID: 288124421}
-  walkInByHand: 0
+  walkInByHand: 1
   startCellReach: 0.35
   walkInArea: []
   walkInHalfWidth: 0.45
