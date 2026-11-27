@@ -47,7 +47,8 @@
   "rules": {
     "carry": true,
     "drop": true,
-    "hang_adjacent": true
+    "hang_adjacent": true,
+    "pick_adjacent": true
   },
-  "goal": {"type": "frames", "frames": {"frame1": "p1", "frame2": "p2", "frame3": "p3"}, "memory_frame": "frame_hidden"}
+  "goal": {"type": "frames", "frames": {"frame1": "p1", "frame2": "p2", "frame3": "p3"}, "memory_frame": "frame_hidden", "exit": [0, 4]}
 }
