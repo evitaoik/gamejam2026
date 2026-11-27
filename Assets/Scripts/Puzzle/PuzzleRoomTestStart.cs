@@ -92,7 +92,11 @@ public static class PuzzleRoomTestStart
             Application.logMessageReceived += Console;
         }
 
-        private void OnDisable() => Application.logMessageReceived -= Console;
+        private void OnDisable()
+        {
+            Application.logMessageReceived -= Console;
+            Time.timeScale = 1f;
+        }
 
         private void Console(string message, string stack, LogType type) =>
             File.AppendAllText(LogFile, $"{Time.time:0.00} {type}: {message}\n");
@@ -154,11 +158,24 @@ public static class PuzzleRoomTestStart
         // Four lines a second while something changes.
         private void Update()
         {
+            // F7 runs the game four times faster and back, to get through a
+            // solution played with F8 without waiting for it.
+#if ENABLE_INPUT_SYSTEM
+            bool fast = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.f7Key.wasPressedThisFrame;
+#else
+            bool fast = Input.GetKeyDown(KeyCode.F7);
+#endif
+            if (fast) Time.timeScale = Time.timeScale > 1.5f ? 1f : 4f;
+
             if (view == null || player == null || Time.time < nextLine) return;
             nextLine = Time.time + 0.25f;
             Vector2 at = view.WorldToGrid(player.transform.position);
             string cell = puzzle.Session != null ? $"{puzzle.Session.Current.player.r},{puzzle.Session.Current.player.c}" : "-";
-            string line = $"mode {player.CurrentMode} grid {at.x:0.00},{at.y:0.00} cell {cell} keys {(puzzle.InputEnabled ? "on" : "off")}";
+            // Where she is on screen, 0..1 from the bottom left: a camera that
+            // has lost her shows it at once.
+            var cam = Camera.main;
+            Vector3 vp = cam != null ? cam.WorldToViewportPoint(player.transform.position) : Vector3.zero;
+            string line = $"mode {player.CurrentMode} grid {at.x:0.00},{at.y:0.00} cell {cell} keys {(puzzle.InputEnabled ? "on" : "off")} screen {vp.x:0.00},{vp.y:0.00}";
             if (line == lastLine) return;
             lastLine = line;
             File.AppendAllText(LogFile, $"{Time.time:0.00} {line}\n");

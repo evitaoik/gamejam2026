@@ -108,6 +108,7 @@ namespace ShiftHappens.Puzzles
         public bool carry;                                              // Gallery: she carries paintings and hangs them
         public bool drop;                                               // Gallery (with carry): she can put a painting down on the floor
         public bool hangAdjacent;                                       // Gallery (with carry): the frame may be on any side of her, not only above
+        public bool deliverByHand;                                      // Living Room: a follower is left on its mat only when the trail brings it to the brush tile next to it
         public bool pickAdjacent;                                       // Gallery (with carry): a press picks up a painting lying next to her
     }
 

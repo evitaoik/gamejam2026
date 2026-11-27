@@ -301,6 +301,7 @@ namespace ShiftHappens.Puzzles
                 if (d.TryGetValue("drop", out var drop)) rules.drop = drop is bool db && db;
                 if (d.TryGetValue("hang_adjacent", out var hadj)) rules.hangAdjacent = hadj is bool hb && hb;
                 if (d.TryGetValue("pick_adjacent", out var padj)) rules.pickAdjacent = padj is bool pb && pb;
+                if (d.TryGetValue("deliver_by_hand", out var dbh)) rules.deliverByHand = dbh is bool db2 && db2;
                 if (rules.drop && !rules.carry)
                     throw Fail("rule \"drop\" needs the rule \"carry\" (she can only put down a painting she carries)");
                 if (rules.hangAdjacent && !rules.carry)
@@ -319,7 +320,7 @@ namespace ShiftHappens.Puzzles
             {
                 "responder", "on_collect", "followers", "mats", "mat_shift", "brushes",
                 "door_after_strokes", "window_col", "workers", "no_walk_rows", "stairs", "carry",
-                "drop", "hang_adjacent", "pick_adjacent",
+                "drop", "hang_adjacent", "pick_adjacent", "deliver_by_hand",
             };
 
             private GoalDef ReadGoal(Dictionary<string, object> d)

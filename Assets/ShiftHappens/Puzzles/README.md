@@ -83,6 +83,10 @@ step by step on 2,800 random games of the final levels (about 392,000 steps): ze
   under her (event `Drop`), pressing there again picks it up (event `Pickup`). Not on switches, doors,
   brushes or stairs, and not while followers trail behind her. A dropped painting moves with its line.
   On a switch the press still presses the switch; next to a frame it still hangs. Used by L5.
+* **`"deliver_by_hand": true`** (Living Room): a follower goes onto its mat only when the trail itself
+  brings it onto an unused brush tile right next to that mat; it then takes the one step onto the mat.
+  Without the rule the last follower jumps to its mat as soon as she steps on any brush. Used by L3.
+  Unity only for now, like `pick_adjacent`.
 * **`"pick_adjacent": true`** (needs `carry`): with empty hands, pressing picks up a painting lying on a
   cell next to her (above, below, left, right, tried in that order), so she need not walk onto it. Comes
   after hanging and `drop`. Walking onto a painting still picks it up. Used by L5. Unity only for now:

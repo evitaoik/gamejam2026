@@ -41,7 +41,8 @@
     "followers": ["follower1", "follower2"],
     "mats": {"follower1": [0, 9], "follower2": [5, 0]},
     "brushes": [[1, 9], [4, 0]],
-    "door_after_strokes": 2
+    "door_after_strokes": 2,
+    "deliver_by_hand": true
   },
   "goal": {"type": "reach", "cell": [0, 0]}
 }
