@@ -1464,7 +1464,6 @@ GameObject:
   m_Component:
   - component: {fileID: 598000534}
   - component: {fileID: 598000536}
-  - component: {fileID: 598000535}
   m_Layer: 5
   m_Name: LivesContainer
   m_TagString: Untagged
@@ -1494,23 +1493,6 @@ RectTransform:
   m_AnchoredPosition: {x: -484, y: 272}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 1}
---- !u!114 &598000535
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 598000533}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a8fa91c9067aaa48bf508c8a76debd4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LivesUI
-  lifeImages:
-  - {fileID: 1340478071}
-  - {fileID: 869128850}
-  - {fileID: 772781522}
-  playerHealth: {fileID: 1176195501}
 --- !u!114 &598000536
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3247,7 +3229,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_04
+  firstChapterScene: Chapter_00
   menuSceneName: MainMenuScene
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
@@ -4059,6 +4041,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1884705541}
+  - component: {fileID: 1884705542}
   m_Layer: 5
   m_Name: GameHub
   m_TagString: Untagged
@@ -4086,6 +4069,25 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -1076, y: -562}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1884705542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1884705540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a8fa91c9067aaa48bf508c8a76debd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LivesUI
+  livesContainer: {fileID: 598000533}
+  playerController: {fileID: 1176195498}
+  lifeImages:
+  - {fileID: 1340478071}
+  - {fileID: 869128850}
+  - {fileID: 772781522}
+  playerHealth: {fileID: 1176195501}
 --- !u!1 &1913764121
 GameObject:
   m_ObjectHideFlags: 0
