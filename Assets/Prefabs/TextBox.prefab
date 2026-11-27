@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8432031456342866277}
   - component: {fileID: 8422957080092998854}
   m_Layer: 0
-  m_Name: Credits
+  m_Name: TextBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
