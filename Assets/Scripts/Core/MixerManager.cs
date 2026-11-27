@@ -10,22 +10,27 @@ public class MixerManager : MonoBehaviour
 
     public void SetMasterVolume(float sliderValue)
     {
-        mixer.SetFloat("MasterVolume", Mathf.Log10(sliderValue) * 20);
+        mixer.SetFloat("MasterVolume", sliderValue == 0 ? -80f : Mathf.Log10(sliderValue) * 20);
     }
 
     public void SetMusicVolume(float sliderValue)
     {
-        mixer.SetFloat("MusicVolume", Mathf.Log10(sliderValue) * 20);
+        mixer.SetFloat("MusicVolume", sliderValue == 0 ? -80f : Mathf.Log10(sliderValue) * 20);
     }
 
     public void SetSFXVolume(float sliderValue)
     {
-        mixer.SetFloat("SFXVolume", Mathf.Log10(sliderValue) * 20);
+        mixer.SetFloat("SFXVolume", sliderValue == 0 ? -80f : Mathf.Log10(sliderValue) * 20);
     }
 
     public void SetAmbienceVolume(float sliderValue)
     {
-        mixer.SetFloat("AmbienceVolume", Mathf.Log10(sliderValue) * 20);
+        mixer.SetFloat("AmbienceVolume", sliderValue == 0 ? -80f : Mathf.Log10(sliderValue) * 20);
+    }
+
+    public void SetDialogueVolume(float sliderValue)
+    {
+        mixer.SetFloat("DialogueVolume", sliderValue == 0 ? -80f : Mathf.Log10(sliderValue) * 20);
     }
 
     public void FadePuzzleFilter(float targetFrequency, float duration)

@@ -37,13 +37,47 @@ MonoBehaviour:
   - {fileID: 8300000, guid: cf0c3f770371d7d4ab5543f6bfcf754a, type: 3}
   - {fileID: 8300000, guid: 6d5390fba9290fa42a49e87b26e8ffc5, type: 3}
   - {fileID: 8300000, guid: fe0f669a268faa84889a3245ccc5f0e7, type: 3}
+  Kicks:
+  - {fileID: 8300000, guid: edda10ee4236c9d40bafdfca83d28dae, type: 3}
+  - {fileID: 8300000, guid: 85c1c2338b19eb243af58f1e3d04e05d, type: 3}
+  - {fileID: 8300000, guid: a6335eb9b808029459f41017437de0ba, type: 3}
   sfx:
   - id: 0
-    clip: {fileID: 8300000, guid: 7e308cd7d3bff114384504f502ec8d54, type: 3}
+    clip: {fileID: 8300000, guid: 686b1cdcf1685b347a5879a18be5b155, type: 3}
     volume: 1
   - id: 1
-    clip: {fileID: 8300000, guid: 35a97a2cab6d1ff428519258a30e01f8, type: 3}
+    clip: {fileID: 8300000, guid: 01e46dbe65db8c64793bd10ce2a06267, type: 3}
     volume: 1
-  - id: 2
-    clip: {fileID: 8300000, guid: b3407759e46e61b45939e10a82d17ef3, type: 3}
+  - id: 3
+    clip: {fileID: 8300000, guid: 097573af87e44014e8680ff52a794c89, type: 3}
+    volume: 1
+  - id: 4
+    clip: {fileID: 8300000, guid: 097573af87e44014e8680ff52a794c89, type: 3}
+    volume: 1
+  - id: 5
+    clip: {fileID: 8300000, guid: 741e2069eb16fe644b82146aa0d6481c, type: 3}
+    volume: 1
+  - id: 6
+    clip: {fileID: 8300000, guid: b2e1c0219a6d6964e8f0dfba25e1aec1, type: 3}
+    volume: 1
+  - id: 7
+    clip: {fileID: 8300000, guid: 9a3961a227b3b7b4798f0e269a65d363, type: 3}
+    volume: 1
+  - id: 8
+    clip: {fileID: 8300000, guid: 1eee4cc4e2734b042a9c214caaf06892, type: 3}
+    volume: 1
+  - id: 10
+    clip: {fileID: 8300000, guid: 838457ceb5e9a26449ec3e8e008e44ca, type: 3}
+    volume: 1
+  - id: 11
+    clip: {fileID: 8300000, guid: 955232dfe22bd9b4cb45fc0af53dc95e, type: 3}
+    volume: 1
+  - id: 12
+    clip: {fileID: 8300000, guid: 9529d3d90a891644e92180ab39097705, type: 3}
+    volume: 1
+  - id: 13
+    clip: {fileID: 8300000, guid: 6ce17b3ff66abdc45bc2b83330cce17b, type: 3}
+    volume: 1
+  - id: 14
+    clip: {fileID: 8300000, guid: 881db0f288d4f9d42aabb9b8b935464f, type: 3}
     volume: 1
