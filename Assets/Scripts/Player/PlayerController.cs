@@ -67,6 +67,7 @@ public class PlayerController : MonoBehaviour
         {
             playerAnimationController.ResetMovementAnimations(); // Επαναφέρει τις καταστάσεις animation του παίκτη
         }
+
     }
 
     public void ChangeMode(PlayerMode newMode)
