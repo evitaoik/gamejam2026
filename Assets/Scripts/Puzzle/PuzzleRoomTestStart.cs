@@ -132,17 +132,24 @@ public static class PuzzleRoomTestStart
                 yield return null;
             yield return new WaitForSeconds(0.3f);
 
-            // At the end of the hallway: a step outside the entry trigger,
-            // square in front of the start cell. The trigger tells which side
-            // of the grid the door is on; the hallway of every room ends in
-            // line with its start cell.
-            Vector2 trigger = view.WorldToGrid(entry.GetComponent<Collider>().bounds.center);
+            // At the end of the hallway: a step outside the entry trigger, on
+            // the side away from the start cell. The trigger is a thin slab
+            // across the way in, so its thin side tells which way she walks
+            // through it: along the rows (a door below or above the grid) or
+            // along the columns (a door at the side, as in the Office).
+            // Where the trigger is in line with the start cell she starts in
+            // line with it too.
+            Collider gate = entry.GetComponent<Collider>();
+            Vector2 trigger = view.WorldToGrid(gate.bounds.center);
             Vector2 start = new Vector2(puzzle.Level.player.r, puzzle.Level.player.c);
+            bool alongRows = gate.bounds.size.z <= gate.bounds.size.x; // rows run along world z
             Vector2 spot;
-            if (trigger.x > LevelData.Rows - 1) spot = new Vector2(trigger.x + 1.3f, start.y);
-            else if (trigger.x < 0f) spot = new Vector2(trigger.x - 1.3f, start.y);
-            else if (trigger.y < 0f) spot = new Vector2(start.x, trigger.y - 1.3f);
-            else spot = new Vector2(start.x, trigger.y + 1.3f);
+            if (alongRows)
+                spot = new Vector2(trigger.x + (trigger.x >= start.x ? 1.3f : -1.3f),
+                                   Mathf.Abs(trigger.y - start.y) <= 0.5f ? start.y : trigger.y);
+            else
+                spot = new Vector2(Mathf.Abs(trigger.x - start.x) <= 0.5f ? start.x : trigger.x,
+                                   trigger.y + (trigger.y >= start.y ? 1.3f : -1.3f));
 
             var body = player.GetComponent<CharacterController>();
             if (body != null) body.enabled = false;

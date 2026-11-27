@@ -171,6 +171,17 @@ MonoBehaviour:
     model: {fileID: 919132149155446097, guid: c72183658455416796b96eee17996ecc, type: 3}
     footprint: 0.8
     maxHeight: 1.2
+    yaw: 180
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+  - key: easel_front
+    model: {fileID: 919132149155446097, guid: c72183658455416796b96eee17996ecc, type: 3}
+    footprint: 0.8
+    maxHeight: 1.2
     yaw: 0
     keepImportedSize: 1
     floatLikeMemory: 0
@@ -381,7 +392,7 @@ MonoBehaviour:
     footprint: 0.95
     maxHeight: 0
     yaw: 180
-    keepImportedSize: 0
+    keepImportedSize: 1
     floatLikeMemory: 0
     idle: {fileID: 0}
     leanLeft: {fileID: 0}

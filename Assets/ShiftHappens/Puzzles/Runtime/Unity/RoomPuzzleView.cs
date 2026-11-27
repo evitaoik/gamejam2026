@@ -140,6 +140,10 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Names of objects inside the room model to switch off while the game runs: a door " +
                  "the artist left shut in the doorway, now that the puzzle hangs its own there.")]
         [SerializeField] private List<string> hideRoomObjects = new List<string>();
+        [Tooltip("Hang every door, the exit's and the ones inside the room, in the nearest door frame " +
+                 "of the room model, if one is this close (in cells) to where the level puts it. The " +
+                 "leaf the artist may have left in that frame is switched off. 0: no snapping.")]
+        [SerializeField] private float doorFrameSnap = 1.5f;
 
         [Header("Spotlights on the mats")]
         [Tooltip("A blinking spotlight over every mat a follower has to be put on (L3's dishes and " +
@@ -298,6 +302,10 @@ namespace ShiftHappens.Puzzles
         private bool? exitReported;         // last state sent through ExitStateChanged, null = none yet
         private bool guardLetsBy;           // the door guard has stepped aside
         private readonly List<Transform> innerDoorHinges = new List<Transform>();
+        private readonly HashSet<Transform> usedDoorFrames = new HashSet<Transform>();  // one door per frame
+        private readonly Dictionary<Transform, float> doorSwingSide = new Dictionary<Transform, float>(); // +1 or -1 per hinge, see HangDoor
+        private float exitDoorOut;                      // how far out from the exit cell the exit door really stands, in cells
+        private readonly Dictionary<int, GameObject> coveredBodies = new Dictionary<int, GameObject>(); // hidden while the artists' draped model stands in
         private readonly List<MatSpot> matSpots = new List<MatSpot>();
         private readonly Dictionary<int, StandView> standViews = new Dictionary<int, StandView>(); // by frame object index
 
@@ -865,19 +873,26 @@ namespace ShiftHappens.Puzzles
 
             var holder = new GameObject($"Door {cell.r},{cell.c}").transform;
             holder.SetParent(root, false);
-            holder.localPosition = CellToLocal(cell);
-            // A wall running along the row (blocked cells left and right) needs
-            // the door across the columns; otherwise it is turned a quarter.
-            bool wallAlongRow = IsWall(level, new Cell(cell.r, cell.c - 1)) || IsWall(level, new Cell(cell.r, cell.c + 1));
-            holder.localRotation = Quaternion.Euler(0f, wallAlongRow ? 0f : 90f, 0f);
+            if (!HangInDoorFrame(holder, CellToLocal(cell)))
+            {
+                holder.localPosition = CellToLocal(cell);
+                // A wall running along the row (blocked cells left and right) needs
+                // the door across the columns; otherwise it is turned a quarter.
+                bool wallAlongRow = IsWall(level, new Cell(cell.r, cell.c - 1)) || IsWall(level, new Cell(cell.r, cell.c + 1));
+                holder.localRotation = Quaternion.Euler(0f, wallAlongRow ? 0f : 90f, 0f);
+            }
 
             innerDoorHinges.Add(HangDoor(entry, holder));
             return true;
         }
 
         // Puts the door model under the holder, wide along the holder's x, and
-        // hangs it on a hinge at its left edge. Returns the hinge; turning it
-        // about y opens the door.
+        // hangs it on a hinge. Returns the hinge; SwingDoors turns it about y.
+        //
+        // The hinge goes on the edge the artists hinged the leaf on: they put
+        // the model's origin there, so whichever edge of the leaf lies nearer
+        // to that origin is the one with the hinges drawn on it. Always using
+        // the left edge had some doors turning about their handle side.
         private Transform HangDoor(PuzzleArtSet.Entry entry, Transform holder)
         {
             var leaf = new GameObject("Leaf").transform;
@@ -889,10 +904,24 @@ namespace ShiftHappens.Puzzles
                 leaf.localRotation = Quaternion.Euler(0f, 90f, 0f);
                 TryLocalBounds(holder, leaf, out b);
             }
+
+            float hingeX = b.min.x, side = 1f;
+            if (leaf.childCount > 0)
+            {
+                float origin = holder.InverseTransformPoint(leaf.GetChild(0).position).x;
+                if (Mathf.Abs(origin - b.max.x) < Mathf.Abs(origin - b.min.x))
+                {
+                    hingeX = b.max.x;
+                    side = -1f;
+                }
+            }
             var hinge = new GameObject("Hinge").transform;
             hinge.SetParent(holder, false);
-            hinge.localPosition = new Vector3(b.min.x, 0f, b.center.z);
+            hinge.localPosition = new Vector3(hingeX, 0f, b.center.z);
             leaf.SetParent(hinge, true);
+            // A leaf hinged on its other edge has to turn the other way to
+            // open towards the same side of the wall.
+            doorSwingSide[hinge] = side;
             return hinge;
         }
 
@@ -922,14 +951,71 @@ namespace ShiftHappens.Puzzles
 
             var holder = new GameObject("Exit door").transform;
             holder.SetParent(root, false);
-            holder.localPosition = CellToLocal(exit) + outward * exitDoorDistance;
-            // A row edge (outward along z) has its wall along x: no turn needed.
-            holder.localRotation = Quaternion.Euler(0f, Mathf.Abs(outward.z) > 0.5f ? 0f : 90f, 0f);
+            Vector3 doorway = CellToLocal(exit) + outward * exitDoorDistance;
+            if (!HangInDoorFrame(holder, doorway))
+            {
+                holder.localPosition = doorway;
+                // A row edge (outward along z) has its wall along x: no turn needed.
+                holder.localRotation = Quaternion.Euler(0f, Mathf.Abs(outward.z) > 0.5f ? 0f : 90f, 0f);
+            }
             exitDoorHinge = HangDoor(entry, holder);
+            // In a frame of the room model the door may stand nearer or
+            // further out than the level says; the bridge walks her past
+            // where it really is.
+            exitDoorOut = Vector3.Dot(holder.localPosition - CellToLocal(exit), outward);
+        }
+
+        // The room models come with their door frames, and the level files
+        // only say roughly where a door is: a cell, or a distance out from the
+        // exit. Measured by cell, the leaf missed its frame by a good part of a
+        // metre in some rooms and swung open through the wall beside it. So the
+        // door goes into the nearest frame instead, in the middle of it and
+        // along it; HangDoor then puts the hinge at the leaf's own edge, which
+        // lands on the frame's post.
+        // A frame is told from a leaf by its size: a frame is wider than a
+        // cell and stands taller than a leaf. Any leaf the artist left in that
+        // frame (open or shut) is switched off, or there would be two doors.
+        private bool HangInDoorFrame(Transform holder, Vector3 near)
+        {
+            if (doorFrameSnap <= 0f) return false;
+
+            Transform best = null;
+            Bounds bestBounds = default;
+            float bestDistance = doorFrameSnap;
+            var leaves = new List<(Transform t, Bounds b)>();
+            foreach (var r in transform.root.GetComponentsInChildren<Renderer>(true))
+            {
+                Transform t = r.transform;
+                if (t.IsChildOf(root) || !t.name.ToLowerInvariant().StartsWith("door")) continue;
+                if (!TryLocalBounds(root, t, out Bounds b)) continue;
+                float wide = Mathf.Max(b.size.x, b.size.z), thin = Mathf.Min(b.size.x, b.size.z);
+                if (wide < 1.05f || thin > 0.45f)
+                {
+                    leaves.Add((t, b));
+                    continue;
+                }
+                if (usedDoorFrames.Contains(t)) continue;
+                float distance = Vector2.Distance(new Vector2(b.center.x, b.center.z), new Vector2(near.x, near.z));
+                if (distance >= bestDistance) continue;
+                best = t;
+                bestBounds = b;
+                bestDistance = distance;
+            }
+            if (best == null) return false;
+
+            usedDoorFrames.Add(best);
+            holder.localPosition = new Vector3(bestBounds.center.x, 0f, bestBounds.center.z);
+            holder.localRotation = Quaternion.Euler(0f, bestBounds.size.z > bestBounds.size.x ? 90f : 0f, 0f);
+            foreach (var (t, b) in leaves)
+            {
+                if (Vector2.Distance(new Vector2(b.center.x, b.center.z), new Vector2(bestBounds.center.x, bestBounds.center.z)) < 1.2f)
+                    t.gameObject.SetActive(false);
+            }
+            return true;
         }
 
         /// <summary>How far out from the exit cell the exit's own door stands, in cells. 0 when the room has none.</summary>
-        public float ExitDoorDistance => exitDoorHinge != null ? exitDoorDistance : 0f;
+        public float ExitDoorDistance => exitDoorHinge != null ? exitDoorOut : 0f;
 
         /// <summary>Swings the exit door shut for good. Called once she has left the room.</summary>
         public void ShutExitDoor()
@@ -950,14 +1036,16 @@ namespace ShiftHappens.Puzzles
             float speed = Mathf.Abs(innerDoorOpenAngle) / Mathf.Max(0.01f, innerDoorSwingSeconds);
             innerDoorAngle = Mathf.MoveTowards(innerDoorAngle, innerDoorTarget, speed * Time.deltaTime);
             foreach (var hinge in innerDoorHinges)
-                if (hinge != null) hinge.localRotation = Quaternion.Euler(0f, innerDoorAngle, 0f);
+                if (hinge != null) hinge.localRotation = Quaternion.Euler(0f, innerDoorAngle * SwingSide(hinge), 0f);
             if (exitDoorHinge != null)
             {
                 float exitSpeed = Mathf.Abs(exitDoorOpenAngle) / Mathf.Max(0.01f, innerDoorSwingSeconds);
                 exitDoorAngle = Mathf.MoveTowards(exitDoorAngle, exitDoorTarget, exitSpeed * Time.deltaTime);
-                exitDoorHinge.localRotation = Quaternion.Euler(0f, exitDoorAngle, 0f);
+                exitDoorHinge.localRotation = Quaternion.Euler(0f, exitDoorAngle * SwingSide(exitDoorHinge), 0f);
             }
         }
+
+        private float SwingSide(Transform hinge) => doorSwingSide.TryGetValue(hinge, out float side) ? side : 1f;
 
         // ------------------------------------------------------------ painting stands
         // Where a stand's ledge is on the artists' model, in metres from the
@@ -1391,6 +1479,19 @@ namespace ShiftHappens.Puzzles
                     GameObject sheet;
                     if (draped != null && draped.model != null)
                     {
+                        // The draped model is the whole thing under its sheet,
+                        // so the bare model must not stand inside it: the lamp
+                        // stuck out of the top and the sheet looked as if it
+                        // lay at its feet. The bare model goes into a holder of
+                        // its own that is off while the sheet is on.
+                        var body = new GameObject($"{o.id} body");
+                        body.transform.SetParent(go.transform, false);
+                        for (int c = go.transform.childCount - 1; c >= 0; c--)
+                        {
+                            var child = go.transform.GetChild(c);
+                            if (child != body.transform) child.SetParent(body.transform, false);
+                        }
+                        coveredBodies[i] = body;
                         sheet = new GameObject($"{o.id} sheet");
                         sheet.transform.SetParent(go.transform, false);
                         PlaceModel(draped, sheet.transform);
@@ -1446,6 +1547,8 @@ namespace ShiftHappens.Puzzles
             }
             foreach (var kv in sheets)
                 kv.Value.SetActive(state.covered.Contains(kv.Key));
+            foreach (var kv in coveredBodies)
+                kv.Value.SetActive(!state.covered.Contains(kv.Key));
             // The exit's state is reported whether or not it is drawn: a sound
             // or a hint may want to know the moment the way out opens.
             if (engine.ExitCell.HasValue)
@@ -1899,6 +2002,9 @@ namespace ShiftHappens.Puzzles
             exitOpenMaterial = null;
             objectViews.Clear();
             sheets.Clear();
+            coveredBodies.Clear();
+            usedDoorFrames.Clear();
+            doorSwingSide.Clear();
             frameContentViews.Clear();
             obstacleObjects.Clear();
             memoryViews.Clear();
