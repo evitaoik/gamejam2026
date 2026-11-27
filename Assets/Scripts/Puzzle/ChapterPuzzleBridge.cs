@@ -50,7 +50,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
              "her in. The grid takes her over once she stands on the start cell. Off: she is walked " +
              "from the door to the start cell on her own.")]
     [SerializeField] private bool walkInByHand = true;
-    [Tooltip("How close to the middle of the start cell she has to come, in cells, along its row or its column, before the grid takes her.")]
+    [Tooltip("How close to the middle of the start cell she has to be walked, in cells, before the grid " +
+             "takes her. 0.5 is the edge of the cell.")]
     [SerializeField] private float startCellReach = 0.35f;
     [Tooltip("Floor of the room outside the puzzle grid that she may walk on before the grid " +
              "takes her, as cells (x = row, y = column; rows past the last one and negative " +
@@ -292,13 +293,13 @@ public class ChapterPuzzleBridge : MonoBehaviour
         return off.magnitude <= walkInHalfWidth ? at : onPath + off.normalized * walkInHalfWidth;
     }
 
-    // The grid takes her once the player has walked her onto the start cell:
-    // inside it, and within reach of its middle along the row or the column.
-    // Asking for both would leave her stuck beside the middle when she comes
-    // in a little off line. All that is left for the view is to centre her on
-    // the cell, so she is never seen walking into the room on her own.
+    // The grid takes her once the player has walked her well inside the
+    // start cell, past its edge by about her own width, whichever side she
+    // came in from. What is left for the view is to straighten her up on
+    // the middle of the cell, a short step, so she is never seen walking
+    // into the room on her own.
     //
-    // The second test is a safety net. LateUpdate keeps her off every other
+    // The last test is a safety net. LateUpdate keeps her off every other
     // cell of the grid, but should she end up on one anyway she is taken at
     // once: free walking must never go on inside the room, where the hallway
     // walk knows nothing of the walls or the switches.
@@ -307,7 +308,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         Cell start = puzzle.Level.player;
         Vector2 at = view.WorldToGrid(player.transform.position); // x is the row, y the column
         float offRow = Mathf.Abs(at.x - start.r), offCol = Mathf.Abs(at.y - start.c);
-        bool onStart = Mathf.Max(offRow, offCol) <= 0.5f && Mathf.Min(offRow, offCol) <= startCellReach;
+        bool onStart = offRow <= startCellReach && offCol <= startCellReach;
+
         bool onGrid = at.x > -0.5f && at.x < LevelData.Rows - 0.5f && at.y > -0.5f && at.y < LevelData.Cols - 0.5f;
         bool onAnotherCell = onGrid && (offRow > 0.5f || offCol > 0.5f);
         return onStart || onAnotherCell;
