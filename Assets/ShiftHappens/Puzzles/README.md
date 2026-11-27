@@ -83,6 +83,10 @@ step by step on 2,800 random games of the final levels (about 392,000 steps): ze
   under her (event `Drop`), pressing there again picks it up (event `Pickup`). Not on switches, doors,
   brushes or stairs, and not while followers trail behind her. A dropped painting moves with its line.
   On a switch the press still presses the switch; next to a frame it still hangs. Used by L5.
+* **`"pick_adjacent": true`** (needs `carry`): with empty hands, pressing picks up a painting lying on a
+  cell next to her (above, below, left, right, tried in that order), so she need not walk onto it. Comes
+  after hanging and `drop`. Walking onto a painting still picks it up. Used by L5. Unity only for now:
+  the Python editor does not know this rule yet.
 * **Solver**: A* instead of plain breadth-first search (same shortest lengths, far fewer states). For the
   Gallery it first finds a quick solution and then a shorter one; if the limit is reached first,
   `Result.optimal` is false.

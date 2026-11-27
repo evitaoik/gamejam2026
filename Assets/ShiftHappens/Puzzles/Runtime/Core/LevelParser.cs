@@ -300,10 +300,13 @@ namespace ShiftHappens.Puzzles
                 if (d.TryGetValue("carry", out var carry)) rules.carry = carry is bool cb && cb;
                 if (d.TryGetValue("drop", out var drop)) rules.drop = drop is bool db && db;
                 if (d.TryGetValue("hang_adjacent", out var hadj)) rules.hangAdjacent = hadj is bool hb && hb;
+                if (d.TryGetValue("pick_adjacent", out var padj)) rules.pickAdjacent = padj is bool pb && pb;
                 if (rules.drop && !rules.carry)
                     throw Fail("rule \"drop\" needs the rule \"carry\" (she can only put down a painting she carries)");
                 if (rules.hangAdjacent && !rules.carry)
                     throw Fail("rule \"hang_adjacent\" needs the rule \"carry\"");
+                if (rules.pickAdjacent && !rules.carry)
+                    throw Fail("rule \"pick_adjacent\" needs the rule \"carry\"");
                 // Unknown keys are an error on purpose. A typo like "windowcol" would
                 // otherwise be ignored silently and the level would play with the
                 // rule switched off, which is very hard to spot in testing.
@@ -316,7 +319,7 @@ namespace ShiftHappens.Puzzles
             {
                 "responder", "on_collect", "followers", "mats", "mat_shift", "brushes",
                 "door_after_strokes", "window_col", "workers", "no_walk_rows", "stairs", "carry",
-                "drop", "hang_adjacent",
+                "drop", "hang_adjacent", "pick_adjacent",
             };
 
             private GoalDef ReadGoal(Dictionary<string, object> d)

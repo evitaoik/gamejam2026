@@ -128,32 +128,28 @@ public static class PuzzleRoomTestStart
                 yield return null;
             yield return new WaitForSeconds(0.3f);
 
-            // A step outside the trigger, back the way she would come: towards
-            // where the hallway starts, or away from the start cell when the
-            // chapter begins in the room itself.
+            // At the end of the hallway: a step outside the entry trigger,
+            // square in front of the start cell. The trigger tells which side
+            // of the grid the door is on; the hallway of every room ends in
+            // line with its start cell.
             Vector2 trigger = view.WorldToGrid(entry.GetComponent<Collider>().bounds.center);
             Vector2 start = new Vector2(puzzle.Level.player.r, puzzle.Level.player.c);
-            Vector2 cameFrom = view.WorldToGrid(player.transform.position);
-            Vector2 spot = trigger + Away(cameFrom - trigger, trigger - start) * 1.3f;
-            // Never inside the grid: that is not where anyone comes in from.
-            if (OnGrid(spot)) spot = trigger + Away(trigger - start, Vector2.right) * 1.3f;
+            Vector2 spot;
+            if (trigger.x > LevelData.Rows - 1) spot = new Vector2(trigger.x + 1.3f, start.y);
+            else if (trigger.x < 0f) spot = new Vector2(trigger.x - 1.3f, start.y);
+            else if (trigger.y < 0f) spot = new Vector2(start.x, trigger.y - 1.3f);
+            else spot = new Vector2(start.x, trigger.y + 1.3f);
 
             var body = player.GetComponent<CharacterController>();
             if (body != null) body.enabled = false;
             player.transform.position = view.GridToWorld(spot.x, spot.y);
+            Vector3 toRoom = view.GridToWorld(start.x, start.y) - player.transform.position;
+            toRoom.y = 0f;
+            if (toRoom.sqrMagnitude > 0.0001f) player.transform.rotation = Quaternion.LookRotation(toRoom);
             if (body != null) body.enabled = true;
             player.EnterHallwayMode();
             Debug.Log($"Puzzle room test: she stands at grid {spot}, entry trigger at {trigger}, start cell {start}.");
         }
-
-        private static Vector2 Away(Vector2 first, Vector2 otherwise)
-        {
-            Vector2 d = first.sqrMagnitude > 4f ? first : otherwise;
-            return d.sqrMagnitude < 0.04f ? Vector2.right : d.normalized; // x is the row: further down the room
-        }
-
-        private static bool OnGrid(Vector2 at) =>
-            at.x > -0.5f && at.x < LevelData.Rows - 0.5f && at.y > -0.5f && at.y < LevelData.Cols - 0.5f;
 
         // Four lines a second while something changes.
         private void Update()

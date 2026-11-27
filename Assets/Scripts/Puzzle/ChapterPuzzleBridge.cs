@@ -293,11 +293,14 @@ public class ChapterPuzzleBridge : MonoBehaviour
         return off.magnitude <= walkInHalfWidth ? at : onPath + off.normalized * walkInHalfWidth;
     }
 
-    // The grid takes her once the player has walked her well inside the
-    // start cell, past its edge by about her own width, whichever side she
-    // came in from. What is left for the view is to straighten her up on
-    // the middle of the cell, a short step, so she is never seen walking
-    // into the room on her own.
+    // The grid takes her once the player has walked her inside the start
+    // cell and close enough to its middle along the way she came in. Sideways
+    // she only has to be inside the cell. Players rarely walk in dead straight,
+    // and the walk-in lets her stray almost half a cell to the side, so asking
+    // for the middle on both axes left some of them standing on the cell with
+    // the puzzle never starting (seen in the Atelier, whose door is at the side).
+    // What is left for the view is to straighten her up on the cell, a short
+    // step, so she is never seen walking into the room on her own.
     //
     // The last test is a safety net. LateUpdate keeps her off every other
     // cell of the grid, but should she end up on one anyway she is taken at
@@ -308,7 +311,11 @@ public class ChapterPuzzleBridge : MonoBehaviour
         Cell start = puzzle.Level.player;
         Vector2 at = view.WorldToGrid(player.transform.position); // x is the row, y the column
         float offRow = Mathf.Abs(at.x - start.r), offCol = Mathf.Abs(at.y - start.c);
-        bool onStart = offRow <= startCellReach && offCol <= startCellReach;
+
+        // She came in along the rows when the door is further off in rows than in columns.
+        bool alongRows = Mathf.Abs(walkInFrom.x - start.r) >= Mathf.Abs(walkInFrom.y - start.c);
+        float ahead = alongRows ? offRow : offCol, aside = alongRows ? offCol : offRow;
+        bool onStart = ahead <= startCellReach && aside <= 0.5f;
 
         bool onGrid = at.x > -0.5f && at.x < LevelData.Rows - 0.5f && at.y > -0.5f && at.y < LevelData.Cols - 0.5f;
         bool onAnotherCell = onGrid && (offRow > 0.5f || offCol > 0.5f);
@@ -336,7 +343,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // transform, and it would also collide with the puzzle furniture.
         if (playerBody != null) playerBody.enabled = false;
 
-        view.AttachAvatar(player.transform, () => puzzle.InputEnabled = true);
+        // Walked in by hand, a move key still held is the player walking on
+        // into the room, so it carries on as the first step on the grid.
+        // Walked in on her own, the key held belongs to the hallway and is
+        // ignored until it is let go.
+        if (walkInByHand) view.AttachAvatar(player.transform, () => puzzle.EnableInputKeepingHeldMove());
+        else view.AttachAvatar(player.transform, () => puzzle.InputEnabled = true);
     }
 
     // The room is solved. The keys go off at once, so nothing can be moved

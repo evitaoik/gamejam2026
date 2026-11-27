@@ -67,6 +67,18 @@ namespace ShiftHappens.Puzzles
         private bool inputEnabled = true;
         private bool ignoreHeldMoves;   // until every move key has been let go, or a new one pressed
 
+        /// <summary>
+        /// Turns the keys on and lets a move key that is already held carry
+        /// on into the puzzle. For a player who walked her in by hand, the key
+        /// still down is a decision about the room, and dropping it made her
+        /// stop dead on the start cell until the key was pressed again.
+        /// </summary>
+        public void EnableInputKeepingHeldMove()
+        {
+            inputEnabled = true;
+            ignoreHeldMoves = false;
+        }
+
         private IPuzzleView View => view as IPuzzleView;
         private bool busy;      // an animation is playing
         private bool finished;  // the room is solved

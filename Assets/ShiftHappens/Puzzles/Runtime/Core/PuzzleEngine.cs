@@ -19,7 +19,8 @@
 //        press -> on a switch: line shift (two lines for a double switch) -> colleague answers
 //                 elsewhere (Gallery): hang / take down the painting in the frame above her
 //                 (or on any side of her with "hang_adjacent"); if there is no frame to use,
-//                 with "drop" she puts the painting down on the floor or picks it up again
+//                 with "drop" she puts the painting down on the floor or picks it up again;
+//                 with "pick_adjacent" she picks up a painting lying next to her
 //        wait  -> nothing (only allowed in rooms with workers)
 //   2. the workers' clock ticks (rooms with workers only).
 //
@@ -145,6 +146,7 @@ namespace ShiftHappens.Puzzles
                 {
                     ns = HangOrTakeDown(st, ev);
                     if (ns == null && level.rules.drop) ns = DropOrPickUp(st, ev);
+                    if (ns == null && level.rules.pickAdjacent) ns = PickUpNextToHer(st, ev);
                 }
                 if (ns == null) return null;
             }
@@ -415,6 +417,32 @@ namespace ShiftHappens.Puzzles
                 Set(ns, ns.player, -1);
                 ns.carrying = here;
                 ev.Add(new PuzzleEvent(PuzzleEventType.Pickup, level.objects[here].id));
+                return ns;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Gallery (rule "pick_adjacent"): with empty hands, a press picks up a
+        /// painting lying on a cell next to her, so she does not have to walk
+        /// onto it. The sides are tried in the same order as for hanging: above,
+        /// below, left, right. It comes after hanging and after "drop", so a
+        /// frame next to her or a painting under her feet still wins.
+        /// Walking onto a painting still picks it up too.
+        /// </summary>
+        private PuzzleState PickUpNextToHer(PuzzleState st, List<PuzzleEvent> ev)
+        {
+            if (st.carrying != -1) return null;
+            foreach (Cell side in HangSides)
+            {
+                Cell cell = st.player + side;
+                if (cell.r < 0 || cell.r >= LevelData.Rows || cell.c < 0 || cell.c >= cols) continue;
+                int o = At(st, cell);
+                if (o == -1 || level.objects[o].kind != ObjectKinds.Painting) continue;
+                var ns = st.Clone();
+                Set(ns, cell, -1);
+                ns.carrying = o;
+                ev.Add(new PuzzleEvent(PuzzleEventType.Pickup, level.objects[o].id));
                 return ns;
             }
             return null;
