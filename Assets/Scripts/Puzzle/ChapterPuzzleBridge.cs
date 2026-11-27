@@ -363,7 +363,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // door there; a room that was open from the start plays it now.
         if (!doorSoundPlayed) PlayDoorSound();
 
-        // The line Felicity says on her way out belongs to the tutorial room.
+        
 
         PuzzleSolved?.Invoke(levelId, memoryFound);
 
@@ -374,8 +374,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     }
 
     // The audio team wanted the line a moment after the door, not on top of it.
-
-
+    
     // One place for the door sound, so it can never play twice for one opening.
     private void PlayDoorSound()
     {

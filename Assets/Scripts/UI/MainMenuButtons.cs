@@ -24,6 +24,9 @@ public class MainMenuButtons : MonoBehaviour
     [Header("Audio Sliders")]
     public Slider soundSlider;
     public Slider musicSlider;
+    public Slider sfxSlider;
+    public Slider ambienceSlider;
+    public Slider dialogueSlider;
 
     private SceneLoader sceneLoader;
 
@@ -200,6 +203,24 @@ public class MainMenuButtons : MonoBehaviour
     {
         PlayerPrefs.SetFloat("MusicVolume", volume);
         Debug.Log("Music Volume: " + volume);
+    }
+
+    public void SetSFXVolume(float volume)
+    {
+        PlayerPrefs.SetFloat("SFXVolume", volume);
+        Debug.Log("SFX Volume: " + volume);
+    }
+
+    public void SetAmbienceVolume(float volume)
+    {
+        PlayerPrefs.SetFloat("AmbienceVolume", volume);
+        Debug.Log("Ambience Volume: " + volume);
+    }
+
+    public void SetDialogueVolume(float volume)
+    {
+        PlayerPrefs.SetFloat("DialogueVolume", volume);
+        Debug.Log("Dialogue Volume: " + volume);
     }
 }
 
