@@ -39,11 +39,14 @@ MonoBehaviour:
   - {fileID: 8300000, guid: fe0f669a268faa84889a3245ccc5f0e7, type: 3}
   sfx:
   - id: 0
-    clip: {fileID: 8300000, guid: 7e308cd7d3bff114384504f502ec8d54, type: 3}
+    clip: {fileID: 8300000, guid: c7ace208301d0b44b9d159331432604a, type: 3}
     volume: 1
   - id: 1
-    clip: {fileID: 8300000, guid: 35a97a2cab6d1ff428519258a30e01f8, type: 3}
+    clip: {fileID: 8300000, guid: 024130b68e4e7924e9c2869fbd7ef22e, type: 3}
     volume: 1
   - id: 2
-    clip: {fileID: 8300000, guid: b3407759e46e61b45939e10a82d17ef3, type: 3}
+    clip: {fileID: 8300000, guid: a31b9eb44c89f7143b423da89fa1cfbe, type: 3}
+    volume: 1
+  - id: 3
+    clip: {fileID: 8300000, guid: 408ab33aefc1fc3479313b03db19fa66, type: 3}
     volume: 1

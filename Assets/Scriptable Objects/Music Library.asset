@@ -19,7 +19,7 @@ MonoBehaviour:
     thirdStem: {fileID: 0}
     volume: 1
     secondaryStemVolume: 1
-    secondaryStemDelay: 9
+    secondaryStemDelay: 0
     secondaryStemFadeDuration: 3
     thirdStemVolume: 1
     thirdStemDelay: 15

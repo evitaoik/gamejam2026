@@ -48,6 +48,24 @@ public class AudioManager : MonoBehaviour
     private List<AudioClip> recentLineMovingClips = new List<AudioClip>();
     private List<AudioClip> recentVoiceHitClips = new List<AudioClip>();
 
+
+    [Header("Pause Audio Settings")]
+    [SerializeField, Range(0f, 1f)]
+    private float pausedMusicVolume = 0.25f;
+
+    [SerializeField]
+    private float pauseAudioFadeDuration = 0.05f;
+
+    private Coroutine pauseAudioCoroutine;
+
+    private bool isMusicPaused;
+
+    private float savedMainMusicVolume;
+    private float savedSecondaryMusicVolume;
+    private float savedThirdMusicVolume;
+    private bool dialogueWasPlaying;
+
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -577,4 +595,167 @@ public void PlayClimbing()
             SetThirdStemVolume(wantedVolume3, 0f);
         }
     }
+
+
+
+    // PAUSE AUDIO
+
+    public void PauseMusicAudio()
+    {
+        if (isMusicPaused)
+            return;
+
+        isMusicPaused = true;
+
+        // Pause dialogue immediately
+        if (dialogueSource != null && dialogueSource.isPlaying)
+        {
+            dialogueWasPlaying = true;
+            dialogueSource.Pause();
+        }
+        else
+        {
+            dialogueWasPlaying = false;
+        }
+
+        // Save current music volumes
+        savedMainMusicVolume = musicSource.volume;
+        savedSecondaryMusicVolume = secondaryMusicSource.volume;
+        savedThirdMusicVolume = thirdMusicSource.volume;
+
+        // Start music fade
+        if (pauseAudioCoroutine != null)
+            StopCoroutine(pauseAudioCoroutine);
+
+        pauseAudioCoroutine = StartCoroutine(FadePausedMusic(0.25f));
+
+        // Activate your low-pass filter here
+    }
+
+
+    // RESUME AUDIO
+
+    public void ResumeMusicAudio()
+{
+    if (!isMusicPaused) return;
+
+    isMusicPaused = false;
+
+    if (dialogueSource != null && dialogueWasPlaying)
+    {
+        dialogueSource.UnPause();
+        dialogueWasPlaying = false;
+    }
+
+        if (pauseAudioCoroutine != null)
+    {
+        StopCoroutine(pauseAudioCoroutine);
+    }
+
+    pauseAudioCoroutine = StartCoroutine(
+        RestoreMusicVolume()
+    );
+
+    // Deactivate low-pass filter 
+    // audioMixer.SetPauseFilter(false);
 }
+
+
+// PAUSE MUSIC FADE
+
+private IEnumerator FadePausedMusic(float multiplier)
+{
+    yield return FadeMusicSource(
+        musicSource,
+        savedMainMusicVolume * multiplier,
+        pauseAudioFadeDuration
+    );
+
+    yield return FadeMusicSource(
+        secondaryMusicSource,
+        savedSecondaryMusicVolume * multiplier,
+        pauseAudioFadeDuration
+    );
+
+    yield return FadeMusicSource(
+        thirdMusicSource,
+        savedThirdMusicVolume * multiplier,
+        pauseAudioFadeDuration
+    );
+
+    pauseAudioCoroutine = null;
+}
+
+
+// RESTORE MUSIC VOLUME
+
+private IEnumerator RestoreMusicVolume()
+{
+    Coroutine main = StartCoroutine(
+        FadeMusicSource(
+            musicSource,
+            savedMainMusicVolume,
+            pauseAudioFadeDuration
+        )
+    );
+
+    Coroutine secondary = StartCoroutine(
+        FadeMusicSource(
+            secondaryMusicSource,
+            savedSecondaryMusicVolume,
+            pauseAudioFadeDuration
+        )
+    );
+
+    Coroutine third = StartCoroutine(
+        FadeMusicSource(
+            thirdMusicSource,
+            savedThirdMusicVolume,
+            pauseAudioFadeDuration
+        )
+    );
+
+    yield return main;
+    yield return secondary;
+    yield return third;
+
+    pauseAudioCoroutine = null;
+}
+
+
+// UN-SCALED FADE (WORKS WHEN TIME.TIMESCALE = 0)
+
+private IEnumerator FadeMusicSource(
+    AudioSource source,
+    float targetVolume,
+    float duration)
+{
+    if (source == null) yield break;
+
+    float startingVolume = source.volume;
+
+    if (duration <= 0f)
+    {
+        source.volume = targetVolume;
+        yield break;
+    }
+
+    float elapsed = 0f;
+
+    while (elapsed < duration)
+    {
+        elapsed += Time.unscaledDeltaTime;
+
+        source.volume = Mathf.Lerp(
+            startingVolume,
+            targetVolume,
+            Mathf.Clamp01(elapsed / duration)
+        );
+
+        yield return null;
+    }
+
+    source.volume = targetVolume;
+}
+}
+

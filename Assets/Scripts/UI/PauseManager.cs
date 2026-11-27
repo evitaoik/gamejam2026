@@ -76,6 +76,10 @@ public class PauseManager : MonoBehaviour
     {
         if (isPaused) return;
         isPaused = true;
+
+        AudioManager.Instance?.PauseMusicAudio();
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
+
         if (pauseBlurVolume != null)
         {
             pauseBlurVolume.weight = 1f;
@@ -92,6 +96,10 @@ public class PauseManager : MonoBehaviour
     {
         if (!isPaused) return;
         isPaused = false;
+
+        AudioManager.Instance?.ResumeMusicAudio();
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
+
         if (pauseBlurVolume != null)
         {
             pauseBlurVolume.weight = 0f;
@@ -125,6 +133,7 @@ public class PauseManager : MonoBehaviour
 
     public void OpenOptions()
     {
+        
         if (!isPaused) return;
         if (pauseMenuPanel != null)
         {
@@ -132,6 +141,8 @@ public class PauseManager : MonoBehaviour
         }
         if (optionsPanel != null)
         {
+            AudioManager.Instance.PlaySFX(SFXID.UI_Hover);
+
             optionsPanel.SetActive(true);
         }
     }
@@ -145,6 +156,8 @@ public class PauseManager : MonoBehaviour
         }
         if (howToPlayPanel != null)
         {
+            AudioManager.Instance.PlaySFX(SFXID.UI_Hover);
+
             howToPlayPanel.SetActive(true);
         }
     }
@@ -158,6 +171,8 @@ public class PauseManager : MonoBehaviour
         }
         if (pauseMenuPanel != null)
         {
+            AudioManager.Instance.PlaySFX(SFXID.UI_Click_Back);
+
             pauseMenuPanel.SetActive(true);
         }
     }
@@ -171,6 +186,8 @@ public class PauseManager : MonoBehaviour
         }
         if (pauseMenuPanel != null)
         {
+            AudioManager.Instance.PlaySFX(SFXID.UI_Click_Back);
+
             pauseMenuPanel.SetActive(true);
         }
     }
