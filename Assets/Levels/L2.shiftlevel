@@ -2,7 +2,7 @@
   "format": "shiftlevel/1",
   "id": "L2",
   "name": "The Architect's Plans",
-  "player": [2, 1],
+  "player": [5, 0],
   "terrain": [
     "S..###.##.D.",
     "...#S#.##...",
@@ -21,9 +21,9 @@
   ],
   "legend": {
     "1": {"id": "mem2", "kind": "memory", "label": "Sketch of her dream gallery", "memory": true},
-    "2": {"id": "person1", "kind": "person", "label": "Colleague"},
+    "2": {"id": "person1", "kind": "person", "label": "Colleague", "look": "npc_chair_l2"},
     "3": {"id": "plans", "kind": "item", "label": "Plans"},
-    "d": "drawer"
+    "d": {"kind": "drawer", "look": "office_drawers"}
   },
   "hidden": [
     {"id": "roll", "kind": "item", "label": "Roll of plans", "r": 1, "c": 1}

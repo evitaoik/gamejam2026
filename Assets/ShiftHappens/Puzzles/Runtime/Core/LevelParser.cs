@@ -300,10 +300,14 @@ namespace ShiftHappens.Puzzles
                 if (d.TryGetValue("carry", out var carry)) rules.carry = carry is bool cb && cb;
                 if (d.TryGetValue("drop", out var drop)) rules.drop = drop is bool db && db;
                 if (d.TryGetValue("hang_adjacent", out var hadj)) rules.hangAdjacent = hadj is bool hb && hb;
+                if (d.TryGetValue("pick_adjacent", out var padj)) rules.pickAdjacent = padj is bool pb && pb;
+                if (d.TryGetValue("deliver_by_hand", out var dbh)) rules.deliverByHand = dbh is bool db2 && db2;
                 if (rules.drop && !rules.carry)
                     throw Fail("rule \"drop\" needs the rule \"carry\" (she can only put down a painting she carries)");
                 if (rules.hangAdjacent && !rules.carry)
                     throw Fail("rule \"hang_adjacent\" needs the rule \"carry\"");
+                if (rules.pickAdjacent && !rules.carry)
+                    throw Fail("rule \"pick_adjacent\" needs the rule \"carry\"");
                 // Unknown keys are an error on purpose. A typo like "windowcol" would
                 // otherwise be ignored silently and the level would play with the
                 // rule switched off, which is very hard to spot in testing.
@@ -316,7 +320,7 @@ namespace ShiftHappens.Puzzles
             {
                 "responder", "on_collect", "followers", "mats", "mat_shift", "brushes",
                 "door_after_strokes", "window_col", "workers", "no_walk_rows", "stairs", "carry",
-                "drop", "hang_adjacent",
+                "drop", "hang_adjacent", "pick_adjacent", "deliver_by_hand",
             };
 
             private GoalDef ReadGoal(Dictionary<string, object> d)
@@ -343,6 +347,8 @@ namespace ShiftHappens.Puzzles
                         throw Fail($"unknown goal type \"{g.type}\" (use reach, spots or frames)");
                 }
                 if (d.TryGetValue("memory_frame", out var mf)) g.memoryFrame = mf as string;
+                // "exit" only makes sense where the goal itself is not a cell.
+                if (g.type != "reach" && d.TryGetValue("exit", out var ex)) g.exit = ReadCell(ex, "goal.exit");
                 return g;
             }
 

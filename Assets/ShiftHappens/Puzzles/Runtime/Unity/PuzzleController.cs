@@ -16,7 +16,7 @@
 // wait, undo, restart, hint) still needs one press per action.
 //
 // Keys:  arrows/WASD move · Space/Enter/E switch · Q wait · Z/Backspace undo ·
-//        R restart · H hint
+//        R restart · H hint · F8 play the stored solution (Editor only)
 // Works with both the new Input System package and the old Input Manager.
 // -----------------------------------------------------------------------------
 using System;
@@ -52,13 +52,40 @@ namespace ShiftHappens.Puzzles
         /// bridge keeps it off until Felicity has walked onto the grid, and
         /// turns it off again once the room is solved.
         /// </summary>
-        public bool InputEnabled { get; set; } = true;
+        public bool InputEnabled
+        {
+            get => inputEnabled;
+            set
+            {
+                // She arrives from the hallway with a move key usually still
+                // held. That key belongs to the walk that brought her here, not
+                // to the puzzle, so it must not carry her on into the room.
+                if (value && !inputEnabled) ignoreHeldMoves = true;
+                inputEnabled = value;
+            }
+        }
+        private bool inputEnabled = true;
+        private bool ignoreHeldMoves;   // until every move key has been let go, or a new one pressed
+
+        /// <summary>
+        /// Turns the keys on and lets a move key that is already held carry
+        /// on into the puzzle. For a player who walked her in by hand, the key
+        /// still down is a decision about the room, and dropping it made her
+        /// stop dead on the start cell until the key was pressed again.
+        /// </summary>
+        public void EnableInputKeepingHeldMove()
+        {
+            inputEnabled = true;
+            ignoreHeldMoves = false;
+        }
 
         private IPuzzleView View => view as IPuzzleView;
         private bool busy;      // an animation is playing
         private bool finished;  // the room is solved
         private Cmd lastMove = Cmd.Up; // the move key pressed most recently
 
+        // The View can be any component implementing IPuzzleView, which is why
+        // the field is a plain Component and checked here.
         private void Start()
         {
             if (View == null)
@@ -101,6 +128,8 @@ namespace ShiftHappens.Puzzles
             View.Build(engine, Session.Current);
         }
 
+        // One action per frame at most, and none while the view is still showing
+        // the previous one.
         private void Update()
         {
             // Runs even while an animation plays, so a change of direction in
@@ -114,6 +143,9 @@ namespace ShiftHappens.Puzzles
 
             if (Pressed(Cmd.Undo)) { if (Session.Undo()) { finished = false; View.ShowInstant(Session.Current); } return; }
             if (Pressed(Cmd.Restart)) { Session.Restart(); finished = false; View.ShowInstant(Session.Current); return; }
+#if UNITY_EDITOR
+            if (Pressed(Cmd.PlaySolution)) { StartCoroutine(PlaySolution()); return; }
+#endif
             if (finished) return;
             if (Pressed(Cmd.Hint)) { View.ShowHint(Session.Hint()); return; }
 
@@ -148,10 +180,7 @@ namespace ShiftHappens.Puzzles
 
                 if (Session.IsSolved)
                 {
-                    finished = true;
-                    bool memory = Session.engine.MemoriesFound(Session.Current);
-                    View.ShowSolved(memory);
-                    Solved?.Invoke(Level.id, memory);
+                    AnnounceSolved();
                     break;
                 }
 
@@ -163,8 +192,53 @@ namespace ShiftHappens.Puzzles
             busy = false;
         }
 
+        // Called once per solve. Undo after solving clears 'finished', so the
+        // player can go back for the memory and solve again.
+        private void AnnounceSolved()
+        {
+            finished = true;
+            bool memory = Session.engine.MemoriesFound(Session.Current);
+            View.ShowSolved(memory);
+            Solved?.Invoke(Level.id, memory);
+        }
+
+#if UNITY_EDITOR
+        // For whoever tests what comes after a puzzle and does not want to
+        // solve it by hand every time. Starts the room over and plays the
+        // solution from solutions.json, one move after the other, exactly as
+        // if the keys had been pressed. Not compiled into the game.
+        private IEnumerator PlaySolution()
+        {
+            string solution = Session.Solution;
+            if (string.IsNullOrEmpty(solution))
+            {
+                Debug.LogWarning($"[Puzzle] No stored solution for {Level.id}.", this);
+                yield break;
+            }
+
+            busy = true;
+            finished = false;
+            Session.Restart();
+            View.ShowInstant(Session.Current);
+
+            foreach (char action in solution)
+            {
+                var outcome = Session.Do(action);
+                if (!outcome.accepted)
+                {
+                    Debug.LogWarning($"[Puzzle] The stored solution of {Level.id} is out of date: '{action}' was refused.", this);
+                    break;
+                }
+                yield return View.Animate(outcome.before, outcome.after, outcome.events);
+            }
+
+            busy = false;
+            if (Session.IsSolved) AnnounceSolved();
+        }
+#endif
+
         // ------------------------------------------------------------- input
-        private enum Cmd { Up, Down, Left, Right, Press, Wait, Undo, Restart, Hint }
+        private enum Cmd { Up, Down, Left, Right, Press, Wait, Undo, Restart, Hint, PlaySolution }
 
         private static readonly Cmd[] MoveCmds = { Cmd.Up, Cmd.Down, Cmd.Left, Cmd.Right };
 
@@ -181,6 +255,7 @@ namespace ShiftHappens.Puzzles
             return move;
         }
 
+        // Remembers the most recent move key pressed, even mid-step (see HeldMove).
         private void TrackLastMove()
         {
             foreach (var c in MoveCmds)
@@ -191,12 +266,26 @@ namespace ShiftHappens.Puzzles
         // direction while still holding the old one turns her right away.
         private char? HeldMove()
         {
+            if (ignoreHeldMoves)
+            {
+                bool anyHeld = false, anyNew = false;
+                foreach (var c in MoveCmds)
+                {
+                    anyHeld |= Held(c);
+                    anyNew |= Pressed(c);
+                }
+                // A fresh press is a decision made in the puzzle: honour it.
+                // Otherwise she stands still until the old key is released.
+                if (anyNew || !anyHeld) ignoreHeldMoves = false;
+                if (!anyNew) return null;
+            }
             if (Held(lastMove)) return ToAction(lastMove);
             foreach (var c in MoveCmds)
                 if (Held(c)) return ToAction(c);
             return null;
         }
 
+        // Key command to the engine's action letter.
         private static char ToAction(Cmd move)
         {
             switch (move)
@@ -211,9 +300,10 @@ namespace ShiftHappens.Puzzles
         // Pressed = went down on this frame (wasPressedThisFrame / GetKeyDown),
         // Held = is down right now. Only the move keys are ever asked for Held.
         // The keyboard is read directly instead of through the project's
-        // PlayerInputSystem actions, so the puzzle works in a bare test scene.
-        // When the puzzle moves into the Chapters this is the place to switch
-        // over to the team's input actions.
+        // PlayerInputSystem actions, so the same controller works in a bare
+        // test scene and inside a Chapter. If the puzzle should ever follow
+        // the team's input actions (rebinding, gamepad), this is the one place
+        // to change.
 #if ENABLE_INPUT_SYSTEM
         private static bool Pressed(Cmd k)
         {
@@ -230,6 +320,7 @@ namespace ShiftHappens.Puzzles
                 case Cmd.Undo: return kb.zKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame;
                 case Cmd.Restart: return kb.rKey.wasPressedThisFrame;
                 case Cmd.Hint: return kb.hKey.wasPressedThisFrame;
+                case Cmd.PlaySolution: return kb.f8Key.wasPressedThisFrame;
                 default: return false;
             }
         }
@@ -248,6 +339,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 #else
+        // Same keys through the old Input Manager, for projects without the Input System.
         private static bool Pressed(Cmd k)
         {
             switch (k)
@@ -261,10 +353,12 @@ namespace ShiftHappens.Puzzles
                 case Cmd.Undo: return Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.Backspace);
                 case Cmd.Restart: return Input.GetKeyDown(KeyCode.R);
                 case Cmd.Hint: return Input.GetKeyDown(KeyCode.H);
+                case Cmd.PlaySolution: return Input.GetKeyDown(KeyCode.F8);
                 default: return false;
             }
         }
 
+        // The same question for the legacy Input Manager.
         private static bool Held(Cmd k)
         {
             switch (k)

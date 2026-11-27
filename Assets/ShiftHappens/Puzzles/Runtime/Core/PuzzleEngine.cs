@@ -19,7 +19,8 @@
 //        press -> on a switch: line shift (two lines for a double switch) -> colleague answers
 //                 elsewhere (Gallery): hang / take down the painting in the frame above her
 //                 (or on any side of her with "hang_adjacent"); if there is no frame to use,
-//                 with "drop" she puts the painting down on the floor or picks it up again
+//                 with "drop" she puts the painting down on the floor or picks it up again;
+//                 with "pick_adjacent" she picks up a painting lying next to her
 //        wait  -> nothing (only allowed in rooms with workers)
 //   2. the workers' clock ticks (rooms with workers only).
 //
@@ -145,6 +146,7 @@ namespace ShiftHappens.Puzzles
                 {
                     ns = HangOrTakeDown(st, ev);
                     if (ns == null && level.rules.drop) ns = DropOrPickUp(st, ev);
+                    if (ns == null && level.rules.pickAdjacent) ns = PickUpNextToHer(st, ev);
                 }
                 if (ns == null) return null;
             }
@@ -240,9 +242,34 @@ namespace ShiftHappens.Puzzles
                 ev.Add(new PuzzleEvent(PuzzleEventType.Pickup, level.objects[o].id));
             }
 
-            if (level.TerrainAt(target) == 'B' && !ns.usedBrushes.Contains(target) && ns.followers.Count > 0)
+            if (level.rules.deliverByHand)
+            {
+                ns = DeliverByHand(ns, ev);
+            }
+            else if (level.TerrainAt(target) == 'B' && !ns.usedBrushes.Contains(target) && ns.followers.Count > 0)
             {
                 ns = Brush(ns, target, ev);
+            }
+            return ns;
+        }
+
+        /// <summary>
+        /// Rule "deliver_by_hand": a follower is left on its mat only once the
+        /// trail has brought it onto an unused brush tile right next to that
+        /// mat. It then takes the one step onto the mat. Without the rule the
+        /// last follower jumps to its mat from wherever it is as soon as she
+        /// herself steps on any brush, which players read as the object going
+        /// home on its own.
+        /// </summary>
+        private PuzzleState DeliverByHand(PuzzleState ns, List<PuzzleEvent> ev)
+        {
+            foreach (int f in ns.followers.ToList())
+            {
+                Cell at = Find(ns, f);
+                if (level.TerrainAt(at) != 'B' || ns.usedBrushes.Contains(at)) continue;
+                Cell mat = level.rules.mats[level.objects[f].id];
+                if (Math.Abs(mat.r - at.r) + Math.Abs(mat.c - at.c) != 1) continue;
+                ns = LeaveOnMat(ns, f, at, ev);
             }
             return ns;
         }
@@ -281,14 +308,18 @@ namespace ShiftHappens.Puzzles
         /// straight to its mat. Then the mat may shift a line (mat_shift), and if
         /// the door is now open, every remaining brush tile fades (marked used).
         /// </summary>
-        private PuzzleState Brush(PuzzleState ns, Cell cell, List<PuzzleEvent> ev)
+        private PuzzleState Brush(PuzzleState ns, Cell cell, List<PuzzleEvent> ev) =>
+            LeaveOnMat(ns, ns.followers[ns.followers.Count - 1], cell, ev);
+
+        // One brush stroke that sends follower f home: the brush tile is used
+        // up, f leaves the trail for its mat, then mat_shift and the door.
+        private PuzzleState LeaveOnMat(PuzzleState ns, int f, Cell cell, List<PuzzleEvent> ev)
         {
             ns.usedBrushes.Add(cell);
             ns.strokes++;
             ev.Add(new PuzzleEvent(PuzzleEventType.Stroke));
 
-            int f = ns.followers[ns.followers.Count - 1];
-            ns.followers.RemoveAt(ns.followers.Count - 1);
+            ns.followers.Remove(f);
             string id = level.objects[f].id;
             Cell mat = level.rules.mats[id];
             Set(ns, Find(ns, f), -1);
@@ -420,6 +451,32 @@ namespace ShiftHappens.Puzzles
             return null;
         }
 
+        /// <summary>
+        /// Gallery (rule "pick_adjacent"): with empty hands, a press picks up a
+        /// painting lying on a cell next to her, so she does not have to walk
+        /// onto it. The sides are tried in the same order as for hanging: above,
+        /// below, left, right. It comes after hanging and after "drop", so a
+        /// frame next to her or a painting under her feet still wins.
+        /// Walking onto a painting still picks it up too.
+        /// </summary>
+        private PuzzleState PickUpNextToHer(PuzzleState st, List<PuzzleEvent> ev)
+        {
+            if (st.carrying != -1) return null;
+            foreach (Cell side in HangSides)
+            {
+                Cell cell = st.player + side;
+                if (cell.r < 0 || cell.r >= LevelData.Rows || cell.c < 0 || cell.c >= cols) continue;
+                int o = At(st, cell);
+                if (o == -1 || level.objects[o].kind != ObjectKinds.Painting) continue;
+                var ns = st.Clone();
+                Set(ns, cell, -1);
+                ns.carrying = o;
+                ev.Add(new PuzzleEvent(PuzzleEventType.Pickup, level.objects[o].id));
+                return ns;
+            }
+            return null;
+        }
+
         // =====================================================================
         // Line shifting (the heart of the game)
         // =====================================================================
@@ -506,16 +563,38 @@ namespace ShiftHappens.Puzzles
         ///   reach  : she stands on goal.cell and has collected every goal.require
         ///   spots  : every spot holds an UNCOVERED object of the right kind
         ///   frames : every listed frame holds its painting
+        /// A spots or frames goal can also name an "exit" cell. Then the work in
+        /// the room only opens the way out, and the room is solved when she
+        /// stands on that cell with the work still in place.
         /// With needMemory = true the optional memory must also be found.
         /// </summary>
         public bool IsSolved(PuzzleState st, bool needMemory = false)
         {
             if (needMemory && !MemoriesFound(st)) return false;
+            if (!GoalReady(st)) return false;
+            Cell? exit = ExitCell;
+            return !exit.HasValue || st.player == exit.Value;
+        }
+
+        /// <summary>The cell she leaves the room from, or null when the room has none.</summary>
+        public Cell? ExitCell => level.goal.type == "reach" ? level.goal.cell : level.goal.exit;
+
+        /// <summary>
+        /// Everything the room asks for is done and only the walk to the way
+        /// out is left. The View shows the exit as open while this holds; it can
+        /// turn false again when a shift moves a placed object away.
+        /// For rooms without an exit cell this is the same as IsSolved.
+        /// </summary>
+        public bool GoalReady(PuzzleState st)
+        {
             var g = level.goal;
             switch (g.type)
             {
                 case "reach":
-                    return st.player == g.cell && g.require.All(id => st.inventory.Contains(indexOfId[id]));
+                    // A door that waits for brush strokes only counts in rooms
+                    // that have brushes; elsewhere the rule is left unused.
+                    if (level.rules.brushes.Count > 0 && !DoorOpen(st)) return false;
+                    return g.require.All(id => st.inventory.Contains(indexOfId[id]));
                 case "spots":
                     foreach (var s in g.spots)
                     {

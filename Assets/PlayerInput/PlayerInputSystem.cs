@@ -121,16 +121,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
-                },
-                {
-                    ""name"": ""PauseGame"",
-                    ""type"": ""Button"",
-                    ""id"": ""31e6e65a-dbfc-41ea-82ba-27f4416183fc"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -164,17 +154,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""MoveToRightLadder"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""d19745c9-072a-4b90-bc5b-cc9c4b48fe12"",
-                    ""path"": ""<Keyboard>/p"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""PauseGame"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -215,16 +194,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""PauseGame"",
-                    ""type"": ""Button"",
-                    ""id"": ""7d10ca3d-bee8-4a6f-aabf-f499dda00e7c"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
-                },
-                {
                     ""name"": ""Run"",
                     ""type"": ""Button"",
                     ""id"": ""7afe8110-1d90-445f-a659-869224c4516b"",
@@ -255,17 +224,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""RestartLevel"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""cf3b1b80-927f-470c-8198-a4415ea5ee07"",
-                    ""path"": ""<Keyboard>/p"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""PauseGame"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -336,6 +294,35 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
                     ""isPartOfComposite"": false
                 }
             ]
+        },
+        {
+            ""name"": ""SystemInputSystem"",
+            ""id"": ""102321fa-18f3-4933-ac99-ba0202e9a366"",
+            ""actions"": [
+                {
+                    ""name"": ""PauseGame"",
+                    ""type"": ""Button"",
+                    ""id"": ""bb71f437-9210-458b-b232-23b4a50d7c33"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                }
+            ],
+            ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""2b9f3dea-d44f-4dd4-82e5-10cda370ff1f"",
+                    ""path"": ""<Keyboard>/p"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PauseGame"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                }
+            ]
         }
     ],
     ""controlSchemes"": []
@@ -345,20 +332,22 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         m_StairsPlayerInputSystem_MoveUp = m_StairsPlayerInputSystem.FindAction("MoveUp", throwIfNotFound: true);
         m_StairsPlayerInputSystem_MoveToLeftLadder = m_StairsPlayerInputSystem.FindAction("MoveToLeftLadder", throwIfNotFound: true);
         m_StairsPlayerInputSystem_MoveToRightLadder = m_StairsPlayerInputSystem.FindAction("MoveToRightLadder", throwIfNotFound: true);
-        m_StairsPlayerInputSystem_PauseGame = m_StairsPlayerInputSystem.FindAction("PauseGame", throwIfNotFound: true);
         // RoomPlayerInputSystem
         m_RoomPlayerInputSystem = asset.FindActionMap("RoomPlayerInputSystem", throwIfNotFound: true);
         m_RoomPlayerInputSystem_Move = m_RoomPlayerInputSystem.FindAction("Move", throwIfNotFound: true);
         m_RoomPlayerInputSystem_Interact = m_RoomPlayerInputSystem.FindAction("Interact", throwIfNotFound: true);
         m_RoomPlayerInputSystem_RestartLevel = m_RoomPlayerInputSystem.FindAction("RestartLevel", throwIfNotFound: true);
-        m_RoomPlayerInputSystem_PauseGame = m_RoomPlayerInputSystem.FindAction("PauseGame", throwIfNotFound: true);
         m_RoomPlayerInputSystem_Run = m_RoomPlayerInputSystem.FindAction("Run", throwIfNotFound: true);
+        // SystemInputSystem
+        m_SystemInputSystem = asset.FindActionMap("SystemInputSystem", throwIfNotFound: true);
+        m_SystemInputSystem_PauseGame = m_SystemInputSystem.FindAction("PauseGame", throwIfNotFound: true);
     }
 
     ~@PlayerInputSystem()
     {
         UnityEngine.Debug.Assert(!m_StairsPlayerInputSystem.enabled, "This will cause a leak and performance issues, PlayerInputSystem.StairsPlayerInputSystem.Disable() has not been called.");
         UnityEngine.Debug.Assert(!m_RoomPlayerInputSystem.enabled, "This will cause a leak and performance issues, PlayerInputSystem.RoomPlayerInputSystem.Disable() has not been called.");
+        UnityEngine.Debug.Assert(!m_SystemInputSystem.enabled, "This will cause a leak and performance issues, PlayerInputSystem.SystemInputSystem.Disable() has not been called.");
     }
 
     /// <summary>
@@ -437,7 +426,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
     private readonly InputAction m_StairsPlayerInputSystem_MoveUp;
     private readonly InputAction m_StairsPlayerInputSystem_MoveToLeftLadder;
     private readonly InputAction m_StairsPlayerInputSystem_MoveToRightLadder;
-    private readonly InputAction m_StairsPlayerInputSystem_PauseGame;
     /// <summary>
     /// Provides access to input actions defined in input action map "StairsPlayerInputSystem".
     /// </summary>
@@ -461,10 +449,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "StairsPlayerInputSystem/MoveToRightLadder".
         /// </summary>
         public InputAction @MoveToRightLadder => m_Wrapper.m_StairsPlayerInputSystem_MoveToRightLadder;
-        /// <summary>
-        /// Provides access to the underlying input action "StairsPlayerInputSystem/PauseGame".
-        /// </summary>
-        public InputAction @PauseGame => m_Wrapper.m_StairsPlayerInputSystem_PauseGame;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -500,9 +484,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
             @MoveToRightLadder.started += instance.OnMoveToRightLadder;
             @MoveToRightLadder.performed += instance.OnMoveToRightLadder;
             @MoveToRightLadder.canceled += instance.OnMoveToRightLadder;
-            @PauseGame.started += instance.OnPauseGame;
-            @PauseGame.performed += instance.OnPauseGame;
-            @PauseGame.canceled += instance.OnPauseGame;
         }
 
         /// <summary>
@@ -523,9 +504,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
             @MoveToRightLadder.started -= instance.OnMoveToRightLadder;
             @MoveToRightLadder.performed -= instance.OnMoveToRightLadder;
             @MoveToRightLadder.canceled -= instance.OnMoveToRightLadder;
-            @PauseGame.started -= instance.OnPauseGame;
-            @PauseGame.performed -= instance.OnPauseGame;
-            @PauseGame.canceled -= instance.OnPauseGame;
         }
 
         /// <summary>
@@ -566,7 +544,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
     private readonly InputAction m_RoomPlayerInputSystem_Move;
     private readonly InputAction m_RoomPlayerInputSystem_Interact;
     private readonly InputAction m_RoomPlayerInputSystem_RestartLevel;
-    private readonly InputAction m_RoomPlayerInputSystem_PauseGame;
     private readonly InputAction m_RoomPlayerInputSystem_Run;
     /// <summary>
     /// Provides access to input actions defined in input action map "RoomPlayerInputSystem".
@@ -591,10 +568,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "RoomPlayerInputSystem/RestartLevel".
         /// </summary>
         public InputAction @RestartLevel => m_Wrapper.m_RoomPlayerInputSystem_RestartLevel;
-        /// <summary>
-        /// Provides access to the underlying input action "RoomPlayerInputSystem/PauseGame".
-        /// </summary>
-        public InputAction @PauseGame => m_Wrapper.m_RoomPlayerInputSystem_PauseGame;
         /// <summary>
         /// Provides access to the underlying input action "RoomPlayerInputSystem/Run".
         /// </summary>
@@ -634,9 +607,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
             @RestartLevel.started += instance.OnRestartLevel;
             @RestartLevel.performed += instance.OnRestartLevel;
             @RestartLevel.canceled += instance.OnRestartLevel;
-            @PauseGame.started += instance.OnPauseGame;
-            @PauseGame.performed += instance.OnPauseGame;
-            @PauseGame.canceled += instance.OnPauseGame;
             @Run.started += instance.OnRun;
             @Run.performed += instance.OnRun;
             @Run.canceled += instance.OnRun;
@@ -660,9 +630,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
             @RestartLevel.started -= instance.OnRestartLevel;
             @RestartLevel.performed -= instance.OnRestartLevel;
             @RestartLevel.canceled -= instance.OnRestartLevel;
-            @PauseGame.started -= instance.OnPauseGame;
-            @PauseGame.performed -= instance.OnPauseGame;
-            @PauseGame.canceled -= instance.OnPauseGame;
             @Run.started -= instance.OnRun;
             @Run.performed -= instance.OnRun;
             @Run.canceled -= instance.OnRun;
@@ -699,6 +666,102 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
     /// Provides a new <see cref="RoomPlayerInputSystemActions" /> instance referencing this action map.
     /// </summary>
     public RoomPlayerInputSystemActions @RoomPlayerInputSystem => new RoomPlayerInputSystemActions(this);
+
+    // SystemInputSystem
+    private readonly InputActionMap m_SystemInputSystem;
+    private List<ISystemInputSystemActions> m_SystemInputSystemActionsCallbackInterfaces = new List<ISystemInputSystemActions>();
+    private readonly InputAction m_SystemInputSystem_PauseGame;
+    /// <summary>
+    /// Provides access to input actions defined in input action map "SystemInputSystem".
+    /// </summary>
+    public struct SystemInputSystemActions
+    {
+        private @PlayerInputSystem m_Wrapper;
+
+        /// <summary>
+        /// Construct a new instance of the input action map wrapper class.
+        /// </summary>
+        public SystemInputSystemActions(@PlayerInputSystem wrapper) { m_Wrapper = wrapper; }
+        /// <summary>
+        /// Provides access to the underlying input action "SystemInputSystem/PauseGame".
+        /// </summary>
+        public InputAction @PauseGame => m_Wrapper.m_SystemInputSystem_PauseGame;
+        /// <summary>
+        /// Provides access to the underlying input action map instance.
+        /// </summary>
+        public InputActionMap Get() { return m_Wrapper.m_SystemInputSystem; }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
+        public void Enable() { Get().Enable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
+        public void Disable() { Get().Disable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
+        public bool enabled => Get().enabled;
+        /// <summary>
+        /// Implicitly converts an <see ref="SystemInputSystemActions" /> to an <see ref="InputActionMap" /> instance.
+        /// </summary>
+        public static implicit operator InputActionMap(SystemInputSystemActions set) { return set.Get(); }
+        /// <summary>
+        /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <param name="instance">Callback instance.</param>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
+        /// </remarks>
+        /// <seealso cref="SystemInputSystemActions" />
+        public void AddCallbacks(ISystemInputSystemActions instance)
+        {
+            if (instance == null || m_Wrapper.m_SystemInputSystemActionsCallbackInterfaces.Contains(instance)) return;
+            m_Wrapper.m_SystemInputSystemActionsCallbackInterfaces.Add(instance);
+            @PauseGame.started += instance.OnPauseGame;
+            @PauseGame.performed += instance.OnPauseGame;
+            @PauseGame.canceled += instance.OnPauseGame;
+        }
+
+        /// <summary>
+        /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <remarks>
+        /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
+        /// </remarks>
+        /// <seealso cref="SystemInputSystemActions" />
+        private void UnregisterCallbacks(ISystemInputSystemActions instance)
+        {
+            @PauseGame.started -= instance.OnPauseGame;
+            @PauseGame.performed -= instance.OnPauseGame;
+            @PauseGame.canceled -= instance.OnPauseGame;
+        }
+
+        /// <summary>
+        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="SystemInputSystemActions.UnregisterCallbacks(ISystemInputSystemActions)" />.
+        /// </summary>
+        /// <seealso cref="SystemInputSystemActions.UnregisterCallbacks(ISystemInputSystemActions)" />
+        public void RemoveCallbacks(ISystemInputSystemActions instance)
+        {
+            if (m_Wrapper.m_SystemInputSystemActionsCallbackInterfaces.Remove(instance))
+                UnregisterCallbacks(instance);
+        }
+
+        /// <summary>
+        /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
+        /// </summary>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
+        /// </remarks>
+        /// <seealso cref="SystemInputSystemActions.AddCallbacks(ISystemInputSystemActions)" />
+        /// <seealso cref="SystemInputSystemActions.RemoveCallbacks(ISystemInputSystemActions)" />
+        /// <seealso cref="SystemInputSystemActions.UnregisterCallbacks(ISystemInputSystemActions)" />
+        public void SetCallbacks(ISystemInputSystemActions instance)
+        {
+            foreach (var item in m_Wrapper.m_SystemInputSystemActionsCallbackInterfaces)
+                UnregisterCallbacks(item);
+            m_Wrapper.m_SystemInputSystemActionsCallbackInterfaces.Clear();
+            AddCallbacks(instance);
+        }
+    }
+    /// <summary>
+    /// Provides a new <see cref="SystemInputSystemActions" /> instance referencing this action map.
+    /// </summary>
+    public SystemInputSystemActions @SystemInputSystem => new SystemInputSystemActions(this);
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "StairsPlayerInputSystem" which allows adding and removing callbacks.
     /// </summary>
@@ -727,13 +790,6 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnMoveToRightLadder(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "PauseGame" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnPauseGame(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "RoomPlayerInputSystem" which allows adding and removing callbacks.
@@ -764,18 +820,26 @@ public partial class @PlayerInputSystem: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnRestartLevel(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "PauseGame" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnPauseGame(InputAction.CallbackContext context);
-        /// <summary>
         /// Method invoked when associated input action "Run" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnRun(InputAction.CallbackContext context);
+    }
+    /// <summary>
+    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "SystemInputSystem" which allows adding and removing callbacks.
+    /// </summary>
+    /// <seealso cref="SystemInputSystemActions.AddCallbacks(ISystemInputSystemActions)" />
+    /// <seealso cref="SystemInputSystemActions.RemoveCallbacks(ISystemInputSystemActions)" />
+    public interface ISystemInputSystemActions
+    {
+        /// <summary>
+        /// Method invoked when associated input action "PauseGame" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPauseGame(InputAction.CallbackContext context);
     }
 }

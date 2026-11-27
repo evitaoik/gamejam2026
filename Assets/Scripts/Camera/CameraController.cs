@@ -10,8 +10,15 @@ public class CameraController : MonoBehaviour
     [SerializeField] private GameObject hallwayCamera;
     [SerializeField] private HallwayCameraTarget hallwayCameraTarget;
 
+    [Header("Optional Intro Zoom")]
+    [SerializeField] private CinemachineCamera introZoomCamera;
+    [SerializeField] private float introZoomDuration = 2f;
+    [SerializeField] private float introStartSize = 20f;
+    [SerializeField] private float introEndSize = 10f;
+
     private CinemachineBrain cinemachineBrain;
     private Coroutine stairCameraRoutine;
+    private Coroutine introZoomRoutine;
 
     public bool IsStairCameraReady {get; private set;}
 
@@ -28,6 +35,13 @@ public class CameraController : MonoBehaviour
         if (cinemachineBrain == null)
         {
             Debug.LogError("CinemachineBrain not found on main camera", this);
+        }
+
+        if (introZoomCamera != null)
+        {
+            LensSettings lens = introZoomCamera.Lens;
+            lens.OrthographicSize = introStartSize;
+            introZoomCamera.Lens = lens;
         }
     }
     public void ShowStairCamera()
@@ -127,6 +141,49 @@ public class CameraController : MonoBehaviour
         Debug.Log("Hallway camera activated", this);
     }
 
+    public void PlayIntroZoom()
+    {
+        if (introZoomCamera == null)
+        {
+            Debug.LogError("Intro zoom camera is not assigned", this);
+            return;
+        }
+
+        if (introZoomRoutine != null)
+        {
+            StopCoroutine(introZoomRoutine);
+        }
+
+        introZoomRoutine = StartCoroutine(IntroZoomCoroutine());
+    }
+
+    private IEnumerator IntroZoomCoroutine()
+    {
+        float duration = Mathf.Max(0.01f, introZoomDuration);
+        float elapsed = 0f;
+
+        LensSettings lens = introZoomCamera.Lens;
+
+        float currentSize = lens.OrthographicSize;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float progres = Mathf.Clamp01(elapsed / duration);
+            float smoothprogress = Mathf.SmoothStep(0f, 1f, progres);
+
+            lens = introZoomCamera.Lens;
+            lens.OrthographicSize = Mathf.Lerp(currentSize, introEndSize, smoothprogress);
+            introZoomCamera.Lens = lens;
+            yield return null;
+        }
+
+        lens = introZoomCamera.Lens;
+        lens.OrthographicSize = introEndSize;
+        introZoomCamera.Lens = lens;
+
+        introZoomRoutine = null;
+    }
     private IEnumerator WaitUntilStairCameraReady()
     {
         yield return null;

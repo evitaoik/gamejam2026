@@ -15,6 +15,7 @@ public class AudioManager : MonoBehaviour
 
     [Header("Audio Sources")]
     [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource characterSFXSource;
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource secondaryMusicSource;
     [SerializeField] private AudioSource thirdMusicSource;
@@ -36,6 +37,7 @@ public class AudioManager : MonoBehaviour
     private Coroutine fadeOutCoroutine;
 
     private MusicLibrary.MusicEntry currentMusicEntry;
+    private DialogueLibrary.DialogueEntry currentDialogueEntry;
 
     [Header("Movement SFX Variation")]
     [SerializeField] private int avoidPreviousSFX = 2;
@@ -44,6 +46,25 @@ public class AudioManager : MonoBehaviour
     private List<AudioClip> recentRunningClips = new List<AudioClip>();
     private List<AudioClip> recentClimbingClips = new List<AudioClip>();
     private List<AudioClip> recentLineMovingClips = new List<AudioClip>();
+    private List<AudioClip> recentVoiceHitClips = new List<AudioClip>();
+
+
+    [Header("Pause Audio Settings")]
+    [SerializeField, Range(0f, 1f)]
+    private float pausedMusicVolume = 0.25f;
+
+    [SerializeField]
+    private float pauseAudioFadeDuration = 0.05f;
+
+    private Coroutine pauseAudioCoroutine;
+
+    private bool isMusicPaused;
+
+    private float savedMainMusicVolume;
+    private float savedSecondaryMusicVolume;
+    private float savedThirdMusicVolume;
+    private bool dialogueWasPlaying;
+
 
     private void Awake()
     {
@@ -423,9 +444,9 @@ public class AudioManager : MonoBehaviour
 
         if (clip == null) return;
 
-        sfxSource.pitch = Random.Range(0.9f, 1.1f);
-        sfxSource.PlayOneShot(clip, 1f);
-        sfxSource.pitch = 1f;
+        characterSFXSource.pitch = Random.Range(0.9f, 1.1f);
+        characterSFXSource.PlayOneShot(clip, 1f);
+        characterSFXSource.pitch = 1f;
     }
 
 
@@ -438,24 +459,24 @@ public class AudioManager : MonoBehaviour
 
         if (clip == null) return;
 
-        sfxSource.pitch = Random.Range(0.9f, 1.1f);
-        sfxSource.PlayOneShot(clip, 1f);
-        sfxSource.pitch = 1f;
+        characterSFXSource.pitch = Random.Range(0.9f, 1.1f);
+        characterSFXSource.PlayOneShot(clip, 1f);
+        characterSFXSource.pitch = 1f;
     }
 
-    public void PlayClimbing()
-    {
-        AudioClip clip = GetRandomClip(
-            sfxLibrary.Climbing,
-            recentClimbingClips
-        );
+public void PlayClimbing()
+{
+    AudioClip clip = GetRandomClip(
+        sfxLibrary.Climbing,
+        recentClimbingClips
+    );
 
-        if (clip == null) return;
+    if (clip == null) return;
 
-        sfxSource.pitch = Random.Range(0.9f, 1.1f);
-        sfxSource.PlayOneShot(clip, 1f);
-        sfxSource.pitch = 1f;
-    }
+    characterSFXSource.pitch = Random.Range(0.9f, 1.1f);
+    characterSFXSource.PlayOneShot(clip, 1f);
+    characterSFXSource.pitch = 1f;
+}
 
 
     public void PlayLineMoving()
@@ -478,18 +499,54 @@ public class AudioManager : MonoBehaviour
     public void PlayDialogue(DialogueID id)
     {
         DialogueLibrary.DialogueEntry entry = dialogueLibrary.GetDialogue(id);
-        if (entry == null || entry.clip == null)
+
+        if (entry == null || entry.clip == null || entry.clip.Count == 0)
         {
-            Debug.LogError("AudioClip is null");
+            Debug.LogError($"Dialogue entry or clips are missing for {id}!");
             return;
         }
 
-        dialogueSource.clip = entry.clip[Random.Range(0, entry.clip.Count)];
-        dialogueSource.volume = entry.volume;
-        dialogueSource.PlayOneShot(dialogueSource.clip, dialogueSource.volume);
+        if (dialogueSource == null)
+        {
+            Debug.LogError("Dialogue AudioSource is missing!");
+            return;
+        }
+
+        // Get current clip
+        AudioClip clip = entry.clip[entry.currentIndex];
+
+        if (clip == null)
+        {
+            Debug.LogWarning($"Dialogue clip is missing at index {entry.currentIndex}!");
+            return;
+        }
+
+        // Play clip
+        dialogueSource.PlayOneShot(clip, entry.volume);
+
+        // Advance to next clip
+        entry.currentIndex++;
+
+        // Reset sequence when reaching the end
+        if (entry.currentIndex >= entry.clip.Count)
+        {
+            entry.currentIndex = 0;
+        }
     }
 
 
+    public void PlayVoiceGettingHit()
+    {
+        AudioClip clip = GetRandomClip(
+            dialogueLibrary.VoiceGettingHit,
+            recentVoiceHitClips
+        );
+
+        if (clip == null) return;
+
+        dialogueSource.PlayOneShot(clip, 1f);
+
+    }
     //AMBIENCE METHODS
     public void PlayAmbience(AmbienceID id)
     {
@@ -510,6 +567,10 @@ public class AudioManager : MonoBehaviour
     {
         ambienceSource.Stop();
         ambienceSource.clip = null;
+    }
+    public void FadePuzzleFilter(float targetFrequency, float duration)
+    {
+        audioMixer.FadePuzzleFilter(targetFrequency, duration);
     }
 
     public void ReadProgressAndBalanceMusic(float progressPercentage)
@@ -534,4 +595,167 @@ public class AudioManager : MonoBehaviour
             SetThirdStemVolume(wantedVolume3, 0f);
         }
     }
+
+
+
+    // PAUSE AUDIO
+
+    public void PauseMusicAudio()
+    {
+        if (isMusicPaused)
+            return;
+
+        isMusicPaused = true;
+
+        // Pause dialogue immediately
+        if (dialogueSource != null && dialogueSource.isPlaying)
+        {
+            dialogueWasPlaying = true;
+            dialogueSource.Pause();
+        }
+        else
+        {
+            dialogueWasPlaying = false;
+        }
+
+        // Save current music volumes
+        savedMainMusicVolume = musicSource.volume;
+        savedSecondaryMusicVolume = secondaryMusicSource.volume;
+        savedThirdMusicVolume = thirdMusicSource.volume;
+
+        // Start music fade
+        if (pauseAudioCoroutine != null)
+            StopCoroutine(pauseAudioCoroutine);
+
+        pauseAudioCoroutine = StartCoroutine(FadePausedMusic(0.25f));
+
+        // Activate your low-pass filter here
+    }
+
+
+    // RESUME AUDIO
+
+    public void ResumeMusicAudio()
+{
+    if (!isMusicPaused) return;
+
+    isMusicPaused = false;
+
+    if (dialogueSource != null && dialogueWasPlaying)
+    {
+        dialogueSource.UnPause();
+        dialogueWasPlaying = false;
+    }
+
+        if (pauseAudioCoroutine != null)
+    {
+        StopCoroutine(pauseAudioCoroutine);
+    }
+
+    pauseAudioCoroutine = StartCoroutine(
+        RestoreMusicVolume()
+    );
+
+    // Deactivate low-pass filter 
+    // audioMixer.SetPauseFilter(false);
 }
+
+
+// PAUSE MUSIC FADE
+
+private IEnumerator FadePausedMusic(float multiplier)
+{
+    yield return FadeMusicSource(
+        musicSource,
+        savedMainMusicVolume * multiplier,
+        pauseAudioFadeDuration
+    );
+
+    yield return FadeMusicSource(
+        secondaryMusicSource,
+        savedSecondaryMusicVolume * multiplier,
+        pauseAudioFadeDuration
+    );
+
+    yield return FadeMusicSource(
+        thirdMusicSource,
+        savedThirdMusicVolume * multiplier,
+        pauseAudioFadeDuration
+    );
+
+    pauseAudioCoroutine = null;
+}
+
+
+// RESTORE MUSIC VOLUME
+
+private IEnumerator RestoreMusicVolume()
+{
+    Coroutine main = StartCoroutine(
+        FadeMusicSource(
+            musicSource,
+            savedMainMusicVolume,
+            pauseAudioFadeDuration
+        )
+    );
+
+    Coroutine secondary = StartCoroutine(
+        FadeMusicSource(
+            secondaryMusicSource,
+            savedSecondaryMusicVolume,
+            pauseAudioFadeDuration
+        )
+    );
+
+    Coroutine third = StartCoroutine(
+        FadeMusicSource(
+            thirdMusicSource,
+            savedThirdMusicVolume,
+            pauseAudioFadeDuration
+        )
+    );
+
+    yield return main;
+    yield return secondary;
+    yield return third;
+
+    pauseAudioCoroutine = null;
+}
+
+
+// UN-SCALED FADE (WORKS WHEN TIME.TIMESCALE = 0)
+
+private IEnumerator FadeMusicSource(
+    AudioSource source,
+    float targetVolume,
+    float duration)
+{
+    if (source == null) yield break;
+
+    float startingVolume = source.volume;
+
+    if (duration <= 0f)
+    {
+        source.volume = targetVolume;
+        yield break;
+    }
+
+    float elapsed = 0f;
+
+    while (elapsed < duration)
+    {
+        elapsed += Time.unscaledDeltaTime;
+
+        source.volume = Mathf.Lerp(
+            startingVolume,
+            targetVolume,
+            Mathf.Clamp01(elapsed / duration)
+        );
+
+        yield return null;
+    }
+
+    source.volume = targetVolume;
+}
+}
+

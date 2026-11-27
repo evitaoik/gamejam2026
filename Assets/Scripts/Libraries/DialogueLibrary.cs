@@ -9,11 +9,15 @@ public class DialogueLibrary : ScriptableObject
     {
         public DialogueID id;
         public List<AudioClip> clip = new List<AudioClip>();
-        
+
         [Range(0f, 1f)]
         public float volume = 1f;
+
+        [System.NonSerialized]
+        public int currentIndex = 0;
     }
 
+    public List<AudioClip> VoiceGettingHit = new List<AudioClip>();
 
     [SerializeField] private DialogueEntry[] dialogues;
 

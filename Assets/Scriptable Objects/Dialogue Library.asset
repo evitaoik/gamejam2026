@@ -12,9 +12,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c52f1737fb718bb4a9ba78e56fff8ffc, type: 3}
   m_Name: Dialogue Library
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLibrary
+  VoiceGettingHit:
+  - {fileID: 8300000, guid: f6b377021fc578743961d534ca7fe23a, type: 3}
+  - {fileID: 8300000, guid: 14fcd616d8c5fe84cadef75d66a9e43b, type: 3}
+  - {fileID: 8300000, guid: 1e3b7883dfb2b6a4588acd149ba1e1ea, type: 3}
+  - {fileID: 8300000, guid: 2e895f4d938f35a40a7fc161bb7ea20a, type: 3}
+  - {fileID: 8300000, guid: 8621dfa7bec9f66428cea62730da2698, type: 3}
   dialogues:
-  - id: 0
+  - id: 5
     clip:
-    - {fileID: 8300000, guid: 069c60cc76c87384a991efc61f5e8623, type: 3}
-    - {fileID: 8300000, guid: 43c445476bafd4a46ac90b64c3fb7aae, type: 3}
+    - {fileID: 8300000, guid: c95e8f971dfe85040b7bd058d1a6e62d, type: 3}
+    - {fileID: 8300000, guid: a9593b1268791344daa5b65f311f775f, type: 3}
+    - {fileID: 8300000, guid: 17799600e01636f4bbd1916d7d766558, type: 3}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 8300000, guid: 256ff442c1cef5043a93dd9d63106dc3, type: 3}
+    volume: 1
+  - id: 6
+    clip:
+    - {fileID: 8300000, guid: 264901a5487166448b3e2c52b030c499, type: 3}
+    - {fileID: 8300000, guid: 3ee7eff3d04f040479130496155f17a2, type: 3}
+    - {fileID: 8300000, guid: 62e95cc029f80e641b31368695769d5c, type: 3}
+    - {fileID: 8300000, guid: 0723ac759ff880844bb4b8feb911d193, type: 3}
+    - {fileID: 8300000, guid: 0bb638e8a363b1748bf1579806bd877d, type: 3}
+    - {fileID: 8300000, guid: 1510fd2de6bbe5347916866cef31d4b8, type: 3}
+    volume: 1
+  - id: 7
+    clip:
+    - {fileID: 8300000, guid: bcae594e5fcb63d4487b66bdfaa8f937, type: 3}
+    - {fileID: 8300000, guid: d2349c66a4804a649acde497fff221d0, type: 3}
+    - {fileID: 8300000, guid: ddf35ea47d836524b89f3001e62d6913, type: 3}
+    - {fileID: 8300000, guid: 068c10b221fac0149a73f61a6759e30e, type: 3}
+    - {fileID: 8300000, guid: e994c77fe792522488388299b8adda09, type: 3}
+    - {fileID: 8300000, guid: 60ddeea72998ccf4498bdc005db1ccd6, type: 3}
+    - {fileID: 8300000, guid: 8304c5797052dc04e85a876c3e6d2d27, type: 3}
     volume: 1
