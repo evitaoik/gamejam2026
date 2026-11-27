@@ -14,16 +14,25 @@
 // An object with no matching entry (or an entry with an empty model) is drawn
 // as a coloured cube, exactly like DebugGridView does, so a room is playable
 // while its art is still being made. Adding a model later needs no code.
+//
+// A model may come with clips (the seated NPCs do). Idle loops while the
+// object stands still. Lean Left / Lean Right are the body tilting to its own
+// left or right; when a line slides the object one way, the body leans the
+// other way, as it would on a chair that is suddenly pulled. The setup menu
+// fills these from the model's file by name ("idle", "left", "right"); they
+// can also be set by hand.
 // -----------------------------------------------------------------------------
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace ShiftHappens.Puzzles
 {
     [CreateAssetMenu(fileName = "PuzzleArtSet", menuName = "Shift Happens/Puzzle Art Set")]
     public sealed class PuzzleArtSet : ScriptableObject
     {
+        // One model and how to stand it on a cell.
         [Serializable]
         public sealed class Entry
         {
@@ -37,9 +46,35 @@ namespace ShiftHappens.Puzzles
             public float maxHeight = 0f;
             [Tooltip("Extra turn around the vertical axis, in degrees.")]
             public float yaw = 0f;
+            [Tooltip("Keep the size the model was imported at instead of fitting it to the cell. " +
+                     "For characters made to the same scale as Felicity, so they stand next to her " +
+                     "in proportion. Footprint and Max Height are then ignored.")]
+            public bool keepImportedSize = false;
+            [Tooltip("Float, bob, turn and glow like a memory does (settings under Memories on the " +
+                     "room view). For other things the player has to find, such as the sketchbook " +
+                     "that opens the door in L1. Memories do this anyway.")]
+            public bool floatLikeMemory = false;
+            [Tooltip("Optional. Loops while the object stands still.")]
+            public AnimationClip idle;
+            [Tooltip("Optional. The body leaning to its own left. Played once when a line moves " +
+                     "the object to its right: the body lags behind the chair.")]
+            [FormerlySerializedAs("moveLeft")]
+            public AnimationClip leanLeft;
+            [Tooltip("Optional. The body leaning to its own right. Played once when a line moves " +
+                     "the object to its left.")]
+            [FormerlySerializedAs("moveRight")]
+            public AnimationClip leanRight;
+            [Tooltip("Optional. Played once and held at its last frame, e.g. the door guard " +
+                     "letting her through when the exit opens.")]
+            public AnimationClip done;
+
+            public bool HasClips => idle != null || leanLeft != null || leanRight != null || done != null;
         }
 
         public List<Entry> entries = new List<Entry>();
+
+        /// <summary>The entry with this key, for things that are not puzzle objects (the door guard).</summary>
+        public Entry FindByKey(string key) => ByKey(key);
 
         /// <summary>The entry for an object, or null when it should stay a cube.</summary>
         public Entry Find(ObjectDef o)

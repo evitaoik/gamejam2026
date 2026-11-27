@@ -52,13 +52,40 @@ namespace ShiftHappens.Puzzles
         /// bridge keeps it off until Felicity has walked onto the grid, and
         /// turns it off again once the room is solved.
         /// </summary>
-        public bool InputEnabled { get; set; } = true;
+        public bool InputEnabled
+        {
+            get => inputEnabled;
+            set
+            {
+                // She arrives from the hallway with a move key usually still
+                // held. That key belongs to the walk that brought her here, not
+                // to the puzzle, so it must not carry her on into the room.
+                if (value && !inputEnabled) ignoreHeldMoves = true;
+                inputEnabled = value;
+            }
+        }
+        private bool inputEnabled = true;
+        private bool ignoreHeldMoves;   // until every move key has been let go, or a new one pressed
+
+        /// <summary>
+        /// Turns the keys on and lets a move key that is already held carry
+        /// on into the puzzle. For a player who walked her in by hand, the key
+        /// still down is a decision about the room, and dropping it made her
+        /// stop dead on the start cell until the key was pressed again.
+        /// </summary>
+        public void EnableInputKeepingHeldMove()
+        {
+            inputEnabled = true;
+            ignoreHeldMoves = false;
+        }
 
         private IPuzzleView View => view as IPuzzleView;
         private bool busy;      // an animation is playing
         private bool finished;  // the room is solved
         private Cmd lastMove = Cmd.Up; // the move key pressed most recently
 
+        // The View can be any component implementing IPuzzleView, which is why
+        // the field is a plain Component and checked here.
         private void Start()
         {
             if (View == null)
@@ -101,6 +128,8 @@ namespace ShiftHappens.Puzzles
             View.Build(engine, Session.Current);
         }
 
+        // One action per frame at most, and none while the view is still showing
+        // the previous one.
         private void Update()
         {
             // Runs even while an animation plays, so a change of direction in
@@ -163,6 +192,8 @@ namespace ShiftHappens.Puzzles
             busy = false;
         }
 
+        // Called once per solve. Undo after solving clears 'finished', so the
+        // player can go back for the memory and solve again.
         private void AnnounceSolved()
         {
             finished = true;
@@ -224,6 +255,7 @@ namespace ShiftHappens.Puzzles
             return move;
         }
 
+        // Remembers the most recent move key pressed, even mid-step (see HeldMove).
         private void TrackLastMove()
         {
             foreach (var c in MoveCmds)
@@ -234,12 +266,26 @@ namespace ShiftHappens.Puzzles
         // direction while still holding the old one turns her right away.
         private char? HeldMove()
         {
+            if (ignoreHeldMoves)
+            {
+                bool anyHeld = false, anyNew = false;
+                foreach (var c in MoveCmds)
+                {
+                    anyHeld |= Held(c);
+                    anyNew |= Pressed(c);
+                }
+                // A fresh press is a decision made in the puzzle: honour it.
+                // Otherwise she stands still until the old key is released.
+                if (anyNew || !anyHeld) ignoreHeldMoves = false;
+                if (!anyNew) return null;
+            }
             if (Held(lastMove)) return ToAction(lastMove);
             foreach (var c in MoveCmds)
                 if (Held(c)) return ToAction(c);
             return null;
         }
 
+        // Key command to the engine's action letter.
         private static char ToAction(Cmd move)
         {
             switch (move)
@@ -293,6 +339,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 #else
+        // Same keys through the old Input Manager, for projects without the Input System.
         private static bool Pressed(Cmd k)
         {
             switch (k)
@@ -311,6 +358,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 
+        // The same question for the legacy Input Manager.
         private static bool Held(Cmd k)
         {
             switch (k)

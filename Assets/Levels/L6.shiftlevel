@@ -2,7 +2,7 @@
   "format": "shiftlevel/1",
   "id": "L6",
   "name": "The Staircase",
-  "player": [5, 1],
+  "player": [5, 4],
   "terrain": [
     "#######.##P#",
     ".#.####.##v#",
