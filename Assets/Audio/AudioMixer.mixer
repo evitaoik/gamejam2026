@@ -177,8 +177,18 @@ AudioMixerController:
   m_EnableSuspend: 0
   m_UpdateMode: 0
   m_ExposedParameters:
+  - guid: d3ed05faaeafc7e409caf9474b4a4f55
+    name: AmbienceVolume
   - guid: 7dae023129717ab4fa05a6a643a7ff89
     name: HighpassPuzzle
+  - guid: c2ccf0e20bff77a48aab5bbaa4412ff3
+    name: DialogueVolume
+  - guid: 76027dc26fdba6e4a8591e44250f829b
+    name: MasterVolume
+  - guid: 8a1247f446e53e548895a55bd17830d6
+    name: MusicVolume
+  - guid: eab75957a3279554ca1e3dc5e1176dbb
+    name: SFXVolume
   m_AudioMixerGroupViews:
   - guids:
     - d9f1627d05a2c074f98290f3f9bb5008
