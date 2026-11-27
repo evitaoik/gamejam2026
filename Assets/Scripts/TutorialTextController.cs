@@ -7,6 +7,8 @@ public class TutorialTextController : MonoBehaviour
     [SerializeField] private TMP_Text text;
     [SerializeField] private float fadeDuration = 1f;
     [SerializeField] private bool startHidden = true;
+    [SerializeField] private bool fadeInOnStart = false;
+    [SerializeField] private float startDelay = 0f;
 
     private Coroutine fadeCoroutine;
 
@@ -23,6 +25,18 @@ public class TutorialTextController : MonoBehaviour
         }
     }
 
+    private IEnumerator Start()
+    {
+        if (!fadeInOnStart) yield break;
+
+        if (startDelay > 0f)
+        {
+            yield return new WaitForSeconds(startDelay);
+        }
+
+        FadeIn();
+    }
+    
     public void FadeIn()
     {
         StartFade(1f);

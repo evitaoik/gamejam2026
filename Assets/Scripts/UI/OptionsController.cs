@@ -38,7 +38,7 @@ public class OptionsController : MonoBehaviour
             musicSlider.SetValueWithoutNotify(savedMusic);
         }
 
-        ApplySoundVolume(savedSound);
+        //ApplySoundVolume(savedSound);
       
     }
 

@@ -2,6 +2,12 @@ public enum DialogueID
 {
     Hit,
     Relief,
+    StartingLine,
     TutorialEnteringLine,
-    TutorialExitingLine
+    TutorialExitingLine,
+
+    BeforeLadder,
+    AfterLadder,
+    EnteringPuzzle,
+    ExitingPuzzle
 }

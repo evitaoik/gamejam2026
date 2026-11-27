@@ -14,6 +14,8 @@ public class StairController : MonoBehaviour
     [SerializeField] private Transform firstHallwayCameraAnchor;
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
 
+    [Header("Texts References")]
+    [SerializeField] private TutorialTextController stairTutorialText; // Αναφορά στο TutorialTextController για το κείμενο της σκάλας
     [SerializeField] private TutorialTextController hallwayTutorialText; // Αναφορά στο TutorialTextController για το κείμενο του διαδρόμου
     
   
@@ -80,6 +82,11 @@ public class StairController : MonoBehaviour
         
 
         Debug.Log("Player started climbing the stairs on lane " + currentLaneIndex);
+
+        if (stairTutorialText != null)
+        {
+            stairTutorialText.FadeIn();
+        }
     }
 
 
@@ -169,6 +176,11 @@ public class StairController : MonoBehaviour
         if (hallwayTutorialText != null)
         {
             hallwayTutorialText.FadeIn();
+        }
+
+        if (stairTutorialText != null)
+        {
+            stairTutorialText.FadeOut();
         }
         
        

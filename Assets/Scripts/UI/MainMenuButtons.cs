@@ -48,7 +48,7 @@ public class MainMenuButtons : MonoBehaviour
             musicSlider.value = savedMusic;
         }
 
-        AudioListener.volume = savedSound;
+        // AudioListener.volume = savedSound;
 
         int savedColorblind = PlayerPrefs.GetInt("ColorblindFilter", 0);
 
@@ -85,12 +85,14 @@ public class MainMenuButtons : MonoBehaviour
 
         Time.timeScale = 1f;
         sceneLoader.StartGame();
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Play);
 
         Debug.Log("Start Game button clicked!");
     }
         
     public void OpenHowToPlay()
     {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
         mainMenuPanel.SetActive(false);
         howToPlayPanel.SetActive(true);
         Debug.Log("how to play button clicked!");
@@ -98,6 +100,7 @@ public class MainMenuButtons : MonoBehaviour
 
     public void OpenOptions()
     {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
         mainMenuPanel.SetActive(false);
         optionsPanel.SetActive(true);
         Debug.Log("options button clicked!");
@@ -105,6 +108,7 @@ public class MainMenuButtons : MonoBehaviour
 
     public void OpenCredits()
     {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
         mainMenuPanel.SetActive(false);
         creditsPanel.SetActive(true);
         Debug.Log("credits button clicked!");
@@ -118,6 +122,7 @@ public class MainMenuButtons : MonoBehaviour
 
     public void BackToMainMenu()
     {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Back);
         optionsPanel.SetActive(false);
         creditsPanel.SetActive(false);
         howToPlayPanel.SetActive(false);
@@ -134,6 +139,7 @@ public class MainMenuButtons : MonoBehaviour
 
     public void ResumeGame()
     {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
         hudPauseButton.SetActive(true);
         pauseMenuPanel.SetActive(false);
         optionsPanel.SetActive(false);
@@ -142,12 +148,16 @@ public class MainMenuButtons : MonoBehaviour
 
     public void OpenPauseOptions()
     {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
+
         pauseMenuPanel.SetActive(false);
         optionsPanel.SetActive(true);
     }
 
     public void BackToPauseMenu()
     {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Back);
+
         optionsPanel.SetActive(false);
         pauseMenuPanel.SetActive(true);
     }
