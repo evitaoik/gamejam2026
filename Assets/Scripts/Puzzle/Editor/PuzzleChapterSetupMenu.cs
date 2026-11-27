@@ -54,20 +54,23 @@ public static class PuzzleChapterSetupMenu
     // no model yet and is drawn as a cube.
     private static readonly (string key, string path, float footprint, float maxHeight)[] KnownArt =
     {
-        (ObjectKinds.Canvas,    "Assets/Art/Ladder Assets/canvas.fbx",  0.80f, 1.10f),
+        (ObjectKinds.Canvas,    "Assets/Art/Models/Level Assets/canvas.fbx",  0.80f, 1.10f),
         (ObjectKinds.Painting,  "Assets/Art/Ladder Assets/korniza.fbx", 0.70f, 0.90f),
         (ObjectKinds.Frame,     "Assets/Art/Ladder Assets/korniza.fbx", 0.80f, 1.00f),
         (ObjectKinds.Furniture, "Assets/Art/Ladder Assets/chair.fbx",   0.75f, 1.00f),
         (ObjectKinds.Item,      "Assets/Art/Ladder Assets/book1.fbx",   0.45f, 0.40f),
-        (ObjectKinds.Memory,    "Assets/Art/Ladder Assets/paint1.fbx",  0.45f, 0.45f),
+        (ObjectKinds.Memory,    "Assets/Art/Models/Interactables/sketchpad.fbx", 0.60f, 0.45f),
         (ObjectKinds.Person,    "Assets/Art/Models/npc_ladder.fbx",     0.55f, 1.10f),
-        (ObjectKinds.Easel,     null, 0.80f, 0f),
-        (ObjectKinds.Drawer,    null, 0.80f, 0f),
-        (ObjectKinds.Lamp,      null, 0.60f, 0f),
-        (ObjectKinds.Crate,     null, 0.80f, 0f),
+        (ObjectKinds.Easel,     "Assets/Art/Models/Level Assets/easel.fbx", 0.80f, 1.20f),
+        (ObjectKinds.Drawer,    "Assets/Art/Models/Level Assets/drawers.fbx", 0.80f, 0f),
+        (ObjectKinds.Lamp,      "Assets/Art/Models/Level Assets/Floorlamp1.fbx", 0.60f, 0f),
+        (ObjectKinds.Crate,     "Assets/Art/Models/Level Assets/crate.fbx", 0.80f, 0f),
         (ObjectKinds.Follower,  null, 0.60f, 0f),
     };
 
+    // Makes the art set if it is missing and adds a line for every kind in
+    // KnownArt that it does not have yet. Lines that exist are never touched,
+    // so models and numbers set by hand in the Inspector survive a re-run.
     [MenuItem("Shift Happens/Create or Update Puzzle Art Set")]
     public static PuzzleArtSet CreateOrUpdateArtSet()
     {
@@ -104,12 +107,55 @@ public static class PuzzleChapterSetupMenu
             added++;
         }
 
+        int clipsFound = FillClips(set);
+
         EditorUtility.SetDirty(set);
         AssetDatabase.SaveAssets();
-        Debug.Log($"Puzzle Art Set: {added} line(s) added, {missing} of them still without a model. {ArtSetPath}", set);
+        Debug.Log($"Puzzle Art Set: {added} line(s) added, {missing} of them still without a model, " +
+                  $"{clipsFound} clip(s) filled in. {ArtSetPath}", set);
         return set;
     }
 
+    // Fills the empty clip slots of every entry from the clips inside its
+    // model's file, matched by name: "idle", "left", "right". The artists name
+    // them like npc_chair1_left, so no setup is needed when a model arrives.
+    // Only files made for the rooms count: those with a left and a right
+    // clip (the seated NPCs) or a "done" clip (the door guard). The ladder NPC
+    // has an idle too, but it is a pose on the ladder and looks wrong in a
+    // room. Slots that already hold a clip are left alone.
+    private static int FillClips(PuzzleArtSet set)
+    {
+        int found = 0;
+        foreach (var entry in set.entries)
+        {
+            if (entry.model == null) continue;
+            string path = AssetDatabase.GetAssetPath(entry.model);
+            if (string.IsNullOrEmpty(path)) continue;
+
+            AnimationClip idle = null, left = null, right = null, done = null;
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (!(asset is AnimationClip clip) || clip.name.StartsWith("__preview__")) continue;
+                string n = clip.name.ToLowerInvariant();
+                if (n.Contains("idle")) idle = clip;
+                else if (n.Contains("left")) left = clip;
+                else if (n.Contains("right")) right = clip;
+                else if (n.Contains("done")) done = clip;
+            }
+            bool sideSteps = left != null && right != null;
+            if (!sideSteps && done == null) continue;
+
+            if (entry.idle == null && idle != null) { entry.idle = idle; found++; }
+            if (sideSteps && entry.leanLeft == null) { entry.leanLeft = left; found++; }
+            if (sideSteps && entry.leanRight == null) { entry.leanRight = right; found++; }
+            if (done != null && entry.done == null) { entry.done = done; found++; }
+        }
+        return found;
+    }
+
+    // Puts a Puzzle object (view, controller, gizmo, bridge) into the open
+    // Chapter, fitted on its room model and wired to the Chapter. Safe to
+    // run again: a Chapter that already has a puzzle is left as it is.
     [MenuItem("Shift Happens/Add Puzzle To Selected Chapter")]
     public static void AddPuzzleToSelectedChapter()
     {
@@ -195,6 +241,54 @@ public static class PuzzleChapterSetupMenu
                   "Check the grid gizmo against the room and move the Puzzle object if it is off.", puzzleObject);
     }
 
+    // Where Chapter_02's room model sits inside its puzzle section. Every
+    // Chapter is built from the same prefab, so a room placed here lines up
+    // with the hallway the same way level2 does.
+    private static readonly Vector3 RoomInSection = new Vector3(62.5f, 9.96f, 10.68f);
+
+    // For Chapters the level designers have not reached yet: drops the room
+    // model level<N>.fbx into the puzzle section.
+    [MenuItem("Shift Happens/Add Room Model To Selected Chapter")]
+    public static void AddRoomModelToSelectedChapter()
+    {
+        Chapter chapter = FindChapter();
+        if (chapter == null)
+        {
+            EditorUtility.DisplayDialog("Add Room Model",
+                "Open a Chapter scene and select its Chapter root (or any object inside it) first.", "OK");
+            return;
+        }
+        if (FindRoomModel(chapter) is Transform existing && existing.name.ToLowerInvariant() == "level" + chapter.ChapterIndex)
+        {
+            Selection.activeGameObject = existing.gameObject;
+            Debug.Log($"Chapter {chapter.ChapterIndex} already has its room model. It is selected now.", existing);
+            return;
+        }
+
+        string path = $"Assets/Art/Levels/level{chapter.ChapterIndex}.fbx";
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (model == null)
+        {
+            EditorUtility.DisplayDialog("Add Room Model", $"There is no {path}.", "OK");
+            return;
+        }
+
+        Transform section = chapter.PuzzleSection != null ? chapter.PuzzleSection.transform : chapter.transform;
+        var room = (GameObject)PrefabUtility.InstantiatePrefab(model, section);
+        Undo.RegisterCreatedObjectUndo(room, "Add Room Model");
+        room.transform.localPosition = RoomInSection;
+        room.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        room.transform.localScale = Vector3.one;
+
+        EditorSceneManager.MarkSceneDirty(room.scene);
+        Selection.activeGameObject = room;
+        Debug.Log($"Room model {model.name} added to Chapter {chapter.ChapterIndex} where Chapter 2 has its room. " +
+                  "Add Puzzle To Selected Chapter will now fit the grid onto it.", room);
+    }
+
+    // Re-reads every Chapter's room model and stores which cells its furniture
+    // covers. Run it after an artist updates a room. It opens and saves each
+    // Chapter scene in turn and then restores the scenes that were open.
     [MenuItem("Shift Happens/Find Furniture In Room Models")]
     public static void FindFurnitureInAllChapters()
     {

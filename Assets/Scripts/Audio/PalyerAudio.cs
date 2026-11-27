@@ -8,6 +8,7 @@ public class PlayerAudio : MonoBehaviour
     private void Start()
     {
         AudioManager.Instance.PlayAmbience(AmbienceID.Wind_Soft);
+   
     }
     public void WalkingSound()
     {
@@ -25,6 +26,13 @@ public class PlayerAudio : MonoBehaviour
     public void GettingHit()
     {
         AudioManager.Instance.PlayVoiceGettingHit();
+    }
+
+    private IEnumerator PlayDialogueAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        AudioManager.Instance.PlayDialogue(DialogueID.StartingLine);
     }
 }
 
