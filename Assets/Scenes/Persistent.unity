@@ -2959,6 +2959,8 @@ MonoBehaviour:
   secondaryVolumeHallwayThreshold: 70
   thirdyVolumeHallwayThreshold: 50
   avoidPreviousSFX: 2
+  pausedMusicVolume: 0.25
+  pauseAudioFadeDuration: 0.05
 --- !u!4 &1208262486
 Transform:
   m_ObjectHideFlags: 0
@@ -4485,6 +4487,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7148701873021589476, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8932704351437646001, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
+      propertyPath: m_WholeNumbers
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

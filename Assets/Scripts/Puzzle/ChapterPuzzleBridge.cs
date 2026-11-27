@@ -364,7 +364,6 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (!doorSoundPlayed) PlayDoorSound();
 
         // The line Felicity says on her way out belongs to the tutorial room.
-        if (levelId == TutorialLevelId) StartCoroutine(PlayDialogueAfterDelay(3f));
 
         PuzzleSolved?.Invoke(levelId, memoryFound);
 
@@ -375,13 +374,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     }
 
     // The audio team wanted the line a moment after the door, not on top of it.
-    private IEnumerator PlayDialogueAfterDelay(float delay)
-    {
-        yield return new WaitForSeconds(delay);
 
-        // A Chapter scene opened on its own for testing has no AudioManager.
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayDialogue(DialogueID.TutorialExitingLine);
-    }
 
     // One place for the door sound, so it can never play twice for one opening.
     private void PlayDoorSound()
