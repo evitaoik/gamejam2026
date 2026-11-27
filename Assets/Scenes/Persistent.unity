@@ -3276,6 +3276,8 @@ MonoBehaviour:
   secondaryVolumeHallwayThreshold: 70
   thirdyVolumeHallwayThreshold: 50
   avoidPreviousSFX: 2
+  pausedMusicVolume: 0.25
+  pauseAudioFadeDuration: 0.05
 --- !u!4 &1208262486
 Transform:
   m_ObjectHideFlags: 0
