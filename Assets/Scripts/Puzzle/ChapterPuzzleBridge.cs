@@ -157,7 +157,6 @@ public class ChapterPuzzleBridge : MonoBehaviour
 
         AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
 
-        StartCoroutine(PlayDialogueAfterDelay(3f));
 
         PuzzleSolved?.Invoke(levelId, memoryFound);
 

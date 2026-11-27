@@ -19,7 +19,22 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 2e895f4d938f35a40a7fc161bb7ea20a, type: 3}
   - {fileID: 8300000, guid: 8621dfa7bec9f66428cea62730da2698, type: 3}
   dialogues:
-  - id: 3
+  - id: 6
     clip:
-    - {fileID: 8300000, guid: ba09504beafda494abeb7dde8ebffbaf, type: 3}
+    - {fileID: 8300000, guid: 264901a5487166448b3e2c52b030c499, type: 3}
+    - {fileID: 8300000, guid: 4bf1ac3f04c609e4f90ec88b2249f3f2, type: 3}
+    - {fileID: 8300000, guid: 62e95cc029f80e641b31368695769d5c, type: 3}
+    - {fileID: 8300000, guid: 0723ac759ff880844bb4b8feb911d193, type: 3}
+    - {fileID: 8300000, guid: d2d7f522b924ad341bc8e0e3e898c1cf, type: 3}
+    volume: 1
+  - id: 7
+    clip:
+    - {fileID: 8300000, guid: bcae594e5fcb63d4487b66bdfaa8f937, type: 3}
+    - {fileID: 8300000, guid: d2349c66a4804a649acde497fff221d0, type: 3}
+    - {fileID: 8300000, guid: ddf35ea47d836524b89f3001e62d6913, type: 3}
+    - {fileID: 8300000, guid: 068c10b221fac0149a73f61a6759e30e, type: 3}
+    volume: 1
+  - id: 2
+    clip:
+    - {fileID: 8300000, guid: bcae594e5fcb63d4487b66bdfaa8f937, type: 3}
     volume: 1

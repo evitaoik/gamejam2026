@@ -37,6 +37,7 @@ public class AudioManager : MonoBehaviour
     private Coroutine fadeOutCoroutine;
 
     private MusicLibrary.MusicEntry currentMusicEntry;
+    private DialogueLibrary.DialogueEntry currentDialogueEntry;
 
     [Header("Movement SFX Variation")]
     [SerializeField] private int avoidPreviousSFX = 2;
@@ -480,15 +481,39 @@ public void PlayClimbing()
     public void PlayDialogue(DialogueID id)
     {
         DialogueLibrary.DialogueEntry entry = dialogueLibrary.GetDialogue(id);
-        if (entry == null || entry.clip == null)
+
+        if (entry == null || entry.clip == null || entry.clip.Count == 0)
         {
-            Debug.LogError("AudioClip is null");
+            Debug.LogError($"Dialogue entry or clips are missing for {id}!");
             return;
         }
 
-        dialogueSource.clip = entry.clip[Random.Range(0, entry.clip.Count)];
-        dialogueSource.volume = entry.volume;
-        dialogueSource.PlayOneShot(dialogueSource.clip, dialogueSource.volume);
+        if (dialogueSource == null)
+        {
+            Debug.LogError("Dialogue AudioSource is missing!");
+            return;
+        }
+
+        // Get current clip
+        AudioClip clip = entry.clip[entry.currentIndex];
+
+        if (clip == null)
+        {
+            Debug.LogWarning($"Dialogue clip is missing at index {entry.currentIndex}!");
+            return;
+        }
+
+        // Play clip
+        dialogueSource.PlayOneShot(clip, entry.volume);
+
+        // Advance to next clip
+        entry.currentIndex++;
+
+        // Reset sequence when reaching the end
+        if (entry.currentIndex >= entry.clip.Count)
+        {
+            entry.currentIndex = 0;
+        }
     }
 
 

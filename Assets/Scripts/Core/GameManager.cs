@@ -93,16 +93,17 @@ public class GameManager : MonoBehaviour
         {
             AudioManager.Instance.StopMusicTransitions();
             AudioManager.Instance.FadeInMusic(chapter.PuzzleMusic);
-
-            AudioManager.Instance.FadePuzzleFilter(3500f, 6f);
+            AudioManager.Instance.PlayDialogue(DialogueID.EnteringPuzzle);
+            AudioManager.Instance.FadePuzzleFilter(5000f, 6f);
         }
     }
     private void HandleHallwaySectionStarted(Chapter chapter)
     {
         if (AudioManager.Instance != null)
         {
-
+            AudioManager.Instance.FadeOutMusic();
             AudioManager.Instance.FadePuzzleFilter(100f, 6f);
+            AudioManager.Instance.PlayDialogue(DialogueID.AfterLadder);
         }
     }
 
