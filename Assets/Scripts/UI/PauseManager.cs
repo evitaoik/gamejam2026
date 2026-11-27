@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using System;
 
 public class PauseManager : MonoBehaviour
 {
@@ -15,6 +16,7 @@ public class PauseManager : MonoBehaviour
     private bool isPaused; // Καταγράφει αν το παιχνίδι είναι σε κατάσταση παύσης.
 
     public bool IsPaused => isPaused; // Καταγράφει αν το παιχνίδι είναι σε κατάσταση παύσης.
+    public event Action<bool> PauseStateChanged; // Εκπέμπει γεγονός όταν αλλάζει η κατάσταση παύσης.
 
     private void Awake()
     {
@@ -70,6 +72,7 @@ public class PauseManager : MonoBehaviour
         {
             PauseGame();
         }
+        PauseStateChanged?.Invoke(isPaused);
     }
 
     public void PauseGame()

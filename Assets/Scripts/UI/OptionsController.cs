@@ -6,7 +6,7 @@ public class OptionsController : MonoBehaviour
 {
     private const string SoundVolumeKey = "SoundVolume";
     private const string MusicVolumeKey = "MusicVolume";
-    private const string ColorblindFilterKey = "ColorblindFilter";
+    
 
     [Header("Audio Sliders")]
     [SerializeField] private Slider soundSlider;
@@ -44,18 +44,12 @@ public class OptionsController : MonoBehaviour
 
     public void SetSoundVolume(float volume)
     {
-        ApplySoundVolume(volume);
-
-        PlayerPrefs.SetFloat(
-            SoundVolumeKey,
-            volume);
+        // Αποθήκευση της έντασης ήχου
     }
 
     public void SetMusicVolume(float volume)
     {
-        PlayerPrefs.SetFloat(
-            MusicVolumeKey,
-            volume);
+        // Αποθήκευση της έντασης μουσικής
 
         // Θα συνδεθεί με τον AudioManager όταν προσθέσουμε
         // ξεχωριστό έλεγχο έντασης μουσικής.
@@ -64,7 +58,7 @@ public class OptionsController : MonoBehaviour
 
     private void ApplySoundVolume(float volume)
     {
-        AudioListener.volume = volume;
+        // Εφαρμογή της έντασης ήχου στο AudioListener
     }
 
   

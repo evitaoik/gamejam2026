@@ -50,6 +50,7 @@ public class PlayerHealth : MonoBehaviour
         if (isDamaged) return false; // Αν ο παίκτης είναι ήδη σε κατάσταση ζημιάς, δεν παίρνει άλλο χτύπημα
        
         currentLives--;
+        PlayerLivesChanged?.Invoke(currentLives);
         Debug.Log("Player took a hit. Current lives: " + currentLives);
         AudioManager.Instance.PlayDialogue(DialogueID.Hit); // Παίζει τον ήχο του χτυπήματος
         

@@ -1,10 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System;
 
 public class PlayerController : MonoBehaviour
 { 
     [SerializeField] private PlayerMode currentMode = PlayerMode.Transition;
     public PlayerMode CurrentMode => currentMode;
+    public event Action<PlayerMode> ModeChanged;
 
     private enum LaneJumpDirection
     {
@@ -49,17 +51,16 @@ public class PlayerController : MonoBehaviour
 
     public void EnterStairMode(float startingTargetX) 
     {
-        currentMode = PlayerMode.Stair;
+        SetMode(PlayerMode.Stair);
         stairMovement.EnterStairMode(startingTargetX);
         playerHealth.ResetLives(); // Αρχικοποιεί τις ζωές του παίκτη στις σκάλες
         playerAnimationController.SetAnimationSpeed(stairMovement.ClimbAnimationSpeed);
         
-        Debug.Log("Player mode changed to: " + currentMode);
     }    
 
     public void EnterHallwayMode()
     {
-        currentMode = PlayerMode.Hallway;
+        SetMode(PlayerMode.Hallway);
         stairMovement.StopMovement(); // Σταματά την κίνηση στις σκάλες όταν μπαίνει στο Hallway mode
 
         if (playerAnimationController != null)
@@ -67,19 +68,17 @@ public class PlayerController : MonoBehaviour
             playerAnimationController.ResetMovementAnimations(); // Επαναφέρει τις καταστάσεις animation του παίκτη
         }
 
-        Debug.Log("Player mode changed to: " + currentMode);
     }
 
     public void ChangeMode(PlayerMode newMode)
     {
-        currentMode = newMode;
+        SetMode(newMode);
 
         if (playerAnimationController != null)
         {
             playerAnimationController.ResetMovementAnimations(); // Επαναφέρει τις καταστάσεις animation του παίκτη
         }
-
-        Debug.Log("Player mode changed to: " + currentMode);
+        
     }
 
     private void HandleMovementByMode()  // Ελέγχει το τρέχον mode του παίκτη και καλεί την αντίστοιχη μέθοδο κίνησης
@@ -290,6 +289,14 @@ public class PlayerController : MonoBehaviour
         playerHealth.ResetLives(); // Επαναφέρει τις ζωές του παίκτη
          
         Debug.Log("Ο παίκτης επαναφέρθηκε στην αρχική θέση με " + playerHealth.CurrentLives + " ζωές.");
+    }
+
+    private void SetMode(PlayerMode newMode)
+    {
+        if (currentMode == newMode) return;
+        currentMode = newMode;
+        ModeChanged?.Invoke(newMode);
+        Debug.Log("Player mode changed to: " + newMode);
     }
 
 
