@@ -181,7 +181,7 @@ AudioMixerEffectController:
     m_GUID: ea7f968484504264ab5d89bab3a35893
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
-  m_Bypass: 0
+  m_Bypass: 1
 --- !u!241 &24100000
 AudioMixerController:
   m_ObjectHideFlags: 0
@@ -269,7 +269,7 @@ AudioMixerSnapshotController:
     65f776d1d16c0c34189935b2cebe7073: 45.4
     1ae5a6d11e2dcef4cb82a05bba973cf3: 200
     a786acf111a65f64193ce49b261cf61d: -17.454807
-    c2ccf0e20bff77a48aab5bbaa4412ff3: -13.205429
+    c2ccf0e20bff77a48aab5bbaa4412ff3: -5.8241854
     549d7bf2a7a01ed4aa060f172821f777: -15
     2e2a3043f386bd740b4ef624398bf07b: -20
     8d1f38932ae050d429551bb2fff1ceb0: 5536
