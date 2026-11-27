@@ -477,6 +477,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HallwayStartTrigger
   cameraController: {fileID: 1830596902}
   secondHallwayCameraAnchor: {fileID: 136789519}
+  hallwayText: {fileID: 0}
+  puzzleTutorialText: {fileID: 0}
   hasTriggered: 0
 --- !u!65 &890311020
 BoxCollider:
