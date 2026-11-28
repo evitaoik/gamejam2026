@@ -25,7 +25,7 @@
     "3": {"id": "person2", "kind": "person", "label": "Friend", "look": "npc_chair2"},
     "4": {"id": "memory1", "kind": "memory", "label": "Memory", "memory": true},
     "b": {"kind": "easel", "look": "easel_back"},
-    "e": "easel"
+    "e": {"kind": "easel", "look": "easel_front"}
   },
   "lines": [
     {"id": "R1", "axis": "row", "index": 1, "label": "upper row of easels"},

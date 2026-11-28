@@ -20,7 +20,17 @@
 // left or right; when a line slides the object one way, the body leans the
 // other way, as it would on a chair that is suddenly pulled. The setup menu
 // fills these from the model's file by name ("idle", "left", "right"); they
-// can also be set by hand.
+// can also be set by hand. A model with a Walk clip is a follower that moves
+// on its own feet: it loops Walk from cell to cell, keeps facing Felicity and
+// plays Done (lying down) when it reaches its place.
+//
+// A few keys are not puzzle objects but things the room view looks up by name:
+//     <kind>_covered   the draped version of a kind ("lamp_covered")
+//     sheet            the artists' dust sheet, laid over anything else covered
+//     dust             a particle system that puffs as its parent moves
+//     felicity         her turn clips: Lean Left / Lean Right = a quarter turn
+//                      to her left / right, Done = turning right round
+//     switch_off/_on, door_*, <frame id>_full   see RoomPuzzleView
 // -----------------------------------------------------------------------------
 using System;
 using System.Collections.Generic;
@@ -67,8 +77,12 @@ namespace ShiftHappens.Puzzles
             [Tooltip("Optional. Played once and held at its last frame, e.g. the door guard " +
                      "letting her through when the exit opens.")]
             public AnimationClip done;
+            [Tooltip("Optional. Loops while the object moves from one cell to the next, e.g. the cat " +
+                     "that follows her. An object with a walk keeps turning to face Felicity, and " +
+                     "plays Done (lying down) when it reaches its place.")]
+            public AnimationClip walk;
 
-            public bool HasClips => idle != null || leanLeft != null || leanRight != null || done != null;
+            public bool HasClips => idle != null || leanLeft != null || leanRight != null || done != null || walk != null;
         }
 
         public List<Entry> entries = new List<Entry>();

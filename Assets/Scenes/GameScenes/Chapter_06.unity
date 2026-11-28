@@ -392,6 +392,9 @@ MonoBehaviour:
   closeRoomBehindHer: 1
   clearOfDoorCells: 0.4
   logEvents: 1
+  followerJoinSound: {fileID: 8300000, guid: b021744091c0590449cb1307fdd765ab, type: 3}
+  followerHomeSound: {fileID: 8300000, guid: d8b49bd29fe809b4398cfb3c02bf08ba, type: 3}
+  followerSoundVolume: 0.8
 --- !u!114 &667984652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,8 +447,8 @@ MonoBehaviour:
   exitOpenColor: {r: 0.25, g: 0.72, b: 0.36, a: 1}
   exitBreathSpeed: 0.5
   hideObstaclesOnModelFurniture: 1
-  modelFurnitureCells: 050000000f000000230000002d0000002f000000
-  windowSpotLight: 1
+  modelFurnitureCells: 00000000010000000200000003000000040000000500000008000000090000000b0000000d0000000f00000010000000110000001200000014000000170000001c0000001e00000020000000230000002a0000002c0000002d0000002f000000
+  windowSpotLight: 0
   windowLightSource: {x: -1.6, y: 2.4, z: 0}
   windowLightColor: {r: 1, g: 0.9, b: 0.68, a: 1}
   windowLightIntensity: 60
@@ -469,13 +472,18 @@ MonoBehaviour:
   exitDoorDistance: 0.5
   exitDoorOpenAngle: -100
   hideRoomObjects: []
+  doorFrameSnap: 1.5
   matSpotlights: 1
   matSpotColor: {r: 1, g: 0.88, b: 0.6, a: 1}
   matSpotIntensity: 40
   matSpotHeight: 2.2
   matSpotAngle: 32
   matSpotBlinkSpeed: 1.2
-  cellProps: []
+  cellProps:
+  - row: 3
+    column: 4
+    artKey: cat_basket
+    yaw: 0
   paintOverModelMaterial: 
   paintOverWith: 
   floorPatches:
@@ -490,8 +498,11 @@ MonoBehaviour:
   switchButtonColor: {r: 1, g: 0.8, b: 0.35, a: 1}
   switchArrowColor: {r: 0.24, g: 0.18, b: 0.12, a: 1}
   switchBlockedColor: {r: 0.9, g: 0.2, b: 0.18, a: 1}
-  linePreviewColor: {r: 1, g: 0.5, b: 0.1, a: 1}
-  lineShiftColor: {r: 1, g: 0.66, b: 0.24, a: 1}
+  linePreviewColor: {r: 0, g: 0.55, b: 0.62, a: 1}
+  lineShiftColor: {r: 0.15, g: 0.75, b: 0.82, a: 1}
+  lineGlow: 1
+  lineHaloWidth: 0.34
+  linePulseSeconds: 1.4
   moveSeconds: 0.18
   avatarSpeed: 2
   turnSpeed: 1080

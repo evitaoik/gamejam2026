@@ -1817,6 +1817,7 @@ MonoBehaviour:
   exitDoorOpenAngle: -100
   hideRoomObjects:
   - door1.2
+  doorFrameSnap: 1.5
   matSpotlights: 0
   matSpotColor: {r: 1, g: 0.88, b: 0.6, a: 1}
   matSpotIntensity: 40
@@ -1837,8 +1838,11 @@ MonoBehaviour:
   switchButtonColor: {r: 1, g: 0.8, b: 0.35, a: 1}
   switchArrowColor: {r: 0.24, g: 0.18, b: 0.12, a: 1}
   switchBlockedColor: {r: 0.9, g: 0.2, b: 0.18, a: 1}
-  linePreviewColor: {r: 1, g: 0.5, b: 0.1, a: 1}
-  lineShiftColor: {r: 1, g: 0.66, b: 0.24, a: 1}
+  linePreviewColor: {r: 0, g: 0.62, b: 0.3, a: 1}
+  lineShiftColor: {r: 0.2, g: 0.8, b: 0.45, a: 1}
+  lineGlow: 1
+  lineHaloWidth: 0.34
+  linePulseSeconds: 1.4
   moveSeconds: 0.18
   avatarSpeed: 6.51
   turnSpeed: 1080

@@ -117,8 +117,10 @@ public static class PuzzleChapterSetupMenu
     }
 
     // Fills the empty clip slots of every entry from the clips inside its
-    // model's file, matched by name: "idle", "left", "right". The artists name
-    // them like npc_chair1_left, so no setup is needed when a model arrives.
+    // model's file, matched by name: "idle", "left", "right", "done", "walk".
+    // The artists name them like npc_chair1_left, so no setup is needed when
+    // a model arrives. A file with an idle and a walk but no side steps is
+    // something that walks on its own (the cat) and gets idle, walk and done.
     // Only files made for the rooms count: those with a left and a right
     // clip (the seated NPCs) or a "done" clip (the door guard). The ladder NPC
     // has an idle too, but it is a pose on the ladder and looks wrong in a
@@ -132,7 +134,7 @@ public static class PuzzleChapterSetupMenu
             string path = AssetDatabase.GetAssetPath(entry.model);
             if (string.IsNullOrEmpty(path)) continue;
 
-            AnimationClip idle = null, left = null, right = null, done = null;
+            AnimationClip idle = null, left = null, right = null, done = null, walk = null;
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
             {
                 if (!(asset is AnimationClip clip) || clip.name.StartsWith("__preview__")) continue;
@@ -141,8 +143,17 @@ public static class PuzzleChapterSetupMenu
                 else if (n.Contains("left")) left = clip;
                 else if (n.Contains("right")) right = clip;
                 else if (n.Contains("done")) done = clip;
+                else if (n.Contains("walk")) walk = clip;
             }
             bool sideSteps = left != null && right != null;
+            // Something that walks on its own (the cat): an idle and a walk, no side steps.
+            if (!sideSteps && idle != null && walk != null)
+            {
+                if (entry.idle == null) { entry.idle = idle; found++; }
+                if (entry.walk == null) { entry.walk = walk; found++; }
+                if (entry.done == null && done != null) { entry.done = done; found++; }
+                continue;
+            }
             if (!sideSteps && done == null) continue;
 
             if (entry.idle == null && idle != null) { entry.idle = idle; found++; }
