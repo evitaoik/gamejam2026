@@ -47,7 +47,7 @@ public class MemoriesUI : MonoBehaviour
     {
         if (memoriesText != null)
         {
-            memoriesText.text =$"MEMORIES {collectedMemories} / {totalMemories}";
+            memoriesText.text =$" {collectedMemories} / {totalMemories}";
         }
 
         if (memoriesPanel != null)

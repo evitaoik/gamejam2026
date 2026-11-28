@@ -52,7 +52,7 @@ public class PlayerHealth : MonoBehaviour
         currentLives--;
         PlayerLivesChanged?.Invoke(currentLives);
         Debug.Log("Player took a hit. Current lives: " + currentLives);
-        AudioManager.Instance.PlayDialogue(DialogueID.Hit); // Παίζει τον ήχο του χτυπήματος
+        // AudioManager.Instance.PlayDialogue(DialogueID.Hit); // Παίζει τον ήχο του χτυπήματος
         
 
         StartCoroutine(DamageCooldownCoroutine());

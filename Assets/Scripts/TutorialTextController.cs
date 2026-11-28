@@ -4,13 +4,17 @@ using TMPro;
 
 public class TutorialTextController : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private TMP_Text text;
+
+    [Header("Activation Settings")]
+    [SerializeField] private bool showWhenGameStarts = false;
 
     [Header("Fade Settings")]
     [SerializeField] private float fadeDuration = 1f;
     [SerializeField] private bool startHidden = true;
     [SerializeField] private float startDelay = 0f;
-    
+
     private SceneLoader sceneLoader;
 
     private Coroutine fadeCoroutine;
@@ -28,15 +32,26 @@ public class TutorialTextController : MonoBehaviour
             text.alpha = 0f;
         }
     }
+
     private void OnEnable()
     {
-        sceneLoader = FindFirstObjectByType<SceneLoader>();
-        if (sceneLoader == null)
+        
+        if (!showWhenGameStarts)
         {
-            Debug.LogError("SceneLoader not found in the scene.");
             return;
         }
-        sceneLoader.GameStartedAfterMenuClosed += OnGameStartedAfterMenuClosed;
+
+        sceneLoader = FindFirstObjectByType<SceneLoader>();
+
+        if (sceneLoader == null)
+        {
+            Debug.LogError("SceneLoader not found in the loaded scenes.", this);
+
+            return;
+        }
+
+        sceneLoader.GameStartedAfterMenuClosed +=OnGameStartedAfterMenuClosed;
+
         if (sceneLoader.MenuHasClosed)
         {
             OnGameStartedAfterMenuClosed();
@@ -47,13 +62,15 @@ public class TutorialTextController : MonoBehaviour
     {
         if (sceneLoader != null)
         {
-            sceneLoader.GameStartedAfterMenuClosed -= OnGameStartedAfterMenuClosed;
+            sceneLoader.GameStartedAfterMenuClosed -=OnGameStartedAfterMenuClosed;
         }
+
         if (showCoroutine != null)
         {
             StopCoroutine(showCoroutine);
             showCoroutine = null;
         }
+
         if (fadeCoroutine != null)
         {
             StopCoroutine(fadeCoroutine);
@@ -63,9 +80,14 @@ public class TutorialTextController : MonoBehaviour
 
     private void OnGameStartedAfterMenuClosed()
     {
+        ShowAfterDelay();
+    }
+
+    public void ShowAfterDelay()
+    {
         if (showCoroutine != null)
         {
-            StopCoroutine(showCoroutine); // Προστασία από πολλαπλές ταυτόχρονες εκτελέσεις
+            StopCoroutine(showCoroutine);
         }
 
         showCoroutine = StartCoroutine(ShowTutorialAfterDelay());
@@ -82,7 +104,6 @@ public class TutorialTextController : MonoBehaviour
         showCoroutine = null;
     }
 
-    
     public void FadeIn()
     {
         StartFade(1f);
@@ -93,9 +114,32 @@ public class TutorialTextController : MonoBehaviour
         StartFade(0f);
     }
 
+    public void HideImmediately()
+    {
+        if (showCoroutine != null)
+        {
+            StopCoroutine(showCoroutine);
+            showCoroutine = null;
+        }
+
+        if (fadeCoroutine != null)
+        {
+            StopCoroutine(fadeCoroutine);
+            fadeCoroutine = null;
+        }
+
+        if (text != null)
+        {
+            text.alpha = 0f;
+        }
+    }
+
     private void StartFade(float targetAlpha)
     {
-        if (text == null) return;
+        if (text == null)
+        {
+            return;
+        }
 
         if (fadeCoroutine != null)
         {
@@ -120,8 +164,11 @@ public class TutorialTextController : MonoBehaviour
         while (elapsedTime < fadeDuration)
         {
             elapsedTime += Time.deltaTime;
-            float progress = elapsedTime / fadeDuration;
-            text.alpha = Mathf.Lerp(startAlpha, targetAlpha, progress);
+
+            float progress =
+                Mathf.Clamp01(elapsedTime / fadeDuration);
+
+            text.alpha = Mathf.Lerp(startAlpha,targetAlpha,progress);
 
             yield return null;
         }
