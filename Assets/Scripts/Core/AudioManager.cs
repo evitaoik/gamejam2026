@@ -25,11 +25,11 @@ public class AudioManager : MonoBehaviour
     [Header("Music Settings")]
     [SerializeField] private float fadeInDuration = 2f;
     [Range(0f, 100f)]
-    [SerializeField] private float mainVolumeHallwayThreshold = 200f;
+    [SerializeField] private float mainVolumeHallwayThreshold = 90f;
     [Range(0f, 100f)]
-    [SerializeField] private float secondaryVolumeHallwayThreshold = 200f;
+    [SerializeField] private float secondaryVolumeHallwayThreshold = 70f;
     [Range(0f, 100f)]
-    [SerializeField] private float thirdyVolumeHallwayThreshold = 200f;
+    [SerializeField] private float thirdyVolumeHallwayThreshold = 50f;
 
     private Coroutine mainMusicCoroutine;
     private Coroutine secondaryMusicCoroutine;
