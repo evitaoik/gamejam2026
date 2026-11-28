@@ -1,4 +1,4 @@
-# [Game Title]
+# I Dreamt of Ladders
 
 > Made in one month for **[GitHub Game Off 2026](https://itch.io/jam/game-off-2026)** · Theme: **SHIFT**
 
@@ -10,17 +10,25 @@
 
 ## About the game
 
-<!-- Description: to be decided by the team -->
+A small game about climbing through life without giving up on a dream. Dodge falling stuff on the ladders, solve puzzles in every room, and help Felicity keep her art alive.
 
-## How the theme SHIFT fits in
+## Chapters
 
-<!-- To be added together with the description -->
+| # | Chapter |
+|---|---|
+| 0 | Empty Memories |
+| 1 | University |
+| 2 | Work |
+| 3 | House |
+| 4 | Atelier |
+| 5 | Gallery |
+| 6 | Memories |
 
 ## Features
 
 - 7 chapters and a final scene
-- Climb the stairs and switch between ladders to reach new rooms
-- A puzzle waiting in every room
+- Climb the ladders and dodge falling objects, with 3 lives in each section
+- A shifting puzzle in every room, with an optional memory to collect
 - Characters with dialogue along the way
 - Original music and sound effects made by the team
 - Pause menu and options with separate volume sliders
@@ -28,29 +36,40 @@
 
 ---
 
-## Controls
+## How to play
 
-**On the stairs**
+**On the ladders**
 
 | Action | Key |
 |---|---|
 | Climb up | W |
 | Switch ladder | A / D |
 
-**In the rooms**
+Avoid the obstacles. You have three lives in each section to reach the top.
+
+**In the corridors**
 
 | Action | Key |
 |---|---|
 | Move | W A S D |
-| Run | Left Shift |
-| Interact | E |
-| Restart puzzle | R |
+| Sprint | Shift |
+
+**In the puzzle rooms**
+
+| Action | Key |
+|---|---|
+| Move around the grid | W A S D |
+| Interact / shift the highlighted row | Space or E |
+| Auto-solve the puzzle | F8 |
+
+Reach the exit to solve the puzzle. Each puzzle has an optional memory you can collect.
+Stuck? Press F8 to auto-solve it and keep going with the story.
 
 **Anytime**
 
 | Action | Key |
 |---|---|
-| Pause | P |
+| Pause | P or Esc |
 
 > Best played in fullscreen with sound on.
 
@@ -88,22 +107,29 @@
 
 ```
 Assets/
-├── Audio/              Music and sound effects
-├── Prefabs/            Reusable objects (UI, audio, props)
+├── Audio/              Music, sound effects and voice lines
+├── Prefabs/            Reusable objects (UI, audio, props, NPCs)
 ├── Scenes/
 │   ├── Persistent.unity    Starting scene (loads everything else)
 │   ├── MainMenuScene.unity
 │   └── GameScenes/         Chapter_00 – Chapter_06, FinalScene
-├── Scripts/            Game code (Core, Audio, UI, Puzzle…)
-└── Scriptable Objects/ Music and SFX libraries
+├── Scripts/            Game code (Core, Audio, UI, Puzzle, Stair…)
+└── Scriptable Objects/ Music, SFX and dialogue libraries
 ```
 
 ---
 
-## Third-party assets & credits
+## Credits
 
-<!-- List any fonts, sounds, models or packages we did not make ourselves: name, author, license, link -->
+All music, sound effects, voice lines, art and code were made by the team during the jam.
+
+**Fonts**
+
+- Titles: [The Bold Font](https://www.dafont.com/the-bold-font.font) (free version)
+- Text: [Oxanium](https://www.dafont.com/oxanium.font)
+
+<!-- Add here anything else we did not make ourselves: name, author, license, link -->
 
 ## License
 
-<!-- To be decided. Third-party assets keep their own licenses. -->
+<!-- To be decided. Fonts and any third-party assets keep their own licenses. -->
