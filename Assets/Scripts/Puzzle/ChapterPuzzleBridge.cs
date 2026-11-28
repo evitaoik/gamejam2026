@@ -29,7 +29,7 @@ using ShiftHappens.Puzzles;
  *      way every Chapter ends.
  *
  * It is also the place to listen to what happens inside the puzzle. The public
- * events below (MemoryFound, PuzzleSolved, SwitchBlocked, ObjectUncovered,
+ * events below (MemoryFound, MemoryLost, PuzzleRestarted, PuzzleSolved, SwitchBlocked, ObjectUncovered,
  * ObjectPlaced, ExitOpened) are raised from here, so sound, dialogue or UI scripts can
  * subscribe to them without reading the puzzle code:
  *
@@ -88,6 +88,14 @@ public class ChapterPuzzleBridge : MonoBehaviour
 
     /// <summary>She found the memory of this room. Argument: level id ("L1").</summary>
     public event Action<string> MemoryFound;
+    /// <summary>
+    /// The memory she had found is gone again, because the player undid the
+    /// step or started the room over. Argument: level id. A counter that went
+    /// up on MemoryFound goes back down here.
+    /// </summary>
+    public event Action<string> MemoryLost;
+    /// <summary>The player started the room over (R). Argument: level id. Raised after MemoryLost, if any.</summary>
+    public event Action<string> PuzzleRestarted;
     /// <summary>The room is solved. Arguments: level id, and whether the memory was found too.</summary>
     public event Action<string, bool> PuzzleSolved;
     /// <summary>She pressed a switch but its line cannot move (something is in the way).</summary>
@@ -116,6 +124,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private Vector2 walkInFrom;                         // where she stood when she came in, in grid units
     private Vector2 lastGoodSpot;                       // her last place on the walk-in floor, in grid units
     private bool exitOpen;                              // the view's last word on the exit
+    private bool memoryHeld;                            // the memory as last reported: found and not taken back
     private bool doorSoundPlayed;                       // the door was heard for the current opening
     private const string TutorialLevelId = "L0";
 
@@ -143,6 +152,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         }
         chapter.PlayerEnterPuzzle += HandlePlayerEnteredPuzzle;
         puzzle.Solved += HandleSolved;
+        puzzle.Restarted += HandleRestarted;
+        puzzle.Undone += HandleUndone;
         view.AvatarWalking += HandleAvatarWalking;
         view.EventShown += HandlePuzzleEvent;
         view.StepShown += HandleStep;
@@ -153,7 +164,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private void OnDisable()
     {
         if (chapter != null) chapter.PlayerEnterPuzzle -= HandlePlayerEnteredPuzzle;
-        if (puzzle != null) puzzle.Solved -= HandleSolved;
+        if (puzzle != null)
+        {
+            puzzle.Solved -= HandleSolved;
+            puzzle.Restarted -= HandleRestarted;
+            puzzle.Undone -= HandleUndone;
+        }
         if (view != null)
         {
             view.AvatarWalking -= HandleAvatarWalking;
@@ -579,11 +595,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         stepWasPressOrWait = false;
         if (walked && playerAudio != null && AudioManager.Instance != null) playerAudio.WalkingSound();
 
-        if (!engine.MemoriesFound(before) && engine.MemoriesFound(after))
-        {
-            MemoryFound?.Invoke(level.id);
-            Log($"MemoryFound {level.id}");
-        }
+        ReportMemory(engine.MemoriesFound(after));
 
         foreach (int covered in before.covered)
         {
@@ -618,6 +630,41 @@ public class ChapterPuzzleBridge : MonoBehaviour
     {
         int index = engine.At(state, spot.cell);
         return index != -1 && level.objects[index].kind == spot.kind && !state.covered.Contains(index);
+    }
+
+    // Undo and restart put the state back without a step, so HandleStep never
+    // sees them. The memory is checked again here, which is what lets a
+    // memory counter in the UI go back down.
+    private void HandleUndone()
+    {
+        ReportMemory(puzzle.Session.engine.MemoriesFound(puzzle.Session.Current));
+    }
+
+    private void HandleRestarted()
+    {
+        ReportMemory(puzzle.Session.engine.MemoriesFound(puzzle.Session.Current));
+        PuzzleRestarted?.Invoke(puzzle.Level.id);
+        Log($"PuzzleRestarted {puzzle.Level.id}");
+    }
+
+    // Raises MemoryFound or MemoryLost when the memory changes hands, never
+    // twice in a row for the same thing. In the Gallery a step can also hang
+    // the memory painting back up and take it down again, which is covered
+    // the same way.
+    private void ReportMemory(bool found)
+    {
+        if (found == memoryHeld) return;
+        memoryHeld = found;
+        if (found)
+        {
+            MemoryFound?.Invoke(puzzle.Level.id);
+            Log($"MemoryFound {puzzle.Level.id}");
+        }
+        else
+        {
+            MemoryLost?.Invoke(puzzle.Level.id);
+            Log($"MemoryLost {puzzle.Level.id}");
+        }
     }
 
     // The view reports every refused action; only a refused switch is news.
