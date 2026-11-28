@@ -48,6 +48,9 @@ MonoBehaviour:
   - id: 1
     clip: {fileID: 8300000, guid: 01e46dbe65db8c64793bd10ce2a06267, type: 3}
     volume: 1
+  - id: 9
+    clip: {fileID: 8300000, guid: b3407759e46e61b45939e10a82d17ef3, type: 3}
+    volume: 1
   - id: 3
     clip: {fileID: 8300000, guid: 097573af87e44014e8680ff52a794c89, type: 3}
     volume: 1
@@ -80,4 +83,16 @@ MonoBehaviour:
     volume: 1
   - id: 14
     clip: {fileID: 8300000, guid: 881db0f288d4f9d42aabb9b8b935464f, type: 3}
+    volume: 1
+  - id: 15
+    clip: {fileID: 8300000, guid: c7ace208301d0b44b9d159331432604a, type: 3}
+    volume: 1
+  - id: 17
+    clip: {fileID: 8300000, guid: 024130b68e4e7924e9c2869fbd7ef22e, type: 3}
+    volume: 1
+  - id: 18
+    clip: {fileID: 8300000, guid: a31b9eb44c89f7143b423da89fa1cfbe, type: 3}
+    volume: 1
+  - id: 16
+    clip: {fileID: 8300000, guid: 408ab33aefc1fc3479313b03db19fa66, type: 3}
     volume: 1

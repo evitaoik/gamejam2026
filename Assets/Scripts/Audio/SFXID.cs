@@ -14,5 +14,10 @@ public enum SFXID
     MaleGrunt,
     BucketRemoval,
     BucketDrag,
-    Fail
+    Fail,
+    UI_Click_Play,
+    UI_Click_Generic,
+    UI_Click_Resume,
+    UI_Click_Back,
+    UI_Hover
 }

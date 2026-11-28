@@ -1,5 +1,47 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!244 &-8847094420297434449
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 202081bf948425142970751a9a213ce7
+  m_EffectName: SFX Reverb
+  m_MixLevel: c0d2be97f34309b41948a0a3345750be
+  m_Parameters:
+  - m_ParameterName: Dry Level
+    m_GUID: e4d662a0d66e0494d887ef2f0bd4e3c3
+  - m_ParameterName: Room
+    m_GUID: 983fec08c3a692d4f89b86075d9a9cba
+  - m_ParameterName: Room HF
+    m_GUID: 631b0beedfee3b44c8a243b05763b7d0
+  - m_ParameterName: Decay Time
+    m_GUID: eff25e45414b451429639236f13d7fb0
+  - m_ParameterName: Decay HF Ratio
+    m_GUID: ea89e8259996d494a8b209d9af316a3e
+  - m_ParameterName: Reflections
+    m_GUID: 9cab133d8a3b34947894a638d70b1c3e
+  - m_ParameterName: Reflect Delay
+    m_GUID: 07b27ba273482134590bbc8bdca28c1d
+  - m_ParameterName: Reverb
+    m_GUID: a69fce13972af2a449424f820d30ee3f
+  - m_ParameterName: Reverb Delay
+    m_GUID: 4be6a51b14eb0524f839ce328a4da039
+  - m_ParameterName: Diffusion
+    m_GUID: deb27d90ef2abd048822341ce9395b3f
+  - m_ParameterName: Density
+    m_GUID: bec178668b99e5740bdd1288d547fea2
+  - m_ParameterName: HF Reference
+    m_GUID: d2301227a8ca3894493ee30e7ea7f002
+  - m_ParameterName: Room LF
+    m_GUID: 12a5d0234c2f2e94a9e140d7117fdc73
+  - m_ParameterName: LF Reference
+    m_GUID: 1fd44ee924b9a4740989277e51050122
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!243 &-7647928994220256728
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
@@ -258,9 +300,12 @@ AudioMixerSnapshotController:
     ed96a3d116a7f9d4f9590398469fd89c: 686
     65f776d1d16c0c34189935b2cebe7073: 45.4
     1ae5a6d11e2dcef4cb82a05bba973cf3: 200
-    a786acf111a65f64193ce49b261cf61d: -17.454807
-    c2ccf0e20bff77a48aab5bbaa4412ff3: -8.481223
+    a786acf111a65f64193ce49b261cf61d: -0.43201303
+    07b27ba273482134590bbc8bdca28c1d: 0.031
+    c2ccf0e20bff77a48aab5bbaa4412ff3: -0.19117458
     549d7bf2a7a01ed4aa060f172821f777: -15
+    a69fce13972af2a449424f820d30ee3f: -994
+    12a5d0234c2f2e94a9e140d7117fdc73: -3185
     2e2a3043f386bd740b4ef624398bf07b: -20
     8d1f38932ae050d429551bb2fff1ceb0: 5536
     879c12b3109dab64ab80825d58087365: 0.023
@@ -270,24 +315,26 @@ AudioMixerSnapshotController:
     ea7f968484504264ab5d89bab3a35893: 1.5
     ebb50d84fe73934479a577baf9786341: -0.43201196
     6cfaf2b4f12e3334aa853ecd744dc0fb: 2.72
-    8a1247f446e53e548895a55bd17830d6: -3.2641225
+    8a1247f446e53e548895a55bd17830d6: -0.93152964
     7c7f522541d42d54384bbeacfe829f92: -235
     8d09ec358f08f734eb8f57d38285c25a: 0
     a60d51456cc1410458d99e1ac878c985: 0
+    eff25e45414b451429639236f13d7fb0: 0.4
     25881d065f2c0b44fbb5bf784edcf4b6: 0
     3275c386645b7a84b92c9c33031cfaea: 3.32
     b5526786f133ac14d9abfa6bace2e5b8: 768
     73c5d3e68a24cdb4eab63adfee5b2a49: 0.083
     9f46e7e67f694344a891592b80a2c3a2: 5.1
-    eab75957a3279554ca1e3dc5e1176dbb: -0.002441872
+    eab75957a3279554ca1e3dc5e1176dbb: -1.5782834
     63246a57e27d6464dab89cbc3bfe731e: -45.2
     588073a7dddd7f646a1d54f9bb7acfad: 26
     57ac89f738ec28747b58d6430d316d2c: 10
+    983fec08c3a692d4f89b86075d9a9cba: -636
     ea8e4448417a7364d8010b2632344919: 0
     2b8329a844a2f684ea1f90ba9efc45e3: 424
     38e416c9bf78ae54b8a8b8bb15a3010e: 0.003
     14965a6a619f08948afb83ec9f23371a: 36
-    d3ed05faaeafc7e409caf9474b4a4f55: -3.666917
+    d3ed05faaeafc7e409caf9474b4a4f55: 9.097022
     99c5d70b855741746baea3a66f6cbcb7: 1
     bbbb6c0bf0ef9eb46b4e654f3db5823e: -17
     02c5ae4b4b859814d8aa79ccb5379596: -3.2641385
@@ -301,6 +348,7 @@ AudioMixerSnapshotController:
     8ac1ef9da46001a4eada7844de9d9e95: 1.82
     d248b16e3aaf17348b12377126b1cb3c: 0
     5c577edede5dbc041abb10296793169c: 477
+    631b0beedfee3b44c8a243b05763b7d0: 0
   m_TransitionOverrides: {}
 --- !u!244 &1251987788166539886
 AudioMixerEffectController:
@@ -340,6 +388,7 @@ AudioMixerGroupController:
   m_Effects:
   - {fileID: -2010483056401467678}
   - {fileID: 5594702606724083693}
+  - {fileID: -8847094420297434449}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
