@@ -7,24 +7,33 @@ public class MemoryProgressManager : MonoBehaviour
     [Header("Reference")]
     [SerializeField] private SceneLoader sceneLoader;
 
+    [Header("Settings")]
+    [SerializeField] private int totalMemories = 7;
+
     private readonly HashSet<string> collectedMemoriesIds = new();
 
     private ChapterPuzzleBridge currentBridge;
 
+    // Η μνήμη που συλλέχθηκε στην τρέχουσα προσπάθεια.
+    // Αν γίνει restart πριν ολοκληρωθεί το puzzle, αφαιρείται.
+    private string currentAttemptMemoryId;
+
     public int CollectedMemoriesCount => collectedMemoriesIds.Count;
-    public int TotalMemories => 7;
+    public int TotalMemories => totalMemories;
 
     public event Action<int, int> MemoryProgressChanged;
+    public event Action<int, int> MemoryCollected;
 
     private void OnEnable()
     {
         if (sceneLoader == null)
         {
-            Debug.LogError("SceneLoader is not assigned in MemoryProgressManager");
+            Debug.LogError("SceneLoader is not assigned in MemoryProgressManager.",this);
             return;
         }
 
         sceneLoader.CurrentChapterChanged += HandleCurrentChapterChanged;
+        NotifyProgressChanged();
     }
 
     private void OnDisable()
@@ -39,47 +48,144 @@ public class MemoryProgressManager : MonoBehaviour
 
     private void HandleCurrentChapterChanged(Chapter newChapter)
     {
+        /*
+         * Αν αλλάζει ή ξαναφορτώνεται το chapter ενώ υπάρχει
+         * προσωρινή μνήμη, σημαίνει ότι η προηγούμενη προσπάθεια
+         * δεν ολοκληρώθηκε. Επομένως αφαιρούμε τη μνήμη.
+         */
+        RemoveCurrentAttemptMemory();
+
         UnsubscribeFromCurrentBridge();
 
         if (newChapter == null)
         {
-            Debug.LogWarning("New chapter is null in MemoryProgressManager");
+            Debug.LogWarning("New chapter is null in MemoryProgressManager.",this);
             return;
         }
 
-        currentBridge = newChapter.GetComponentInChildren<ChapterPuzzleBridge>(true);
+        currentBridge =
+            newChapter.GetComponentInChildren<ChapterPuzzleBridge>(true);
 
         if (currentBridge == null)
         {
-            Debug.LogWarning("ChapterPuzzleBridge not found in the new chapter");
+            Debug.LogWarning("ChapterPuzzleBridge not found in the new chapter.",this);
             return;
         }
 
+        // Ενημέρωση ακριβώς τη στιγμή που συλλέγεται η μνήμη.
+        currentBridge.MemoryFound += HandleMemoryFound;
+
+        // Επιβεβαίωση της μνήμης όταν ολοκληρώνεται το puzzle.
         currentBridge.PuzzleSolved += HandlePuzzleSolved;
     }
 
-    private void HandlePuzzleSolved(string levelId, bool memoryFound)
+    private void HandleMemoryFound(string levelId)
     {
-        if (!memoryFound) return;
-
         if (string.IsNullOrWhiteSpace(levelId))
         {
-            Debug.LogWarning("Level ID is null or empty in MemoryProgressManager");
+            Debug.LogWarning("Level ID is null or empty in MemoryProgressManager.", this);
             return;
         }
 
         bool wasAdded = collectedMemoriesIds.Add(levelId);
-        if (!wasAdded) return;
 
-        MemoryProgressChanged?.Invoke(CollectedMemoriesCount, TotalMemories);
-        Debug.Log($"Memory collected: {levelId} |" + $"{CollectedMemoriesCount}/{TotalMemories}", this);
+        if (!wasAdded)
+        {
+            return;
+        }
+
+        // Η μνήμη είναι προσωρινή μέχρι να ολοκληρωθεί το puzzle.
+        currentAttemptMemoryId = levelId;
+
+        NotifyProgressChanged();
+        MemoryCollected?.Invoke(CollectedMemoriesCount, TotalMemories);
+
+        Debug.Log(
+            $"Memory found: {levelId} | " +
+            $"{CollectedMemoriesCount}/{TotalMemories}",
+            this);
+    }
+
+    private void HandlePuzzleSolved(string levelId, bool memoryFound)
+    {
+        if (!memoryFound)
+        {
+            // Το puzzle ολοκληρώθηκε χωρίς να βρεθεί μνήμη.
+            currentAttemptMemoryId = null;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(levelId))
+        {
+            Debug.LogWarning("Level ID is null or empty in MemoryProgressManager.", this);
+
+            return;
+        }
+
+        /*
+         * Κανονικά η μνήμη έχει ήδη προστεθεί από το MemoryFound.
+         * Αυτό είναι fallback σε περίπτωση που για κάποιον λόγο
+         * δεν προηγήθηκε το συγκεκριμένο event.
+         */
+        bool wasAdded = collectedMemoriesIds.Add(levelId);
+
+        // Το puzzle ολοκληρώθηκε, άρα η μνήμη δεν είναι πλέον προσωρινή.
+        currentAttemptMemoryId = null;
+
+        if (wasAdded)
+        {
+            NotifyProgressChanged();
+        }
+
+        Debug.Log(
+            $"Memory confirmed: {levelId} | " +
+            $"{CollectedMemoriesCount}/{TotalMemories}",
+            this);
+    }
+
+    private void RemoveCurrentAttemptMemory()
+    {
+        if (string.IsNullOrWhiteSpace(currentAttemptMemoryId))
+        {
+            return;
+        }
+
+        bool wasRemoved = collectedMemoriesIds.Remove(currentAttemptMemoryId);
+
+        Debug.Log(
+            $"Temporary memory removed: {currentAttemptMemoryId}",
+            this);
+
+        currentAttemptMemoryId = null;
+
+        if (wasRemoved)
+        {
+            NotifyProgressChanged();
+        }
+    }
+
+    private void NotifyProgressChanged()
+    {
+        MemoryProgressChanged?.Invoke(
+            CollectedMemoriesCount,
+            TotalMemories);
     }
 
     private void UnsubscribeFromCurrentBridge()
     {
-        if (currentBridge == null) return;
+        if (currentBridge == null)
+        {
+            return;
+        }
+
+        currentBridge.MemoryFound -= HandleMemoryFound;
         currentBridge.PuzzleSolved -= HandlePuzzleSolved;
+
         currentBridge = null;
     }
-    
+
+    public void HandleChapterRestart()
+    {
+        RemoveCurrentAttemptMemory();
+    }
 }

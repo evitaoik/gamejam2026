@@ -34,6 +34,6 @@ public class ChapterUI : MonoBehaviour
         {
             return;
         }
-        chapterText.text = $"CHAPTER:{newChapter.ChapterIndex}";
+        chapterText.text = $"CHAPTER_0{newChapter.ChapterIndex}: {newChapter.ChapterTitle}";
     }
 }

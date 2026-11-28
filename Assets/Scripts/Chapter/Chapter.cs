@@ -14,6 +14,7 @@ public class Chapter : MonoBehaviour
     [SerializeField] private int chapterIndex;
     [SerializeField] private string nextChapterSceneName;
     [SerializeField] private ChapterStartSection startSection;
+    [SerializeField] private string chapterTitle;
 
     [Header("Connection Points")]
     // Σημεία σύνδεσης του κεφαλαίου με τα άλλα κεφάλαια. 
@@ -35,6 +36,7 @@ public class Chapter : MonoBehaviour
 
     // Public properties
     public int ChapterIndex => chapterIndex;
+    public string ChapterTitle => chapterTitle;
     public string NextChapterSceneName =>nextChapterSceneName;
     public Transform EntryPoint => entryPoint;
     public Transform ExitPoint => exitPoint;

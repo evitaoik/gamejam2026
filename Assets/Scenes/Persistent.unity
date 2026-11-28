@@ -911,11 +911,11 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.01
-  far clip plane: 1000
+  near clip plane: 0.3
+  far clip plane: 996.3
   field of view: 60
   orthographic: 1
-  orthographic size: 8.05
+  orthographic size: 3.5
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -939,8 +939,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 260380621}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.25055075, y: -0.3040415, z: 0.08322307, w: 0.9153453}
-  m_LocalPosition: {x: 20.71, y: 33.42, z: -8.53}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.7119198, y: -8.99, z: 53.309563}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1542,7 +1542,7 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1080, y: 720}
+  m_ReferenceResolution: {x: 1280, y: 720}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
@@ -1760,7 +1760,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &598000534
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2132,6 +2132,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MemoryProgressManager
   sceneLoader: {fileID: 1368620330}
+  totalMemories: 7
 --- !u!4 &701516906
 Transform:
   m_ObjectHideFlags: 0
@@ -2391,9 +2392,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 598000534}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 180, y: -50}
   m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &772781522
@@ -2613,9 +2614,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 598000534}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 106, y: -50}
   m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &869128850
@@ -2981,7 +2982,7 @@ Transform:
   m_GameObject: {fileID: 1176195495}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.71, y: 16.42, z: 9.47}
+  m_LocalPosition: {x: 1.71, y: 16.337, z: 10.188}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3046,7 +3047,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxLives: 3
   damageCooldown: 2
-  enableFlashing: 1
+  enableFlashing: 0
   playerRenderers:
   - {fileID: 615622267}
   - {fileID: 1128427732}
@@ -3066,8 +3067,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03a05607896c11245b39af3318a7617f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStairMovement
-  laneChangeSpeed: 15
-  laneJumpDuration: 0.5
+  laneChangeSpeed: 8
+  laneJumpDuration: 0.6
   climbCycleDuration: 1.333
   climbDistancePerCycle: 1.218
   climbAnimationSpeed: 1.58
@@ -3276,6 +3277,8 @@ MonoBehaviour:
   secondaryVolumeHallwayThreshold: 70
   thirdyVolumeHallwayThreshold: 50
   avoidPreviousSFX: 2
+  pausedMusicVolume: 0.25
+  pauseAudioFadeDuration: 0.05
 --- !u!4 &1208262486
 Transform:
   m_ObjectHideFlags: 0
@@ -3326,7 +3329,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1311354230
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3344,7 +3347,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 100, y: 258}
+  m_AnchoredPosition: {x: 618, y: 284}
   m_SizeDelta: {x: 300, y: 80}
   m_Pivot: {x: 1, y: 1}
 --- !u!1 &1340478069
@@ -3379,9 +3382,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 598000534}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 32, y: -50}
   m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1340478071
@@ -3600,7 +3603,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_06
+  firstChapterScene: Chapter_05
   menuSceneName: MainMenuScene
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
@@ -4413,7 +4416,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1870194515
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4431,7 +4434,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 350, y: 261}
+  m_AnchoredPosition: {x: -39, y: 287}
   m_SizeDelta: {x: 400, y: 80}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &1870785734 stripped
@@ -4526,7 +4529,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MemoriesUI
   memoryProgressManager: {fileID: 701516905}
+  memoriesPanel: {fileID: 1311354229}
   memoriesText: {fileID: 154793279}
+  displayDuration: 3
 --- !u!1 &1913764121
 GameObject:
   m_ObjectHideFlags: 0
