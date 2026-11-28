@@ -88,8 +88,8 @@ public class AudioManager : MonoBehaviour
 
         if (entry == null || entry.mainStem == null)
         {
-            Debug.LogError("Music entry or main stem is missing!");
-            return;
+            Debug.LogWarning("Music entry or main stem is missing!");
+            //return;
         }
 
         if (musicSource == null ||

@@ -14,9 +14,13 @@ public class StairController : MonoBehaviour
     [SerializeField] private Transform firstHallwayCameraAnchor;
     [SerializeField] private CameraController cameraController; // Αναφορά στον CameraController για αλλαγή κάμερας
 
+    [Header("Safety Wall Reference")]
+    [SerializeField] private GameObject safetyWall; // Αναφορά στο Wall που εμφανίζεται ωστε ο παικτης να μην περπατησει απο τη σκαλα στο υπερπεραν
+
     [Header("Texts References")]
-    [SerializeField] private TutorialTextController stairTutorialText; // Αναφορά στο TutorialTextController για το κείμενο της σκάλας
-    [SerializeField] private TutorialTextController hallwayTutorialText; // Αναφορά στο TutorialTextController για το κείμενο του διαδρόμου
+    [SerializeField] private TutorialTextController textToFadeInAtBottom; // Αναφορά στο TutorialTextController για το κείμενο της σκάλας
+    [SerializeField] private TutorialTextController textToFadeInAtTop; // Αναφορά στο TutorialTextController για το κείμενο που θα εμφανιστεί μετά την έξοδο από τη σκάλα
+    [SerializeField] private TutorialTextController textToFadeOut; // Αναφορά στο TutorialTextController για το κείμενο του διαδρόμου
     
   
     
@@ -29,6 +33,14 @@ public class StairController : MonoBehaviour
 
     public event Action StairCompleted;
 
+
+    private void Awake()
+    {
+        if (safetyWall != null)
+        {
+            safetyWall.SetActive(false); // Απενεργοποιεί το safety wall στην αρχή
+        }
+    }
    
     private void Update()
     {
@@ -83,9 +95,9 @@ public class StairController : MonoBehaviour
 
         Debug.Log("Player started climbing the stairs on lane " + currentLaneIndex);
 
-        if (stairTutorialText != null)
+        if (textToFadeInAtBottom != null)
         {
-            stairTutorialText.FadeIn();
+            textToFadeInAtBottom.FadeIn();
         }
     }
 
@@ -173,14 +185,14 @@ public class StairController : MonoBehaviour
             Debug.LogWarning("Camera controller is not assigned");
         }
 
-        if (hallwayTutorialText != null)
+        if (textToFadeInAtTop != null)
         {
-            hallwayTutorialText.FadeIn();
+            textToFadeInAtTop.FadeIn();
         }
 
-        if (stairTutorialText != null)
+        if (textToFadeOut != null)
         {
-            stairTutorialText.FadeOut();
+            textToFadeOut.FadeOut();
         }
         
        
@@ -223,6 +235,11 @@ public class StairController : MonoBehaviour
             $"Position: {player.transform.position}",
             this);
         StairCompleted?.Invoke();
+
+        if (safetyWall != null)
+        {
+            safetyWall.SetActive(true); // Ενεργοποιεί το safety wall μετά την ολοκλήρωση της σκάλας
+        }
         
     }
 

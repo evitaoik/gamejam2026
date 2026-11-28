@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TutorialFadeOutTrigger : MonoBehaviour
 {
-    [SerializeField] private TutorialTextController hallwayTutorialText; // Αναφορά στο TutorialTextController για το κείμενο του διαδρόμου
+    [SerializeField] private TutorialTextController textToFadeOut; // Αναφορά στο TutorialTextController για το κείμενο του διαδρόμου
     private bool hasTriggered;
 
     private void OnTriggerEnter(Collider other)
@@ -13,9 +13,9 @@ public class TutorialFadeOutTrigger : MonoBehaviour
         {
             hasTriggered = true;
 
-            if (hallwayTutorialText != null)
+            if (textToFadeOut != null)
             {
-                hallwayTutorialText.FadeOut();
+                textToFadeOut.FadeOut();
             }
         }
     }
