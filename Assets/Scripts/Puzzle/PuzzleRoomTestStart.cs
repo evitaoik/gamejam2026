@@ -393,6 +393,10 @@ public static class PuzzleRoomTestStart
             HideMainMenu();
             while (loader.CurrentChapter == null) yield return null;
             HideMainMenu();
+            // The game waits on its menu scene until Start is pressed there.
+            while (loader.IsLoading) yield return null;
+            loader.StartGame();
+            while (loader.IsLoading) yield return null;
             Chapter chapter = loader.CurrentChapter;
             view = chapter.GetComponentInChildren<RoomPuzzleView>(true);
             puzzle = chapter.GetComponentInChildren<PuzzleController>(true);
@@ -439,6 +443,27 @@ public static class PuzzleRoomTestStart
             else
                 spot = new Vector2(Mathf.Abs(trigger.x - start.x) <= 0.5f ? start.x : trigger.x,
                                    trigger.y + (trigger.y >= start.y ? 1.3f : -1.3f));
+
+            // The hallways have walls now, and the straight line out from the
+            // trigger can lie inside one. Look round the trigger, nearest to
+            // straight out first, for a spot with room to stand and a clear
+            // line to the trigger.
+            Vector2 outward = (spot - trigger).normalized;
+            Vector3 gate3 = view.GridToWorld(trigger.x, trigger.y) + Vector3.up * 0.9f;
+            foreach (float turn in new[] { 0f, 15f, -15f, 30f, -30f, 45f, -45f, 60f, -60f, 75f, -75f, 90f, -90f })
+            {
+                float rad = turn * Mathf.Deg2Rad;
+                var dir = new Vector2(outward.x * Mathf.Cos(rad) - outward.y * Mathf.Sin(rad),
+                                      outward.x * Mathf.Sin(rad) + outward.y * Mathf.Cos(rad));
+                Vector2 candidate = trigger + dir * 1.3f;
+                if (turn == 0f) candidate = spot;
+                Vector3 at3 = view.GridToWorld(candidate.x, candidate.y) + Vector3.up * 0.9f;
+                bool blocked = Physics.CheckSphere(at3, 0.45f, ~0, QueryTriggerInteraction.Ignore) ||
+                               Physics.Linecast(at3, gate3, ~0, QueryTriggerInteraction.Ignore);
+                if (blocked) continue;
+                spot = candidate;
+                break;
+            }
 
             var body = player.GetComponent<CharacterController>();
             if (body != null) body.enabled = false;
