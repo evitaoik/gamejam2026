@@ -1,0 +1,109 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class LifeIconAnimator : MonoBehaviour
+{
+    [Header("Reference")]
+    [SerializeField] private Image lifeImage;
+
+    [Header("Animation Frames")]
+    [SerializeField] private Sprite[] loopSprites;
+    [SerializeField] private Sprite[] hitSprites;
+
+    [Header("Animation Settings")]
+    [SerializeField] private float loopFramesPerSecond = 12f;
+    [SerializeField] private float hitFramesPerSecond = 18f;
+
+    private Coroutine animationCoroutine;
+
+    private void Awake()
+    {
+        if (lifeImage == null)
+        {
+            lifeImage = GetComponent<Image>();
+        }
+    }
+
+
+    public void ShowAndPlayLoop()
+    {
+        gameObject.SetActive(true);
+        StopCurrentAnimation();
+
+        animationCoroutine = StartCoroutine(PlayLoopAnimation());
+    }
+
+    public void PlayHitAndHide()
+    {
+        gameObject.SetActive(true);
+        StopCurrentAnimation();
+
+        animationCoroutine = StartCoroutine(PlayHitAnimation());
+    }
+
+    public void HideImmediately()
+    {
+        StopCurrentAnimation();
+        gameObject.SetActive(false);
+    }
+
+    private IEnumerator PlayLoopAnimation()
+    {
+        if (lifeImage == null || loopSprites == null || loopSprites.Length == 0)
+        {
+            yield break;
+        }
+
+        float frameDuration =
+            1f / Mathf.Max(1f, loopFramesPerSecond);
+
+        int frameIndex = 0;
+
+        while (true)
+        {
+            lifeImage.sprite = loopSprites[frameIndex];
+
+            frameIndex = (frameIndex + 1) % loopSprites.Length;
+
+            yield return new WaitForSeconds(frameDuration);
+        }
+    }
+
+    private IEnumerator PlayHitAnimation()
+    {
+        if (lifeImage == null || hitSprites == null || hitSprites.Length == 0)
+        {
+            HideImmediately();
+            yield break;
+        }
+
+        float frameDuration =
+            1f / Mathf.Max(1f, hitFramesPerSecond);
+
+        for (int i = 0; i < hitSprites.Length; i++)
+        {
+            lifeImage.sprite = hitSprites[i];
+            yield return new WaitForSeconds(frameDuration);
+        }
+
+        animationCoroutine = null;
+        gameObject.SetActive(false);
+    }
+
+    private void StopCurrentAnimation()
+    {
+        if (animationCoroutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(animationCoroutine); 
+        animationCoroutine = null;
+    }
+
+    private void OnDisable()
+    {
+        StopCurrentAnimation();
+    }
+}

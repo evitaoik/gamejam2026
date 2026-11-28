@@ -23,8 +23,10 @@ public class SceneLoader : MonoBehaviour
 
     public Chapter CurrentChapter { get; private set; } 
     public bool IsLoading { get; private set; } // Καταγράφει αν γίνεται φόρτωση chapter.
+    public bool MenuHasClosed { get; private set; } // Καταγράφει αν το μενού έχει κλείσει.
     public bool GameHasStarted => gameHasStarted; // Καταγράφει αν το παιχνίδι έχει ξεκινήσει.
     public event Action<Chapter> CurrentChapterChanged; // Event για την αλλαγή του τρέχοντος chapter. O GameManager ακούει αυτό το event.
+    public event Action GameStartedAfterMenuClosed; // Event για την εκκίνηση του παιχνιδιού μετά το κλείσιμο του μενού.
 
 
     private void Awake()
@@ -76,7 +78,9 @@ public class SceneLoader : MonoBehaviour
             }
         }
         IsLoading = false; // Τερματίστηκε η διαδικασία εκκίνησης του παιχνιδιού.
+        MenuHasClosed = true; // Το μενού έχει κλείσει.
         Debug.Log("Menu scene unloaded successfully.", this);
+        GameStartedAfterMenuClosed?.Invoke();
     
     }
 

@@ -72,7 +72,7 @@ public class PauseManager : MonoBehaviour
         {
             PauseGame();
         }
-        PauseStateChanged?.Invoke(isPaused);
+       
     }
 
     public void PauseGame()
@@ -93,6 +93,7 @@ public class PauseManager : MonoBehaviour
             pauseMenuPanel.SetActive(true);
         }
         Time.timeScale = 0f; // Παύση του χρόνου του παιχνιδιού.
+        PauseStateChanged?.Invoke(isPaused);
     }
 
     public void Resume()
@@ -120,6 +121,7 @@ public class PauseManager : MonoBehaviour
             howToPlayPanel.SetActive(false);
         }
         Time.timeScale = 1f; // Επαναφορά του χρόνου του παιχνιδιού.
+        PauseStateChanged?.Invoke(isPaused);
     }
 
     public void ExitGame()

@@ -43,13 +43,11 @@ public class MemoriesUI : MonoBehaviour
         }
     }
 
-    private void ShowMemoriesUI(
-        int collectedMemories,
-        int totalMemories)
+    private void ShowMemoriesUI(int collectedMemories, int totalMemories)
     {
         if (memoriesText != null)
         {
-            memoriesText.text =$"MEMORIES {collectedMemories} / {totalMemories}";
+            memoriesText.text =$" {collectedMemories} / {totalMemories}";
         }
 
         if (memoriesPanel != null)
