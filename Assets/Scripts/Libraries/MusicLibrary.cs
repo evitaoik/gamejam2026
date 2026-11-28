@@ -30,14 +30,14 @@ public class MusicLibrary : ScriptableObject
         public float thirdStemDelay = 15f;
         public float thirdStemFadeDuration = 3f;
 
-        [Range(3f, 20f)]
-        public float mainStemFadeOutDuration = 5f;
+        [Range(3f, 40f)]
+        public float mainStemFadeOutDuration = 40f;
 
-        [Range(3f, 20f)]
-        public float secondaryStemFadeOutDuration = 8f;
+        [Range(3f, 40f)]
+        public float secondaryStemFadeOutDuration = 40f;
 
-        [Range(0.1f, 20f)]
-        public float thirdStemFadeOutDuration = 3f;
+        [Range(0.1f, 40f)]
+        public float thirdStemFadeOutDuration = 40f;
 
     }
 
