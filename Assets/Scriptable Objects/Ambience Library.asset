@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ambience:
   - id: 0
-    clip: {fileID: 8300000, guid: 31dd85c2ad0074744a65b6696c0df0ff, type: 3}
+    clip: {fileID: 8300000, guid: 44f18e249983ee44bb147c4fa5e908f0, type: 3}
     volume: 1
   - id: 1
-    clip: {fileID: 8300000, guid: 968d36100aeda074ba002601f01ea9a4, type: 3}
+    clip: {fileID: 8300000, guid: 44f18e249983ee44bb147c4fa5e908f0, type: 3}
     volume: 1
