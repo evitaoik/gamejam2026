@@ -1,7 +1,5 @@
 # I Dreamt of Ladders
 
-> Made in one month for **[GitHub Game Off 2026](https://itch.io/jam/game-off-2026)** · Theme: **SHIFT**
-
 ▶ **Play it in your browser:** [evita-oikon.itch.io/gamejam](https://evita-oikon.itch.io/gamejam)
 
 <!-- Add 1–3 screenshots or a GIF here, e.g. ![Screenshot](docs/screenshot_01.png) -->
