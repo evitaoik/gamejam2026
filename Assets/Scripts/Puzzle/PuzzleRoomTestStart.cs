@@ -17,9 +17,11 @@ using UnityEngine.InputSystem.LowLevel;
  * first. Menu: Shift Happens > Test > Play Room N.
  *
  * It starts Play from the Persistent scene with Chapter N as the first
- * chapter, then puts her a step outside the room's entry trigger in hallway
- * mode, as if she had just come off the ladder. From there everything is the
- * real game. Nothing is written to a scene: the first chapter is changed on
+ * chapter, presses Start for the menu scene, then puts her a step outside
+ * the room's entry trigger in hallway mode, as if she had just come off the
+ * ladder. Where the hallway walls leave no room straight out from the
+ * trigger, it looks round it for the nearest free spot with a clear line to
+ * it. From there everything is the real game. Nothing is written to a scene: the first chapter is changed on
  * the loaded SceneLoader only, in memory.
  *
  * While such a run lasts, where she is and what the Console says is also
@@ -36,7 +38,8 @@ using UnityEngine.InputSystem.LowLevel;
  *       solve NAME  plays the solution, shots NAME_preN / NAME_shiftN when outlines show
  *   Temp/remote/status.txt  what the editor is doing, last compile errors
  *   Temp/remote/game_status.txt  idle / busy, and the last command done
- * Each command file is deleted once read. The game's main menu is hidden
+ *       dump PREFIX  names, positions and facing of the room's objects, to dump.txt
+ * Each command file is deleted once read. The game's menu is skipped
  * during a test run, and the keys are fed to the Input System directly, so
  * the Game view does not need the focus.
  *
@@ -201,7 +204,9 @@ public static class PuzzleRoomTestStart
             Time.timeScale = 1f;
         }
 
-        // The Persistent scene opens on the main menu; a test run starts in the game.
+        // Older builds showed the main menu as a panel inside Persistent. It is a
+        // scene of its own now (see Start), but a panel left over would still
+        // sit on top of the picture.
         private void HideMainMenu()
         {
             foreach (var menu in FindObjectsByType<MainMenuButtons>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -307,7 +312,7 @@ public static class PuzzleRoomTestStart
             var solved = PuzzleSolver.Solve(new PuzzleEngine(puzzle.Level));
             yield return Tap(Key.R);
             yield return new WaitForSeconds(0.4f);
-            int previews = 0, slides = 0;
+            int previews = 0, slides = 0, sheetsOff = 0;
             foreach (char c in solved.solution)
             {
                 // A tap can be dropped while the previous step still animates:
@@ -320,6 +325,17 @@ public static class PuzzleRoomTestStart
                     while (puzzle.Session.Current == before && Time.time < giveUp) yield return null;
                 }
                 if (puzzle.Session.Current == before) Debug.LogWarning($"Puzzle room test: step '{c}' did not happen.");
+                // A sheet came off in this step: a few shots of it in the air.
+                if (puzzle.Session.Current.covered.Count < before.covered.Count)
+                {
+                    yield return new WaitForSeconds(Mathf.Max(0f, 0.3f));
+                    for (int n = 0; n < 5; n++)
+                    {
+                        yield return Shot($"{name}_sheet{sheetsOff}_{n}");
+                        yield return new WaitForSeconds(0.08f);
+                    }
+                    sheetsOff++;
+                }
                 yield return new WaitForSeconds(0.12f);
                 if (slides < 3 && Lit("Line glow")) yield return Shot($"{name}_shift{slides++}");
                 yield return new WaitForSeconds(0.3f);

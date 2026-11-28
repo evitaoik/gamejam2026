@@ -11,7 +11,8 @@
 //   * the player is not a capsule made here. The game hands over its own
 //     player object with AttachAvatar() and takes it back with DetachAvatar().
 //     While attached, this view is the only thing that moves her: one cell per
-//     step, turned to face the way she walks,
+//     step. A change of direction is a turn on the spot first, played from
+//     the turn clips of her own model (see TurnAvatar),
 //   * it raises events (AvatarWalking, EventShown, StepShown, Blocked, Hinted)
 //     instead of calling animators or audio. The puzzle assembly cannot see
 //     the game's scripts, and it should not: whoever listens decides what a
@@ -19,7 +20,13 @@
 //     Chapters,
 //   * what the room asks for is drawn on the floor: the spots objects have to
 //     reach, the column of light, and the exit (red while closed, green once
-//     the room is done),
+//     the room is done). The cells a switch moves are outlined in light,
+//     in a colour chosen per room to stand out on that room's floor,
+//   * objects are handled, not just moved: they squash when they stop, shrink
+//     away when she takes them, raise dust when a line drags them, and a
+//     follower with a walk clip (the cat) walks, watches her and lies down at
+//     home. All of it is picture only and can be switched off in the
+//     Inspector (Object motion),
 //   * when the room is solved the caller can have her walked out of the grid
 //     with WalkAvatarTo(), which is how she gets from the exit cell to the
 //     hallway.
@@ -71,8 +78,9 @@ namespace ShiftHappens.Puzzles
 
         [Header("Light from the window")]
         [Tooltip("Show the level's column of light (rule window_col) as a spot light shining in " +
-                 "from the back wall, instead of pale tiles on the floor. Only the picture changes: " +
-                 "which column counts as lit is still decided by the level file.")]
+                 "from the back wall. Off: pale tiles down that column, and only in a room that has " +
+                 "something under a sheet for the light to uncover. Only the picture changes: which " +
+                 "column counts as lit is still decided by the level file.")]
         [SerializeField] private bool windowSpotLight = false;
         [Tooltip("Where the light comes from, in cells, measured from the middle of the lit column. " +
                  "X: sideways (+ toward higher columns, - toward column 0). Y: height above the floor. " +
@@ -126,6 +134,10 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private float innerDoorOpenAngle = 100f;
         [Tooltip("Seconds a full swing takes. The exit door uses it too.")]
         [SerializeField] private float innerDoorSwingSeconds = 0.7f;
+
+        [Tooltip("Give an inner door that stands where the room model has no frame (a gap between " +
+                 "furniture) a casing of its own, so it does not stand loose in the room.")]
+        [SerializeField] private bool doorCasing = true;
 
         [Header("Exit door")]
         [Tooltip("Art set key of a door hung in the doorway of the exit (L4's door at row 0, " +
@@ -217,6 +229,7 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Seconds for one breath of the outline while she stands on a switch.")]
         [SerializeField] private float linePulseSeconds = 1.4f;
 
+        [Header("Covered objects")]
         [Tooltip("Name of the cloth mesh inside the art set's \"sheet\" model. Everything else in that " +
                  "model is left out when the sheet is laid over another object.")]
         [SerializeField] private string sheetMeshName = "sentoni";
@@ -226,7 +239,7 @@ namespace ShiftHappens.Puzzles
                  "left. Lean Right: to her right. Done: turning right round.")]
         [SerializeField] private string avatarTurnKey = "felicity";
         [Tooltip("Seconds a turn on the spot takes before she walks on; the clip is sped up to fit. " +
-                 "0: no turn clip, she swings round while she walks, as before.")]
+                 "0: no turn clip, she swings round while she walks.")]
         [SerializeField] private float turnSeconds = 0.28f;
         [Tooltip("Smallest change of direction, in degrees, that plays a turn clip.")]
         [SerializeField] private float turnClipFrom = 60f;
@@ -252,6 +265,11 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Art set key of the dust the artists made: a particle system that puffs as its parent " +
                  "moves. A heavy object trails it while a line slides it along. Empty: no dust.")]
         [SerializeField] private string slideDustKey = "dust";
+        [Tooltip("How far she leans into a wall or a piece of furniture when a step is refused, in " +
+                 "cells, before she rocks back. 0: nothing happens, as if the key was not read.")]
+        [SerializeField] private float bumpDistance = 0.14f;
+        [Tooltip("Colour of the burst of light when she takes a memory.")]
+        [SerializeField] private Color memoryFlashColor = new Color(1.00f, 0.78f, 0.92f);
         [Tooltip("How far a picked-up object rises while it shrinks away, in cells.")]
         [SerializeField] private float pickupRise = 0.8f;
 
@@ -345,6 +363,9 @@ namespace ShiftHappens.Puzzles
         private HashSet<int> furnitureLookup;                         // modelFurnitureCells, for quick tests
         private Transform avatar;           // the game's player, while attached
         private readonly List<Coroutine> landings = new List<Coroutine>(); // squashes still springing back
+        private Coroutine bump;             // her lean into something that would not let her through
+        private readonly List<SheetFling> flings = new List<SheetFling>(); // sheets in the air right now
+        private static Texture2D ringFade;  // a soft ring, for the memory's burst of light
         private readonly Dictionary<int, ParticleSystem> dustTrails = new Dictionary<int, ParticleSystem>(); // made the first time an object slides
         private Vector3 stairTileScale = Vector3.one; // size of those tiles at rest
         private Coroutine stairsClosing;    // the dark tiles over the stair cells shrinking away
@@ -470,6 +491,7 @@ namespace ShiftHappens.Puzzles
         {
             if (walkIn != null) { StopCoroutine(walkIn); walkIn = null; }
             StopTurnClip();
+            StopBump();
             SetWalking(false);
             avatar = null;
         }
@@ -503,12 +525,13 @@ namespace ShiftHappens.Puzzles
         }
 
         // ------------------------------------------------------------ switches
-        // A switch used to be a yellow tile. Now it is a small brass plate with
-        // a button and an arrow along the line it moves, so it reads as a thing
-        // in the room. Standing on it outlines the cells it will move, with
-        // arrows the way they will go, so the player can see what a press does
-        // before pressing. Whenever a line slides, its cells are outlined for a
-        // moment. All of it is picture only: the rules never look at it.
+        // A switch is a small plate with a button and an arrow along the line it
+        // moves (the artists' tile where the art set has one), so it reads as
+        // a thing in the room. Standing on it outlines the cells it will move,
+        // with arrows the way they will go, so the player can see what a press
+        // does before pressing. Whenever a line slides, its cells are outlined
+        // for a moment. Both outlines are drawn as light (see Line light).
+        // All of it is picture only: the rules never look at it.
 
         // Builds the switch on a cell. False when the level has no switch there
         // (a stray 'S' in the terrain), so the caller draws the old tile.
@@ -1136,7 +1159,8 @@ namespace ShiftHappens.Puzzles
 
             var holder = new GameObject($"Door {cell.r},{cell.c}").transform;
             holder.SetParent(root, false);
-            if (!HangInDoorFrame(holder, CellToLocal(cell)))
+            bool framed = HangInDoorFrame(holder, CellToLocal(cell));
+            if (!framed)
             {
                 holder.localPosition = CellToLocal(cell);
                 // A wall running along the row (blocked cells left and right) needs
@@ -1145,8 +1169,39 @@ namespace ShiftHappens.Puzzles
                 holder.localRotation = Quaternion.Euler(0f, wallAlongRow ? 0f : 90f, 0f);
             }
 
-            innerDoorHinges.Add(HangDoor(entry, holder));
+            Transform hinge = HangDoor(entry, holder);
+            innerDoorHinges.Add(hinge);
+            if (!framed && doorCasing) BuildDoorCasing(holder, hinge);
             return true;
+        }
+
+        // Some inner doors stand in a gap between two pieces of furniture, where
+        // the room model has no wall and so no frame. A leaf on its own in the
+        // middle of a room looks like a mistake, so it gets a casing: two jambs
+        // and a head, sized from the leaf and in a darker shade of its colour.
+        // It stays put while the leaf swings.
+        private void BuildDoorCasing(Transform holder, Transform hinge)
+        {
+            if (hinge == null || !TryLocalBounds(holder, hinge, out Bounds leaf)) return;
+
+            Color shade = new Color(0.45f, 0.36f, 0.30f);
+            var leafRenderer = hinge.GetComponentInChildren<Renderer>();
+            if (leafRenderer != null && leafRenderer.sharedMaterial != null && leafRenderer.sharedMaterial.HasProperty("_BaseColor"))
+                shade = leafRenderer.sharedMaterial.GetColor("_BaseColor") * 0.72f;
+            shade.a = 1f;
+
+            const float thick = 0.09f, deep = 0.2f, gap = 0.015f;
+            float top = leaf.max.y + gap;
+            void Piece(string name, Vector3 centre, Vector3 size)
+            {
+                var piece = Cube(name, shade);
+                piece.transform.SetParent(holder, false);
+                piece.transform.localPosition = centre;
+                piece.transform.localScale = size;
+            }
+            Piece("Jamb", new Vector3(leaf.min.x - gap - thick * 0.5f, (top + thick) * 0.5f, leaf.center.z), new Vector3(thick, top + thick, deep));
+            Piece("Jamb", new Vector3(leaf.max.x + gap + thick * 0.5f, (top + thick) * 0.5f, leaf.center.z), new Vector3(thick, top + thick, deep));
+            Piece("Head", new Vector3(leaf.center.x, top + thick * 0.5f, leaf.center.z), new Vector3(leaf.size.x + 2f * (gap + thick), thick, deep));
         }
 
         // Puts the door model under the holder, wide along the holder's x, and
@@ -1780,14 +1835,14 @@ namespace ShiftHappens.Puzzles
 
                 if (o.covered)
                 {
-                    // The sheet is a plain pale box around the object. It belongs
-                    // to the object, so it slides with it, and ShowInstant only
-                    // switches it on and off.
-                    // Where the artists made the covered version of a thing
-                    // (key "<kind>_covered", e.g. the lamp under its dust
-                    // sheet), that model is the sheet instead of the box.
-                    // A thing without a covered version of its own gets the
-                    // artists' dust sheet (key "sheet") pulled to its size.
+                    // The sheet belongs to the object, so it slides with it,
+                    // and ShowInstant only switches it on and off. Which
+                    // sheet it gets, best first:
+                    //   1. the artists' covered version of that very thing
+                    //      (key "<kind>_covered", the lamp under its sheet),
+                    //   2. their one dust sheet (key "sheet") pulled to the
+                    //      thing's size, for anything they did not drape,
+                    //   3. a plain pale box, when the art set has neither.
                     var draped = art != null ? art.FindByKey(o.kind + "_covered") : null;
                     var cloth = art != null ? art.FindByKey(SheetKey) : null;
                     GameObject sheet;
@@ -1851,6 +1906,8 @@ namespace ShiftHappens.Puzzles
                 SwingDoors();
             }
             // Whatever a motion left half done ends here: full size, in place.
+            StopBump();
+            StopFlings();
             foreach (var landing in landings) if (landing != null) StopCoroutine(landing);
             landings.Clear();
             foreach (var kv in objectViews)
@@ -1945,6 +2002,7 @@ namespace ShiftHappens.Puzzles
 
             var from = new Dictionary<int, Vector3>();
             var to = new Dictionary<int, Vector3>();
+            StopBump();
             var walkers = new List<int>(); // objects that walk there on their own feet (the cat)
             // The prototype's small motions (see Object motion in the Inspector).
             var taken = new List<int>();    // picked up for good: squash, rise, shrink away
@@ -1965,6 +2023,7 @@ namespace ShiftHappens.Puzzles
                     {
                         if (after.carrying == kv.Key) lifted.Add(kv.Key);
                         else if (kind != ObjectKinds.Frame) taken.Add(kv.Key);
+                        if (engine.level.objects[kv.Key].memory) StartCoroutine(MemoryFlash(CellToLocal(a)));
                     }
                     else if (a.r < 0 && b.r >= 0 && !HiddenInFurniture(kv.Key, b))
                     {
@@ -2012,6 +2071,8 @@ namespace ShiftHappens.Puzzles
             // pushes) takes the same time, so it stays at her side.
             float seconds = walks ? WalkSeconds(a0, a1, moveSeconds) : moveSeconds;
             foreach (int i in sliding) SetDust(i, true);
+            // A walker steps for as long as the slide lasts, and a moment more
+            // so the clip does not restart on every cell of a held key.
             foreach (int w in walkers) clipPlayers[w].Walk(Time.time + seconds + WalkLinger);
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
@@ -2072,6 +2133,12 @@ namespace ShiftHappens.Puzzles
             if (walking) walkStopAt = Time.time + WalkLinger;
             foreach (int i in sliding) SetDust(i, false);
             ShowInstant(after); // always end exactly on the logical state
+            if (objectMotion)
+            {
+                foreach (int i in before.covered)
+                    if (!after.covered.Contains(i) && sheets.TryGetValue(i, out var sheet) && objectViews[i].activeInHierarchy)
+                        FlingSheet(sheet);
+            }
             foreach (int i in landing)
                 if (objectViews[i].activeInHierarchy) landings.Add(StartCoroutine(Squash(objectViews[i].transform)));
         }
@@ -2154,7 +2221,195 @@ namespace ShiftHappens.Puzzles
             // A press that moved nothing: the button under her blinks red.
             if (action == PuzzleEngine.Press && shown != null && switchViews.TryGetValue(shown.player, out var sw))
                 RunSwitchMotion(sw, BlinkButton(sw));
+            // A step that went nowhere: she leans into whatever is in the way,
+            // so the player sees the key was read and the answer was no.
+            Vector3 way = action == PuzzleEngine.MoveUp ? Vector3.forward
+                        : action == PuzzleEngine.MoveDown ? Vector3.back
+                        : action == PuzzleEngine.MoveLeft ? Vector3.left
+                        : action == PuzzleEngine.MoveRight ? Vector3.right : Vector3.zero;
+            if (way != Vector3.zero && avatar != null && walkIn == null && shown != null && objectMotion && bumpDistance > 0f)
+            {
+                StopBump();
+                bump = StartCoroutine(Bump(transform.TransformDirection(way)));
+            }
             Blocked?.Invoke(action);
+        }
+
+        // Out and back in a seventh of a second, facing the way she tried to go.
+        private IEnumerator Bump(Vector3 worldWay)
+        {
+            Vector3 rest = AvatarPosition(shown.player);
+            Vector3 reach = worldWay.normalized * (bumpDistance * transform.lossyScale.x);
+            const float seconds = 0.16f;
+            for (float t = 0f; t < seconds && avatar != null; t += Time.deltaTime)
+            {
+                avatar.position = rest + reach * Mathf.Sin(t / seconds * Mathf.PI);
+                Face(worldWay);
+                yield return null;
+            }
+            if (avatar != null) avatar.position = rest;
+            bump = null;
+        }
+
+        // A real step, an undo or leaving the room ends the lean where it is;
+        // whoever calls this puts her where she belongs right after.
+        private void StopBump()
+        {
+            if (bump != null) StopCoroutine(bump);
+            bump = null;
+        }
+
+        // ------------------------------------------------------------ sheets and memories
+        // A sheet that the light lifts does not blink out: it is thrown up and
+        // to the side and shrinks as it goes. The object under it is already
+        // showing by then; the sheet is switched off when it has gone.
+        private sealed class SheetFling
+        {
+            public Transform sheet;
+            public Vector3 restPosition, restScale;
+            public Coroutine motion;
+        }
+
+        private void FlingSheet(GameObject sheet)
+        {
+            var fling = new SheetFling
+            {
+                sheet = sheet.transform,
+                restPosition = sheet.transform.localPosition,
+                restScale = sheet.transform.localScale,
+            };
+            sheet.SetActive(true);
+            fling.motion = StartCoroutine(Fling(fling));
+            flings.Add(fling);
+        }
+
+        private IEnumerator Fling(SheetFling fling)
+        {
+            const float seconds = 0.45f;
+            for (float t = 0f; t < seconds && fling.sheet != null; t += Time.deltaTime)
+            {
+                float u = t / seconds;
+                fling.sheet.localPosition = fling.restPosition + new Vector3(0.6f * u, 2.0f * Mathf.Sin(u * Mathf.PI * 0.5f), 0f);
+                fling.sheet.localScale = fling.restScale * Mathf.Lerp(1f, 0.1f, u * u);
+                yield return null;
+            }
+            EndFling(fling);
+            flings.Remove(fling);
+        }
+
+        // Back to how the sheet lies when it covers something, and out of sight.
+        private static void EndFling(SheetFling fling)
+        {
+            if (fling.sheet == null) return;
+            fling.sheet.localPosition = fling.restPosition;
+            fling.sheet.localScale = fling.restScale;
+            fling.sheet.gameObject.SetActive(false);
+        }
+
+        private void StopFlings()
+        {
+            foreach (var fling in flings)
+            {
+                if (fling.motion != null) StopCoroutine(fling.motion);
+                EndFling(fling);
+            }
+            flings.Clear();
+        }
+
+        // Taking a memory is what each room is for, so it gets more than the
+        // shrink every other pickup has: a ring of light running out over the
+        // floor, a short flash that lights the things around it, and a handful
+        // of sparks drifting up. Unlit, like the line outlines, so it reads
+        // the same in a dark corner.
+        private IEnumerator MemoryFlash(Vector3 localCell)
+        {
+            var holder = new GameObject("Memory flash").transform;
+            holder.SetParent(root, false);
+            holder.localPosition = localCell;
+
+            var shader = Shader.Find("Sprites/Default");
+            Material ringMaterial = null, sparkMaterial = null;
+            Transform ring = null;
+            var sparks = new List<(Transform t, Vector3 way)>();
+            if (shader != null)
+            {
+                ringMaterial = new Material(shader) { mainTexture = RingFade, renderQueue = 3003, color = memoryFlashColor };
+                var ringObject = new GameObject("Ring");
+                ring = ringObject.transform;
+                ring.SetParent(holder, false);
+                ring.localPosition = new Vector3(0f, 0.03f, 0f);
+                ringObject.AddComponent<MeshFilter>().sharedMesh = GlowStrip;
+                var ringRenderer = ringObject.AddComponent<MeshRenderer>();
+                ringRenderer.sharedMaterial = ringMaterial;
+                ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+                sparkMaterial = new Material(shader) { color = Color.Lerp(memoryFlashColor, Color.white, 0.5f), renderQueue = 3004 };
+                for (int i = 0; i < 12; i++)
+                {
+                    var spark = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    Destroy(spark.GetComponent<Collider>());
+                    spark.name = "Spark";
+                    spark.transform.SetParent(holder, false);
+                    spark.GetComponent<Renderer>().sharedMaterial = sparkMaterial;
+                    float turn = i / 12f * Mathf.PI * 2f + UnityEngine.Random.value;
+                    float out_ = UnityEngine.Random.Range(0.25f, 0.6f);
+                    sparks.Add((spark.transform, new Vector3(Mathf.Cos(turn) * out_, UnityEngine.Random.Range(0.9f, 1.6f), Mathf.Sin(turn) * out_)));
+                }
+            }
+
+            var lightObject = new GameObject("Flash");
+            lightObject.transform.SetParent(holder, false);
+            lightObject.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+            var flash = lightObject.AddComponent<Light>();
+            flash.type = LightType.Point;
+            flash.color = memoryFlashColor;
+            flash.range = 3.5f * transform.lossyScale.x;
+            flash.shadows = LightShadows.None;
+
+            const float seconds = 0.9f;
+            for (float t = 0f; t < seconds && holder != null; t += Time.deltaTime)
+            {
+                float u = t / seconds;
+                flash.intensity = 6f * Mathf.Sin(Mathf.Sqrt(u) * Mathf.PI); // up fast, down slowly
+                if (ring != null)
+                {
+                    float wide = Mathf.Lerp(0.4f, 3.2f, 1f - (1f - u) * (1f - u));
+                    ring.localScale = new Vector3(wide, 1f, wide);
+                    ringMaterial.color = new Color(memoryFlashColor.r, memoryFlashColor.g, memoryFlashColor.b, 1f - u);
+                }
+                foreach (var (spark, way) in sparks)
+                {
+                    spark.localPosition = new Vector3(0f, 0.4f, 0f) + way * (1f - (1f - u) * (1f - u));
+                    spark.localScale = Vector3.one * (0.07f * (1f - u));
+                }
+                yield return null;
+            }
+            if (holder != null) Destroy(holder.gameObject);
+            if (ringMaterial != null) Destroy(ringMaterial);
+            if (sparkMaterial != null) Destroy(sparkMaterial);
+        }
+
+        private static Texture2D RingFade
+        {
+            get
+            {
+                if (ringFade != null) return ringFade;
+                const int size = 128;
+                ringFade = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                {
+                    name = "Ring fade", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear,
+                };
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        float far = new Vector2((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f).magnitude;
+                        // nothing in the middle, brightest near the rim, soft on both sides
+                        float a = Mathf.Clamp01(1f - Mathf.Abs(far - 0.78f) / 0.2f);
+                        ringFade.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+                    }
+                ringFade.Apply();
+                return ringFade;
+            }
         }
 
         public void ShowHint(char? nextAction)
@@ -2570,6 +2825,8 @@ namespace ShiftHappens.Puzzles
             standViews.Clear();
             stairVoidTiles.Clear();
             dustTrails.Clear();
+            StopBump();
+            StopFlings();
             if (stairsClosing != null) { StopCoroutine(stairsClosing); stairsClosing = null; }
             foreach (var landing in landings) if (landing != null) StopCoroutine(landing);
             landings.Clear();

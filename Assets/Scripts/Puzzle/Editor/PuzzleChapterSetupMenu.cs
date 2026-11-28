@@ -117,8 +117,10 @@ public static class PuzzleChapterSetupMenu
     }
 
     // Fills the empty clip slots of every entry from the clips inside its
-    // model's file, matched by name: "idle", "left", "right". The artists name
-    // them like npc_chair1_left, so no setup is needed when a model arrives.
+    // model's file, matched by name: "idle", "left", "right", "done", "walk".
+    // The artists name them like npc_chair1_left, so no setup is needed when
+    // a model arrives. A file with an idle and a walk but no side steps is
+    // something that walks on its own (the cat) and gets idle, walk and done.
     // Only files made for the rooms count: those with a left and a right
     // clip (the seated NPCs) or a "done" clip (the door guard). The ladder NPC
     // has an idle too, but it is a pose on the ladder and looks wrong in a

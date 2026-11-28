@@ -29,11 +29,20 @@ using ShiftHappens.Puzzles;
  *      way every Chapter ends.
  *
  * It is also the place to listen to what happens inside the puzzle. The public
- * events below (MemoryFound, MemoryLost, PuzzleRestarted, PuzzleSolved, SwitchBlocked, ObjectUncovered,
- * ObjectPlaced, ExitOpened) are raised from here, so sound, dialogue or UI scripts can
- * subscribe to them without reading the puzzle code:
+ * events below (MemoryFound, MemoryLost, PuzzleRestarted, PuzzleSolved,
+ * SwitchBlocked, ObjectUncovered, ObjectPlaced, ExitOpened) are raised from
+ * here, so sound, dialogue or UI scripts can subscribe to them without reading
+ * the puzzle code:
  *
  *     bridge.ObjectPlaced += id => AudioManager.Instance.PlaySFX(SFXID.Something);
+ *
+ * MemoryFound and MemoryLost always come in turns: an undo or a restart that
+ * takes the memory back raises MemoryLost, picking it up again raises
+ * MemoryFound again. A counter that follows both never drifts.
+ *
+ * The two follower sounds (the cat) are the one thing played from here with
+ * an AudioSource of its own instead of the AudioManager: they are not in the
+ * game's audio library, and adding them there is the audio team's call.
  *
  * Put it on the Puzzle object of a Chapter (menu: Shift Happens > Add Puzzle To
  * Selected Chapter does that and fills the fields).
