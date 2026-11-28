@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -5,7 +6,16 @@ public class MemoriesUI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private MemoryProgressManager memoryProgressManager;
+
+    
+    [SerializeField] private GameObject memoriesPanel;
+
     [SerializeField] private TextMeshProUGUI memoriesText;
+
+    [Header("Display Settings")]
+    [SerializeField] private float displayDuration = 3f;
+
+    private Coroutine hideCoroutine;
 
     private void OnEnable()
     {
@@ -15,28 +25,63 @@ public class MemoriesUI : MonoBehaviour
             return;
         }
 
-        memoryProgressManager.MemoryProgressChanged +=UpdateMemoriesUI;
-
-        UpdateMemoriesUI(memoryProgressManager.CollectedMemoriesCount, memoryProgressManager.TotalMemories);
+        memoryProgressManager.MemoryCollected += ShowMemoriesUI;
+        HideImmediately();
     }
 
     private void OnDisable()
     {
         if (memoryProgressManager != null)
         {
-            memoryProgressManager.MemoryProgressChanged -=UpdateMemoriesUI;
+            memoryProgressManager.MemoryCollected -= ShowMemoriesUI;
+        }
+
+        if (hideCoroutine != null)
+        {
+            StopCoroutine(hideCoroutine);
+            hideCoroutine = null;
         }
     }
 
-    private void UpdateMemoriesUI(
+    private void ShowMemoriesUI(
         int collectedMemories,
         int totalMemories)
     {
-        if (memoriesText == null)
+        if (memoriesText != null)
         {
-            return;
+            memoriesText.text =$"MEMORIES {collectedMemories} / {totalMemories}";
         }
 
-        memoriesText.text = $"MEMORIES {collectedMemories} / {totalMemories}";
+        if (memoriesPanel != null)
+        {
+            memoriesPanel.SetActive(true);
+        }
+
+        if (hideCoroutine != null)
+        {
+            StopCoroutine(hideCoroutine);
+        }
+
+        hideCoroutine = StartCoroutine(HideAfterDelay());
+    }
+
+    private IEnumerator HideAfterDelay()
+    {
+        yield return new WaitForSeconds(displayDuration);
+
+        if (memoriesPanel != null)
+        {
+            memoriesPanel.SetActive(false);
+        }
+
+        hideCoroutine = null;
+    }
+
+    private void HideImmediately()
+    {
+        if (memoriesPanel != null)
+        {
+            memoriesPanel.SetActive(false);
+        }
     }
 }
