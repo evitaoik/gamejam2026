@@ -21,12 +21,6 @@ public class MainMenuButtons : MonoBehaviour
     private bool isColorblindOn = false;
     public GameObject colorblindOverlay;
 
-    [Header("Audio Sliders")]
-    public Slider soundSlider;
-    public Slider musicSlider;
-    public Slider sfxSlider;
-    public Slider ambienceSlider;
-    public Slider dialogueSlider;
 
     private SceneLoader sceneLoader;
 
@@ -37,21 +31,6 @@ public class MainMenuButtons : MonoBehaviour
         {
             Debug.LogError("SceneLoader not found in the scene.", this);
         }
-
-        float savedSound = PlayerPrefs.GetFloat("SoundVolume", 1f);
-        float savedMusic = PlayerPrefs.GetFloat("MusicVolume", 1f);
-
-        if (soundSlider != null)
-        {
-            soundSlider.value = savedSound;
-        }
-
-        if (musicSlider != null)
-        { 
-            musicSlider.value = savedMusic;
-        }
-
-        // AudioListener.volume = savedSound;
 
         int savedColorblind = PlayerPrefs.GetInt("ColorblindFilter", 0);
 
@@ -190,37 +169,6 @@ public class MainMenuButtons : MonoBehaviour
             PlayerPrefs.SetInt("ColorblindFilter", 0);
             Debug.Log("Colorblind OFF button clicked!");
         }
-    }
-
-    public void SetSoundVolume(float volume)
-    {
-        AudioListener.volume = volume;
-        PlayerPrefs.SetFloat("SoundVolume", volume);
-        Debug.Log("Sound Volume: " + volume);
-    }
-
-    public void SetMusicVolume(float volume)
-    {
-        PlayerPrefs.SetFloat("MusicVolume", volume);
-        Debug.Log("Music Volume: " + volume);
-    }
-
-    public void SetSFXVolume(float volume)
-    {
-        PlayerPrefs.SetFloat("SFXVolume", volume);
-        Debug.Log("SFX Volume: " + volume);
-    }
-
-    public void SetAmbienceVolume(float volume)
-    {
-        PlayerPrefs.SetFloat("AmbienceVolume", volume);
-        Debug.Log("Ambience Volume: " + volume);
-    }
-
-    public void SetDialogueVolume(float volume)
-    {
-        PlayerPrefs.SetFloat("DialogueVolume", volume);
-        Debug.Log("Dialogue Volume: " + volume);
     }
 }
 

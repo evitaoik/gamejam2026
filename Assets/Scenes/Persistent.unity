@@ -4511,18 +4511,6 @@ PrefabInstance:
       propertyPath: m_AnchorMin.x
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 1553321599964664036, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
-      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1553321599964664036, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
-      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 1208262483}
-    - target: {fileID: 1553321599964664036, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
-      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: 
-      objectReference: {fileID: 0}
     - target: {fileID: 1923116185754351369, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
       propertyPath: m_AnchorMax.x
       value: 1

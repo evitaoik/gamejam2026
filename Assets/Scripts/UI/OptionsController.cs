@@ -73,23 +73,35 @@ public class OptionsController : MonoBehaviour
       
     }
 
-    public void SetSoundVolume(float volume)
+    public void SetMainVolume(float volume)
     {
-        //ApplySoundVolume(volume);
-
-        PlayerPrefs.SetFloat(
-            SoundVolumeKey,
-            volume);
+        AudioListener.volume = volume;
+        PlayerPrefs.SetFloat("MasterVolume", volume);
+        Debug.Log("Master Volume: " + volume);
     }
 
     public void SetMusicVolume(float volume)
     {
-        PlayerPrefs.SetFloat(
-            MusicVolumeKey,
-            volume);
+        PlayerPrefs.SetFloat("MusicVolume", volume);
+        Debug.Log("Music Volume: " + volume);
+    }
 
-        // Θα συνδεθεί με τον AudioManager όταν προσθέσουμε
-        // ξεχωριστό έλεγχο έντασης μουσικής.
+    public void SetSFXVolume(float volume)
+    {
+        PlayerPrefs.SetFloat("SFXVolume", volume);
+        Debug.Log("SFX Volume: " + volume);
+    }
+
+    public void SetAmbienceVolume(float volume)
+    {
+        PlayerPrefs.SetFloat("AmbienceVolume", volume);
+        Debug.Log("Ambience Volume: " + volume);
+    }
+
+    public void SetDialogueVolume(float volume)
+    {
+        PlayerPrefs.SetFloat("DialogueVolume", volume);
+        Debug.Log("Dialogue Volume: " + volume);
     }
 
 
