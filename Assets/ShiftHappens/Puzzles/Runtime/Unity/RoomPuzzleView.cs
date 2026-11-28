@@ -249,6 +249,9 @@ namespace ShiftHappens.Puzzles
         [Range(0f, 0.3f)] [SerializeField] private float landSquash = 0.18f;
         [Tooltip("Seconds a landing squash takes, down and back.")]
         [SerializeField] private float landSquashSeconds = 0.24f;
+        [Tooltip("Art set key of the dust the artists made: a particle system that puffs as its parent " +
+                 "moves. A heavy object trails it while a line slides it along. Empty: no dust.")]
+        [SerializeField] private string slideDustKey = "dust";
         [Tooltip("How far a picked-up object rises while it shrinks away, in cells.")]
         [SerializeField] private float pickupRise = 0.8f;
 
@@ -342,6 +345,7 @@ namespace ShiftHappens.Puzzles
         private HashSet<int> furnitureLookup;                         // modelFurnitureCells, for quick tests
         private Transform avatar;           // the game's player, while attached
         private readonly List<Coroutine> landings = new List<Coroutine>(); // squashes still springing back
+        private readonly Dictionary<int, ParticleSystem> dustTrails = new Dictionary<int, ParticleSystem>(); // made the first time an object slides
         private Vector3 stairTileScale = Vector3.one; // size of those tiles at rest
         private Coroutine stairsClosing;    // the dark tiles over the stair cells shrinking away
         private PlayableGraph turnGraph;    // plays a turn clip over her own animator; valid only during a turn
@@ -1948,6 +1952,7 @@ namespace ShiftHappens.Puzzles
             var arriving = new List<int>(); // was not in the room: grows from nothing
             var wrapping = new List<int>(); // off one end of a line, in at the other
             var landing = new List<int>();  // squashes as it comes to rest
+            var sliding = new List<int>();  // dragged over the floor: raises dust on the way
             foreach (var kv in objectViews)
             {
                 Cell a = engine.Find(before, kv.Key), b = engine.Find(after, kv.Key);
@@ -1972,7 +1977,11 @@ namespace ShiftHappens.Puzzles
                     else if (a.r >= 0 && b.r >= 0 && a != b && heavy)
                     {
                         if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.c - b.c) > 2) wrapping.Add(kv.Key);
-                        else if (!HiddenInFurniture(kv.Key, b)) landing.Add(kv.Key);
+                        else if (!HiddenInFurniture(kv.Key, b))
+                        {
+                            landing.Add(kv.Key);
+                            if (kv.Value.activeInHierarchy) sliding.Add(kv.Key);
+                        }
                     }
                 }
                 if (a.r >= 0 && b.r >= 0 && a != b)
@@ -2002,6 +2011,7 @@ namespace ShiftHappens.Puzzles
             // Whatever moves together with her (a follower, something she
             // pushes) takes the same time, so it stays at her side.
             float seconds = walks ? WalkSeconds(a0, a1, moveSeconds) : moveSeconds;
+            foreach (int i in sliding) SetDust(i, true);
             foreach (int w in walkers) clipPlayers[w].Walk(Time.time + seconds + WalkLinger);
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
@@ -2060,9 +2070,35 @@ namespace ShiftHappens.Puzzles
             }
 
             if (walking) walkStopAt = Time.time + WalkLinger;
+            foreach (int i in sliding) SetDust(i, false);
             ShowInstant(after); // always end exactly on the logical state
             foreach (int i in landing)
                 if (objectViews[i].activeInHierarchy) landings.Add(StartCoroutine(Squash(objectViews[i].transform)));
+        }
+
+        // The artists' dust is a particle system that emits by distance: it
+        // puffs as whatever it hangs on moves. It is only allowed to while a
+        // line drags the object over the floor. Left on, an undo or a wrap,
+        // which move an object in one jump, would lay a streak of dust across
+        // the whole room. The puffs already out finish on their own.
+        private void SetDust(int index, bool on)
+        {
+            if (!dustTrails.TryGetValue(index, out var dust))
+            {
+                if (!on || art == null) return;
+                var entry = art.FindByKey(slideDustKey);
+                if (entry == null || entry.model == null) return;
+                var made = Instantiate(entry.model, objectViews[index].transform);
+                made.name = "Dust";
+                made.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+                dust = made.GetComponentInChildren<ParticleSystem>();
+                dustTrails[index] = dust;
+                if (dust == null) return;
+            }
+            if (dust == null) return;
+            var emission = dust.emission;
+            emission.enabled = on;
+            if (on && !dust.isPlaying) dust.Play();
         }
 
         // Coming to rest: wider and lower for a moment, then back with a small
@@ -2533,6 +2569,7 @@ namespace ShiftHappens.Puzzles
             matSpots.Clear();
             standViews.Clear();
             stairVoidTiles.Clear();
+            dustTrails.Clear();
             if (stairsClosing != null) { StopCoroutine(stairsClosing); stairsClosing = null; }
             foreach (var landing in landings) if (landing != null) StopCoroutine(landing);
             landings.Clear();

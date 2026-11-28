@@ -709,3 +709,15 @@ MonoBehaviour:
     leanRight: {fileID: 0}
     done: {fileID: 0}
     walk: {fileID: 0}
+  - key: dust
+    model: {fileID: 5217932344423285289, guid: d383c162f58cdd647b972e7d92c672cf, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}
