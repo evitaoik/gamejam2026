@@ -40,6 +40,10 @@ namespace ShiftHappens.Puzzles
 
         /// <summary>Raised when the room is solved: (level id, memory found).</summary>
         public event Action<string, bool> Solved;
+        /// <summary>The player started the room over (R). The state is back to the start.</summary>
+        public event Action Restarted;
+        /// <summary>The player took back the last step (Z). The state is one step back.</summary>
+        public event Action Undone;
 
         public PuzzleSession Session { get; private set; }
         public LevelCatalog Catalog => catalog;
@@ -141,8 +145,8 @@ namespace ShiftHappens.Puzzles
             // Undo and restart are checked before 'finished' on purpose: after
             // solving, the player can still step back and try for the memory.
 
-            if (Pressed(Cmd.Undo)) { if (Session.Undo()) { finished = false; View.ShowInstant(Session.Current); } return; }
-            if (Pressed(Cmd.Restart)) { Session.Restart(); finished = false; View.ShowInstant(Session.Current); return; }
+            if (Pressed(Cmd.Undo)) { if (Session.Undo()) { finished = false; View.ShowInstant(Session.Current); Undone?.Invoke(); } return; }
+            if (Pressed(Cmd.Restart)) { Session.Restart(); finished = false; View.ShowInstant(Session.Current); Restarted?.Invoke(); return; }
 #if UNITY_EDITOR
             if (Pressed(Cmd.PlaySolution)) { StartCoroutine(PlaySolution()); return; }
 #endif
@@ -219,6 +223,7 @@ namespace ShiftHappens.Puzzles
             busy = true;
             finished = false;
             Session.Restart();
+            Restarted?.Invoke();
             View.ShowInstant(Session.Current);
 
             foreach (char action in solution)

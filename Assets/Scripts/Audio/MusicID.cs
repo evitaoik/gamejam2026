@@ -14,6 +14,7 @@ public enum MusicID
     HomeLadder,
     AtelierLadder,
     GallleryLadder,
-    MemoriesLadder
+    MemoriesLadder,
+    Ending
 }
 

@@ -29,11 +29,20 @@ using ShiftHappens.Puzzles;
  *      way every Chapter ends.
  *
  * It is also the place to listen to what happens inside the puzzle. The public
- * events below (MemoryFound, PuzzleSolved, SwitchBlocked, ObjectUncovered,
- * ObjectPlaced, ExitOpened) are raised from here, so sound, dialogue or UI scripts can
- * subscribe to them without reading the puzzle code:
+ * events below (MemoryFound, MemoryLost, PuzzleRestarted, PuzzleSolved,
+ * SwitchBlocked, ObjectUncovered, ObjectPlaced, ExitOpened) are raised from
+ * here, so sound, dialogue or UI scripts can subscribe to them without reading
+ * the puzzle code:
  *
  *     bridge.ObjectPlaced += id => AudioManager.Instance.PlaySFX(SFXID.Something);
+ *
+ * MemoryFound and MemoryLost always come in turns: an undo or a restart that
+ * takes the memory back raises MemoryLost, picking it up again raises
+ * MemoryFound again. A counter that follows both never drifts.
+ *
+ * The two follower sounds (the cat) are the one thing played from here with
+ * an AudioSource of its own instead of the AudioManager: they are not in the
+ * game's audio library, and adding them there is the audio team's call.
  *
  * Put it on the Puzzle object of a Chapter (menu: Shift Happens > Add Puzzle To
  * Selected Chapter does that and fills the fields).
@@ -84,10 +93,25 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [Tooltip("Write every event below to the Console as it is raised. Editor only; a build never logs them.")]
     [SerializeField] private bool logEvents = true;
 
+    [Header("Follower sounds")]
+    [Tooltip("Played once when the room's follower starts to trail behind her (the cat's hello). Empty: no sound.")]
+    [SerializeField] private AudioClip followerJoinSound;
+    [Tooltip("Played when a follower reaches its place (the cat in its basket). Empty: no sound.")]
+    [SerializeField] private AudioClip followerHomeSound;
+    [Range(0f, 1f)] [SerializeField] private float followerSoundVolume = 0.8f;
+
     // ---- What happens in the puzzle, for any script that wants to react ----
 
     /// <summary>She found the memory of this room. Argument: level id ("L1").</summary>
     public event Action<string> MemoryFound;
+    /// <summary>
+    /// The memory she had found is gone again, because the player undid the
+    /// step or started the room over. Argument: level id. A counter that went
+    /// up on MemoryFound goes back down here.
+    /// </summary>
+    public event Action<string> MemoryLost;
+    /// <summary>The player started the room over (R). Argument: level id. Raised after MemoryLost, if any.</summary>
+    public event Action<string> PuzzleRestarted;
     /// <summary>The room is solved. Arguments: level id, and whether the memory was found too.</summary>
     public event Action<string, bool> PuzzleSolved;
     /// <summary>She pressed a switch but its line cannot move (something is in the way).</summary>
@@ -116,6 +140,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private Vector2 walkInFrom;                         // where she stood when she came in, in grid units
     private Vector2 lastGoodSpot;                       // her last place on the walk-in floor, in grid units
     private bool exitOpen;                              // the view's last word on the exit
+    private bool memoryHeld;
+    private AudioSource ownSounds;      // for the few sounds that are not in the game's audio library
+    private bool followerGreeted;       // the follower has made its sound for this attempt                            // the memory as last reported: found and not taken back
     private bool doorSoundPlayed;                       // the door was heard for the current opening
     private const string TutorialLevelId = "L0";
 
@@ -143,6 +170,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         }
         chapter.PlayerEnterPuzzle += HandlePlayerEnteredPuzzle;
         puzzle.Solved += HandleSolved;
+        puzzle.Restarted += HandleRestarted;
+        puzzle.Undone += HandleUndone;
         view.AvatarWalking += HandleAvatarWalking;
         view.EventShown += HandlePuzzleEvent;
         view.StepShown += HandleStep;
@@ -153,7 +182,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private void OnDisable()
     {
         if (chapter != null) chapter.PlayerEnterPuzzle -= HandlePlayerEnteredPuzzle;
-        if (puzzle != null) puzzle.Solved -= HandleSolved;
+        if (puzzle != null)
+        {
+            puzzle.Solved -= HandleSolved;
+            puzzle.Restarted -= HandleRestarted;
+            puzzle.Undone -= HandleUndone;
+        }
         if (view != null)
         {
             view.AvatarWalking -= HandleAvatarWalking;
@@ -363,8 +397,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // door there; a room that was open from the start plays it now.
         if (!doorSoundPlayed) PlayDoorSound();
 
-        // The line Felicity says on her way out belongs to the tutorial room.
-        if (levelId == TutorialLevelId) StartCoroutine(PlayDialogueAfterDelay(3f));
+        
 
         PuzzleSolved?.Invoke(levelId, memoryFound);
 
@@ -375,14 +408,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     }
 
     // The audio team wanted the line a moment after the door, not on top of it.
-    private IEnumerator PlayDialogueAfterDelay(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-
-        // A Chapter scene opened on its own for testing has no AudioManager.
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayDialogue(DialogueID.TutorialExitingLine);
-    }
-
+    
     // One place for the door sound, so it can never play twice for one opening.
     private void PlayDoorSound()
     {
@@ -579,10 +605,14 @@ public class ChapterPuzzleBridge : MonoBehaviour
         stepWasPressOrWait = false;
         if (walked && playerAudio != null && AudioManager.Instance != null) playerAudio.WalkingSound();
 
-        if (!engine.MemoriesFound(before) && engine.MemoriesFound(after))
+        ReportMemory(engine.MemoriesFound(after));
+
+        // The first step she takes with something trailing behind her: it
+        // has joined her, and says so.
+        if (!followerGreeted && before.followers.Count > 0 && before.player != after.player)
         {
-            MemoryFound?.Invoke(level.id);
-            Log($"MemoryFound {level.id}");
+            followerGreeted = true;
+            PlayOwnSound(followerJoinSound);
         }
 
         foreach (int covered in before.covered)
@@ -618,6 +648,42 @@ public class ChapterPuzzleBridge : MonoBehaviour
     {
         int index = engine.At(state, spot.cell);
         return index != -1 && level.objects[index].kind == spot.kind && !state.covered.Contains(index);
+    }
+
+    // Undo and restart put the state back without a step, so HandleStep never
+    // sees them. The memory is checked again here, which is what lets a
+    // memory counter in the UI go back down.
+    private void HandleUndone()
+    {
+        ReportMemory(puzzle.Session.engine.MemoriesFound(puzzle.Session.Current));
+    }
+
+    private void HandleRestarted()
+    {
+        followerGreeted = false;
+        ReportMemory(puzzle.Session.engine.MemoriesFound(puzzle.Session.Current));
+        PuzzleRestarted?.Invoke(puzzle.Level.id);
+        Log($"PuzzleRestarted {puzzle.Level.id}");
+    }
+
+    // Raises MemoryFound or MemoryLost when the memory changes hands, never
+    // twice in a row for the same thing. In the Gallery a step can also hang
+    // the memory painting back up and take it down again, which is covered
+    // the same way.
+    private void ReportMemory(bool found)
+    {
+        if (found == memoryHeld) return;
+        memoryHeld = found;
+        if (found)
+        {
+            MemoryFound?.Invoke(puzzle.Level.id);
+            Log($"MemoryFound {puzzle.Level.id}");
+        }
+        else
+        {
+            MemoryLost?.Invoke(puzzle.Level.id);
+            Log($"MemoryLost {puzzle.Level.id}");
+        }
     }
 
     // The view reports every refused action; only a refused switch is news.
@@ -665,6 +731,20 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (logEvents) Debug.Log("[PuzzleBridge] " + what, this);
     }
 
+    // A sound of the puzzle's own, outside the game's audio library. The
+    // listener's volume, which the options menu sets, still applies to it.
+    private void PlayOwnSound(AudioClip clip)
+    {
+        if (clip == null) return;
+        if (ownSounds == null)
+        {
+            ownSounds = gameObject.AddComponent<AudioSource>();
+            ownSounds.playOnAwake = false;
+            ownSounds.spatialBlend = 0f;
+        }
+        ownSounds.PlayOneShot(clip, followerSoundVolume);
+    }
+
     // Sounds for what the rules report, played the moment the step starts.
     private void HandlePuzzleEvent(PuzzleEvent puzzleEvent)
     {
@@ -672,6 +752,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // Shift only follows a press, Wait only a wait: neither is a walk.
         if (puzzleEvent.type == PuzzleEventType.Shift || puzzleEvent.type == PuzzleEventType.Wait)
             stepWasPressOrWait = true;
+
+        // The follower has reached its place (the cat is in its basket).
+        if (puzzleEvent.type == PuzzleEventType.Mat) PlayOwnSound(followerHomeSound);
 
         if (AudioManager.Instance == null) return;
 
