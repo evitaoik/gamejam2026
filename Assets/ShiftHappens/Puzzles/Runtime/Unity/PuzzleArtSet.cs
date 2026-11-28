@@ -67,8 +67,12 @@ namespace ShiftHappens.Puzzles
             [Tooltip("Optional. Played once and held at its last frame, e.g. the door guard " +
                      "letting her through when the exit opens.")]
             public AnimationClip done;
+            [Tooltip("Optional. Loops while the object moves from one cell to the next, e.g. the cat " +
+                     "that follows her. An object with a walk keeps turning to face Felicity, and " +
+                     "plays Done (lying down) when it reaches its place.")]
+            public AnimationClip walk;
 
-            public bool HasClips => idle != null || leanLeft != null || leanRight != null || done != null;
+            public bool HasClips => idle != null || leanLeft != null || leanRight != null || done != null || walk != null;
         }
 
         public List<Entry> entries = new List<Entry>();

@@ -24,6 +24,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: painting
     model: {fileID: 919132149155446097, guid: 24bbd3030b1562046b2cde16103f0881, type: 3}
     footprint: 0.7
@@ -35,6 +36,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame
     model: {fileID: 919132149155446097, guid: 24bbd3030b1562046b2cde16103f0881, type: 3}
     footprint: 0.8
@@ -46,6 +48,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: furniture
     model: {fileID: 919132149155446097, guid: b8d028e255cbde548bad9f8a526cc8e6, type: 3}
     footprint: 0.75
@@ -57,6 +60,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: item
     model: {fileID: 919132149155446097, guid: 6204c7f711beb22439d838839e719cfb, type: 3}
     footprint: 0.45
@@ -68,6 +72,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: memory
     model: {fileID: 919132149155446097, guid: 2c647281e6db4179ad5fc55a79482892, type: 3}
     footprint: 0.6
@@ -79,6 +84,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: person
     model: {fileID: 919132149155446097, guid: eb7a068d18a4cf24d86039e8e6cc6ec0, type: 3}
     footprint: 0.55
@@ -90,6 +96,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: easel
     model: {fileID: 919132149155446097, guid: c72183658455416796b96eee17996ecc, type: 3}
     footprint: 0.8
@@ -101,6 +108,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: drawer
     model: {fileID: 919132149155446097, guid: 7af2ce36f56c46b8812030b1ee4013ed, type: 3}
     footprint: 0.8
@@ -112,6 +120,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: lamp
     model: {fileID: 919132149155446097, guid: b9e4d7238cb547f5978c757dacb97bd8, type: 3}
     footprint: 0.6
@@ -123,6 +132,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: crate
     model: {fileID: 919132149155446097, guid: 66478795a5dd4fe08593b10f59307862, type: 3}
     footprint: 0.8
@@ -134,6 +144,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: follower
     model: {fileID: 0}
     footprint: 0.6
@@ -145,6 +156,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: npc_chair1
     model: {fileID: 919132149155446097, guid: cad96275120a6484db6d331b6e27ed7a, type: 3}
     footprint: 0.6
@@ -156,6 +168,7 @@ MonoBehaviour:
     leanLeft: {fileID: -7646715794169392684, guid: cad96275120a6484db6d331b6e27ed7a, type: 3}
     leanRight: {fileID: -778343724847721237, guid: cad96275120a6484db6d331b6e27ed7a, type: 3}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: npc_chair2
     model: {fileID: 919132149155446097, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     footprint: 0.6
@@ -167,6 +180,7 @@ MonoBehaviour:
     leanLeft: {fileID: -5039831659787188879, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     leanRight: {fileID: 8332918288571033604, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: easel_back
     model: {fileID: 919132149155446097, guid: c72183658455416796b96eee17996ecc, type: 3}
     footprint: 0.8
@@ -178,6 +192,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: easel_front
     model: {fileID: 919132149155446097, guid: c72183658455416796b96eee17996ecc, type: 3}
     footprint: 0.8
@@ -189,6 +204,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: sketchbook
     model: {fileID: 919132149155446097, guid: 2c647281e6db4179ad5fc55a79482892, type: 3}
     footprint: 0.5
@@ -200,6 +216,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: office_drawers
     model: {fileID: 919132149155446097, guid: 7af2ce36f56c46b8812030b1ee4013ed, type: 3}
     footprint: 0.8
@@ -211,6 +228,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: plans
     model: {fileID: 919132149155446097, guid: cf62f92c68534b32b5c14bb803557739, type: 3}
     footprint: 0.55
@@ -222,6 +240,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: roll
     model: {fileID: 919132149155446097, guid: e4cab53b4aa5472ab19d2dc7b437c409, type: 3}
     footprint: 0.6
@@ -233,6 +252,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: npc_prof
     model: {fileID: 919132149155446097, guid: c92ecef20108403b8ad19392a3dac1a6, type: 3}
     footprint: 0.6
@@ -244,6 +264,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 5125590295138042454, guid: c92ecef20108403b8ad19392a3dac1a6, type: 3}
+    walk: {fileID: 0}
   - key: npc_chair_l2
     model: {fileID: 919132149155446097, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     footprint: 0.6
@@ -255,6 +276,7 @@ MonoBehaviour:
     leanLeft: {fileID: -5039831659787188879, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     leanRight: {fileID: 8332918288571033604, guid: 5e38faa25b1b5554f82c5e55b2f50866, type: 3}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: office_plant
     model: {fileID: 919132149155446097, guid: acbfb96b79d14fb4998993c199174a34, type: 3}
     footprint: 0.7
@@ -266,6 +288,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: armchair
     model: {fileID: 919132149155446097, guid: e2de4b7a65e647f2985fe66c491b3127, type: 3}
     footprint: 0.8
@@ -277,6 +300,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: door_l3
     model: {fileID: 919132149155446097, guid: a7acc9e297f24afeb9899bcdbde155e9, type: 3}
     footprint: 0.8
@@ -288,6 +312,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: dishes
     model: {fileID: 919132149155446097, guid: f010a3a6131c4253a0f3d6c246823bef, type: 3}
     footprint: 0.4
@@ -299,6 +324,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: laundry
     model: {fileID: 919132149155446097, guid: 041596c74dd04a81ba4fa8a72cbc8bcd, type: 3}
     footprint: 0.5
@@ -310,6 +336,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: door_l4
     model: {fileID: 919132149155446097, guid: 98cbf911200e41d0ae8b709fb95e2ff8, type: 3}
     footprint: 0.8
@@ -321,6 +348,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: door1
     model: {fileID: 919132149155446097, guid: ef27a39e0303441a8273b0a97952fc3f, type: 3}
     footprint: 0.8
@@ -332,6 +360,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: door_l2
     model: {fileID: 919132149155446097, guid: 68b1d9310083404fb42e7753dbd28761, type: 3}
     footprint: 0.8
@@ -343,6 +372,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: switch_off
     model: {fileID: 919132149155446097, guid: 3e3a8519138947069c0679e0eaf3964a, type: 3}
     footprint: 0.8
@@ -354,6 +384,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: switch_on
     model: {fileID: 919132149155446097, guid: 2d6423d06d134e599739a0ce80d711e0, type: 3}
     footprint: 0.8
@@ -365,6 +396,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: fridge
     model: {fileID: 919132149155446097, guid: 2500afef38614916b00d0243c2a3cea4, type: 3}
     footprint: 0.8
@@ -376,6 +408,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: wardrobe
     model: {fileID: 919132149155446097, guid: 3b0b6f0f05ef46889ed9b4fe8d78744e, type: 3}
     footprint: 0.8
@@ -387,6 +420,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: lamp_covered
     model: {fileID: 919132149155446097, guid: 252f778afcda4aec9c1053ceccf32828, type: 3}
     footprint: 0.95
@@ -398,6 +432,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: armchair_tile
     model: {fileID: 919132149155446097, guid: 6f9348a906434abd823be7a80b09fbbc, type: 3}
     footprint: 0.8
@@ -409,6 +444,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: p1
     model: {fileID: 919132149155446097, guid: 2899d24a20404430bf774ca4a40c7f54, type: 3}
     footprint: 0.8
@@ -420,6 +456,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: p2
     model: {fileID: 919132149155446097, guid: 6d39be8b34db4438a537bb64366b323a, type: 3}
     footprint: 0.8
@@ -431,6 +468,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: p3
     model: {fileID: 919132149155446097, guid: 37434be6eb614b69907794b182f7c3b1, type: 3}
     footprint: 0.8
@@ -442,6 +480,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: pm
     model: {fileID: 919132149155446097, guid: d0c580a4b006409989fa0d6bb2e72f8c, type: 3}
     footprint: 0.8
@@ -453,6 +492,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame1
     model: {fileID: 919132149155446097, guid: 8b13330f817948c7a05b13a969f276d5, type: 3}
     footprint: 0.8
@@ -464,6 +504,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame1_full
     model: {fileID: 919132149155446097, guid: 67b09364cab6499dbde61a892a7ea99e, type: 3}
     footprint: 0.8
@@ -475,6 +516,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame2
     model: {fileID: 919132149155446097, guid: 8ad8807eb2fc4c0eae83ba04505e2a69, type: 3}
     footprint: 0.8
@@ -486,6 +528,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame2_full
     model: {fileID: 919132149155446097, guid: 1c8aca4356fe460080c8ba6f1ba2d333, type: 3}
     footprint: 0.8
@@ -497,6 +540,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame3
     model: {fileID: 919132149155446097, guid: ad5627f3c95c475ab816b5d013ad9eea, type: 3}
     footprint: 0.8
@@ -508,6 +552,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame3_full
     model: {fileID: 919132149155446097, guid: f575550cde40486f863e4b153d8dee19, type: 3}
     footprint: 0.8
@@ -519,6 +564,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame_hidden
     model: {fileID: 919132149155446097, guid: dc4734705b6649f6993220f2d64771d0, type: 3}
     footprint: 0.8
@@ -530,6 +576,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: frame_hidden_full
     model: {fileID: 919132149155446097, guid: ff1a48b666a04345add2de6167924afe, type: 3}
     footprint: 0.8
@@ -541,6 +588,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: pUniversity
     model: {fileID: 919132149155446097, guid: 2899d24a20404430bf774ca4a40c7f54, type: 3}
     footprint: 0.8
@@ -552,6 +600,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: pOffice
     model: {fileID: 919132149155446097, guid: 6d39be8b34db4438a537bb64366b323a, type: 3}
     footprint: 0.8
@@ -563,6 +612,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: pAtelier
     model: {fileID: 919132149155446097, guid: 37434be6eb614b69907794b182f7c3b1, type: 3}
     footprint: 0.8
@@ -574,6 +624,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: pGallery
     model: {fileID: 919132149155446097, guid: d0c580a4b006409989fa0d6bb2e72f8c, type: 3}
     footprint: 0.8
@@ -585,6 +636,7 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: pHome
     model: {fileID: 919132149155446097, guid: 43f57350423f4518bce376706c7b9862, type: 3}
     footprint: 0.8
@@ -596,8 +648,21 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
   - key: basket
-    model: {fileID: 919132149155446097, guid: 041596c74dd04a81ba4fa8a72cbc8bcd, type: 3}
+    model: {fileID: 919132149155446097, guid: 76d8006b50d371649bccdc832859ae72, type: 3}
+    footprint: 0.6
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
+    idle: {fileID: -7919650278799948025, guid: 76d8006b50d371649bccdc832859ae72, type: 3}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 2593006746781697793, guid: 76d8006b50d371649bccdc832859ae72, type: 3}
+    walk: {fileID: -7650296862803502178, guid: 76d8006b50d371649bccdc832859ae72, type: 3}
+  - key: sheet
+    model: {fileID: 919132149155446097, guid: 252f778afcda4aec9c1053ceccf32828, type: 3}
     footprint: 0.8
     maxHeight: 0
     yaw: 180
@@ -607,3 +672,40 @@ MonoBehaviour:
     leanLeft: {fileID: 0}
     leanRight: {fileID: 0}
     done: {fileID: 0}
+    walk: {fileID: 0}
+  - key: mem4
+    model: {fileID: 919132149155446097, guid: 5f3603e5ee50116418af60aa256f67b9, type: 3}
+    footprint: 0.6
+    maxHeight: 0.7
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}
+  - key: felicity
+    model: {fileID: 919132149155446097, guid: ee615975baad7424aa895509d0f05dc2, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
+    idle: {fileID: -220171080174045510, guid: ee615975baad7424aa895509d0f05dc2, type: 3}
+    leanLeft: {fileID: -4684037610281533016, guid: ee615975baad7424aa895509d0f05dc2, type: 3}
+    leanRight: {fileID: -6345241042640424177, guid: ee615975baad7424aa895509d0f05dc2, type: 3}
+    done: {fileID: -2420282054849679639, guid: ee615975baad7424aa895509d0f05dc2, type: 3}
+    walk: {fileID: 0}
+  - key: cat_basket
+    model: {fileID: 919132149155446097, guid: d2b4550e8c720e547966c0424856d67a, type: 3}
+    footprint: 0.72
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}

@@ -132,7 +132,7 @@ public static class PuzzleChapterSetupMenu
             string path = AssetDatabase.GetAssetPath(entry.model);
             if (string.IsNullOrEmpty(path)) continue;
 
-            AnimationClip idle = null, left = null, right = null, done = null;
+            AnimationClip idle = null, left = null, right = null, done = null, walk = null;
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
             {
                 if (!(asset is AnimationClip clip) || clip.name.StartsWith("__preview__")) continue;
@@ -141,8 +141,17 @@ public static class PuzzleChapterSetupMenu
                 else if (n.Contains("left")) left = clip;
                 else if (n.Contains("right")) right = clip;
                 else if (n.Contains("done")) done = clip;
+                else if (n.Contains("walk")) walk = clip;
             }
             bool sideSteps = left != null && right != null;
+            // Something that walks on its own (the cat): an idle and a walk, no side steps.
+            if (!sideSteps && idle != null && walk != null)
+            {
+                if (entry.idle == null) { entry.idle = idle; found++; }
+                if (entry.walk == null) { entry.walk = walk; found++; }
+                if (entry.done == null && done != null) { entry.done = done; found++; }
+                continue;
+            }
             if (!sideSteps && done == null) continue;
 
             if (entry.idle == null && idle != null) { entry.idle = idle; found++; }

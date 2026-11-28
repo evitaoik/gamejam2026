@@ -5,7 +5,12 @@ using System.Reflection;
 using ShiftHappens.Puzzles;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor.Compilation;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 /*
  * Editor-only shortcut for testing a puzzle room without climbing its stairs
@@ -20,6 +25,20 @@ using UnityEngine;
  * While such a run lasts, where she is and what the Console says is also
  * written to Temp/puzzle_room_test.log, which is easier to read back than
  * the Console.
+ *
+ * Remote control, so a run can be driven without touching the editor:
+ *   Temp/remote/editor.txt  refresh | play N | stop | menu PATH | open SCENE   (read by the editor)
+ *   Temp/remote/game.txt    one command a line, in order    (read during Play)
+ *       hold KEY[+KEY] SECONDS   tap KEY   keys UDLRPZQ   wait SECONDS
+ *       shot NAME (Temp/remote/NAME.png)   fast | normal (time scale 4 or 1)
+ *       burst NAME COUNT GAP  a row of shots   set FIELD VALUE  a float/bool of the room view
+ *       step K NAME  the solution up to its step K, then eight shots of that step
+ *       solve NAME  plays the solution, shots NAME_preN / NAME_shiftN when outlines show
+ *   Temp/remote/status.txt  what the editor is doing, last compile errors
+ *   Temp/remote/game_status.txt  idle / busy, and the last command done
+ * Each command file is deleted once read. The game's main menu is hidden
+ * during a test run, and the keys are fed to the Input System directly, so
+ * the Game view does not need the focus.
  *
  * None of this is compiled into a build.
  */
@@ -37,7 +56,7 @@ public static class PuzzleRoomTestStart
     [MenuItem("Shift Happens/Test/Play Room 5")] private static void Room5() => Play(5);
     [MenuItem("Shift Happens/Test/Play Room 6")] private static void Room6() => Play(6);
 
-    private static void Play(int room)
+    public static void Play(int room)
     {
         if (EditorApplication.isPlaying) return;
         SessionState.SetInt(ChapterKey, room);
@@ -45,6 +64,73 @@ public static class PuzzleRoomTestStart
         // back untouched when Play stops.
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(PersistentScene);
         EditorApplication.isPlaying = true;
+    }
+
+    // ------------------------------------------------------------ remote control
+    private const string RemoteDir = "Temp/remote";
+    private static double nextPoll;
+    private static string lastStatus;
+    private static readonly List<string> compileErrors = new List<string>();
+
+    [InitializeOnLoadMethod]
+    private static void StartRemote()
+    {
+        Directory.CreateDirectory(RemoteDir);
+        EditorApplication.update += PollRemote;
+        CompilationPipeline.compilationStarted += _ => compileErrors.Clear();
+        CompilationPipeline.assemblyCompilationFinished += (assembly, messages) =>
+            compileErrors.AddRange(messages.Where(m => m.type == CompilerMessageType.Error)
+                                           .Select(m => $"{m.file}:{m.line} {m.message}"));
+    }
+
+    private static void PollRemote()
+    {
+        if (EditorApplication.timeSinceStartup < nextPoll) return;
+        nextPoll = EditorApplication.timeSinceStartup + 0.25;
+
+        string status = $"compiling {EditorApplication.isCompiling} updating {EditorApplication.isUpdating} " +
+                        $"playing {EditorApplication.isPlaying} errors {compileErrors.Count}\n" +
+                        string.Join("\n", compileErrors);
+        if (status != lastStatus)
+        {
+            lastStatus = status;
+            File.WriteAllText($"{RemoteDir}/status.txt", status);
+        }
+
+        string file = $"{RemoteDir}/editor.txt";
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        string[] lines = TakeCommands(file);
+        if (lines == null) return;
+        foreach (string raw in lines)
+        {
+            string[] w = raw.Trim().Split(' ');
+            switch (w[0])
+            {
+                case "refresh": AssetDatabase.Refresh(); break;
+                case "play": if (w.Length > 1 && int.TryParse(w[1], out int room)) Play(room); break;
+                case "stop": EditorApplication.isPlaying = false; break;
+                // menu Shift Happens/Validate and Solve Levels
+                case "menu": EditorApplication.ExecuteMenuItem(raw.Trim().Substring(5)); break;
+                case "open": EditorSceneManager.OpenScene(raw.Trim().Substring(5), OpenSceneMode.Single); break;
+            }
+        }
+    }
+
+    // Reads and deletes a command file. Null when there is none, or when it is
+    // still being written; the next poll picks it up.
+    private static string[] TakeCommands(string file)
+    {
+        if (!File.Exists(file)) return null;
+        try
+        {
+            string[] lines = File.ReadAllLines(file);
+            File.Delete(file);
+            return lines;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
     }
 
     // An ordinary Play afterwards must be an ordinary Play again.
@@ -86,16 +172,217 @@ public static class PuzzleRoomTestStart
         private float nextLine;
         private string lastLine;
 
+        private InputSettings.EditorInputBehaviorInPlayMode focusBefore;
+        private InputSettings.BackgroundBehavior backgroundBefore;
+        private bool backgroundRunBefore;
+
         private void OnEnable()
         {
             File.WriteAllText(LogFile, "");
             Application.logMessageReceived += Console;
+            // Keys fed by the remote reach the game whichever window has the focus.
+            focusBefore = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode =
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            // The run goes on while another window has the focus.
+            backgroundRunBefore = Application.runInBackground;
+            Application.runInBackground = true;
+            backgroundBefore = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            StartCoroutine(RemoteGame());
         }
 
         private void OnDisable()
         {
             Application.logMessageReceived -= Console;
+            InputSystem.settings.editorInputBehaviorInPlayMode = focusBefore;
+            InputSystem.settings.backgroundBehavior = backgroundBefore;
+            Application.runInBackground = backgroundRunBefore;
             Time.timeScale = 1f;
+        }
+
+        // The Persistent scene opens on the main menu; a test run starts in the game.
+        private void HideMainMenu()
+        {
+            foreach (var menu in FindObjectsByType<MainMenuButtons>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (menu.mainMenuPanel != null) menu.mainMenuPanel.SetActive(false);
+        }
+
+        // Commands from Temp/remote/game.txt, one at a time.
+        private IEnumerator RemoteGame()
+        {
+            string file = $"{RemoteDir}/game.txt", state = $"{RemoteDir}/game_status.txt";
+            File.WriteAllText(state, "idle");
+            while (true)
+            {
+                string[] lines = TakeCommands(file);
+                if (lines == null) { yield return null; continue; }
+                File.WriteAllText(state, "busy");
+                string last = "";
+                foreach (string raw in lines)
+                {
+                    string[] w = raw.Trim().Split(' ');
+                    if (w[0].Length == 0) continue;
+                    last = raw.Trim();
+                    switch (w[0])
+                    {
+                        case "hold":
+                            SetKeys(w[1].Split('+').Select(k => KeyOf(k, true)).ToArray()); // hold U+L 0.5
+                            yield return new WaitForSecondsRealtime(float.Parse(w[2], System.Globalization.CultureInfo.InvariantCulture));
+                            SetKeys();
+                            break;
+                        case "tap":
+                            yield return Tap(KeyOf(w[1]));
+                            break;
+                        case "keys":
+                            foreach (char c in w[1])
+                            {
+                                yield return Step(c);
+                                yield return new WaitForSeconds(0.4f); // let the step's animation end
+                            }
+                            break;
+                        case "step": // step K NAME: the solution up to step K, then a row of shots of step K itself
+                        {
+                            string moves = PuzzleSolver.Solve(new PuzzleEngine(puzzle.Level)).solution;
+                            int upTo = Mathf.Min(int.Parse(w[1]), moves.Length - 1);
+                            yield return Tap(Key.R);
+                            yield return new WaitForSeconds(0.5f);
+                            for (int n = 0; n < upTo; n++)
+                            {
+                                yield return Step(moves[n]);
+                                yield return new WaitForSeconds(0.4f);
+                            }
+                            yield return new WaitForSeconds(0.4f);
+                            yield return Tap(KeyOf(moves[upTo].ToString()));
+                            for (int n = 0; n < 8; n++)
+                            {
+                                yield return Shot($"{w[2]}_{n}");
+                                yield return new WaitForSeconds(0.07f);
+                            }
+                            break;
+                        }
+                        case "wait":
+                            yield return new WaitForSecondsRealtime(float.Parse(w[1], System.Globalization.CultureInfo.InvariantCulture));
+                            break;
+                        case "shot":
+                            ScreenCapture.CaptureScreenshot($"{RemoteDir}/{w[1]}.png");
+                            yield return new WaitForEndOfFrame();
+                            yield return new WaitForSecondsRealtime(0.3f);
+                            break;
+                        case "solve":
+                            yield return Solve(w.Length > 1 ? w[1] : "solve");
+                            break;
+                        case "burst": // burst NAME COUNT SECONDS_BETWEEN
+                            for (int n = 0; n < int.Parse(w[2]); n++)
+                            {
+                                yield return Shot($"{w[1]}_{n}");
+                                yield return new WaitForSecondsRealtime(float.Parse(w[3], System.Globalization.CultureInfo.InvariantCulture));
+                            }
+                            break;
+                        case "set": // set FIELD VALUE: a float or bool field of the room view, for this run only
+                            var field = typeof(RoomPuzzleView).GetField(w[1], BindingFlags.NonPublic | BindingFlags.Instance);
+                            if (field == null) Debug.LogWarning($"Puzzle room test: the view has no field {w[1]}.");
+                            else if (field.FieldType == typeof(bool)) field.SetValue(view, bool.Parse(w[2]));
+                            else field.SetValue(view, float.Parse(w[2], System.Globalization.CultureInfo.InvariantCulture));
+                            break;
+                        case "dump":
+                            File.WriteAllText($"{RemoteDir}/dump.txt", string.Join("\n",
+                                view.GetComponentsInChildren<Transform>(true)
+                                    .Where(t => t.name.StartsWith(w.Length > 1 ? w[1] : "Switch") )
+                                    .Select(t => $"{t.name} active {t.gameObject.activeInHierarchy} parent {t.parent.name} at {t.position:F2} forward {t.forward:F2}")));
+                            break;
+                        case "fast": Time.timeScale = 4f; break;
+                        case "normal": Time.timeScale = 1f; break;
+                    }
+                }
+                var kb = Keyboard.current;
+                File.WriteAllText(state, $"idle {last} | keyboard {(kb == null ? "none" : kb.enabled.ToString())} focused {Application.isFocused}");
+            }
+        }
+
+        // Plays the room's solution from its start, step by step, and takes a
+        // picture the first few times a switch outline or a sliding line shows.
+        private IEnumerator Solve(string name)
+        {
+            var solved = PuzzleSolver.Solve(new PuzzleEngine(puzzle.Level));
+            yield return Tap(Key.R);
+            yield return new WaitForSeconds(0.4f);
+            int previews = 0, slides = 0;
+            foreach (char c in solved.solution)
+            {
+                // A tap can be dropped while the previous step still animates:
+                // wait for the state to change, and tap again if it did not.
+                var before = puzzle.Session.Current;
+                for (int attempt = 0; attempt < 4 && puzzle.Session.Current == before; attempt++)
+                {
+                    yield return Tap(KeyOf(c.ToString()));
+                    float giveUp = Time.time + 0.5f;
+                    while (puzzle.Session.Current == before && Time.time < giveUp) yield return null;
+                }
+                if (puzzle.Session.Current == before) Debug.LogWarning($"Puzzle room test: step '{c}' did not happen.");
+                yield return new WaitForSeconds(0.12f);
+                if (slides < 3 && Lit("Line glow")) yield return Shot($"{name}_shift{slides++}");
+                yield return new WaitForSeconds(0.3f);
+                if (previews < 3 && Lit("Preview ")) yield return Shot($"{name}_pre{previews++}");
+            }
+        }
+
+        // One key of the puzzle, pressed again if the game was still busy with
+        // the step before and dropped it.
+        private IEnumerator Step(char c)
+        {
+            var before = puzzle.Session.Current;
+            for (int attempt = 0; attempt < 4 && puzzle.Session.Current == before; attempt++)
+            {
+                yield return Tap(KeyOf(c.ToString()));
+                float giveUp = Time.time + 0.5f;
+                while (puzzle.Session.Current == before && Time.time < giveUp) yield return null;
+            }
+        }
+
+        private bool Lit(string prefix) =>
+            view.GetComponentsInChildren<Transform>(false).Any(t => t.name.StartsWith(prefix));
+
+        private static IEnumerator Shot(string name)
+        {
+            ScreenCapture.CaptureScreenshot($"{RemoteDir}/{name}.png");
+            yield return new WaitForEndOfFrame();
+        }
+
+        private static IEnumerator Tap(Key key)
+        {
+            SetKeys(key);
+            yield return null;
+            yield return null;
+            SetKeys();
+            yield return null;
+        }
+
+        private static void SetKeys(params Key[] keys)
+        {
+            if (Keyboard.current == null) return;
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(keys));
+        }
+
+        // Puzzle letters as in the solutions (U D L R P Q Z) or a key name.
+        // Walking in the hallway (hold) needs WASD, the only keys it listens
+        // to; puzzle steps use the arrows.
+        private static Key KeyOf(string name) => KeyOf(name, false);
+
+        private static Key KeyOf(string name, bool hallway)
+        {
+            switch (name.ToUpperInvariant())
+            {
+                case "U": return hallway ? Key.W : Key.UpArrow;
+                case "D": return hallway ? Key.S : Key.DownArrow;
+                case "L": return hallway ? Key.A : Key.LeftArrow;
+                case "R": return hallway ? Key.D : Key.RightArrow;
+                case "P": return Key.Space;
+                case "Q": return Key.Q;
+                case "Z": return Key.Z;
+                case "RESTART": return Key.R;
+            }
+            return System.Enum.TryParse(name, true, out Key k) ? k : Key.None;
         }
 
         private void Console(string message, string stack, LogType type) =>
@@ -103,7 +390,9 @@ public static class PuzzleRoomTestStart
 
         private IEnumerator Start()
         {
+            HideMainMenu();
             while (loader.CurrentChapter == null) yield return null;
+            HideMainMenu();
             Chapter chapter = loader.CurrentChapter;
             view = chapter.GetComponentInChildren<RoomPuzzleView>(true);
             puzzle = chapter.GetComponentInChildren<PuzzleController>(true);
