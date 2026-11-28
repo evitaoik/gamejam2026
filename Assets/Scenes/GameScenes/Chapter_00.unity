@@ -386,11 +386,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 9.61
+      value: 9.593886
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 18.86
+      value: 18.860003
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -496,6 +496,7 @@ MonoBehaviour:
   startHidden: 1
   fadeInOnStart: 0
   startDelay: 0
+  sceneLoader: {fileID: 0}
 --- !u!1 &605143113
 GameObject:
   m_ObjectHideFlags: 0
@@ -873,7 +874,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalRotation.y
@@ -881,11 +882,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0.6
+      value: 0.56507915
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -944,6 +945,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Tutorial_Puzzle
       objectReference: {fileID: 0}
+    - target: {fileID: 8950519380190273373, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -988,6 +993,7 @@ MonoBehaviour:
   startHidden: 1
   fadeInOnStart: 1
   startDelay: 0.5
+  sceneLoader: {fileID: 0}
 --- !u!1 &1336578969
 GameObject:
   m_ObjectHideFlags: 0
@@ -1337,8 +1343,8 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1126301021}
   - {fileID: 180199834}
+  - {fileID: 1126301021}
   - {fileID: 1830596901}
   - {fileID: 4132822221488821269}
   - {fileID: 1336578971}

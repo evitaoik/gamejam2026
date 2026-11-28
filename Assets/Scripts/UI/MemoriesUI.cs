@@ -43,9 +43,7 @@ public class MemoriesUI : MonoBehaviour
         }
     }
 
-    private void ShowMemoriesUI(
-        int collectedMemories,
-        int totalMemories)
+    private void ShowMemoriesUI(int collectedMemories, int totalMemories)
     {
         if (memoriesText != null)
         {
