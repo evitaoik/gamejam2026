@@ -173,6 +173,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         puzzle.Restarted += HandleRestarted;
         puzzle.Undone += HandleUndone;
         view.AvatarWalking += HandleAvatarWalking;
+        view.AvatarRunning += HandleAvatarRunning;
+        view.WantsRun = () => puzzle.RunHeld;
         view.EventShown += HandlePuzzleEvent;
         view.StepShown += HandleStep;
         view.Blocked += HandleBlocked;
@@ -191,6 +193,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (view != null)
         {
             view.AvatarWalking -= HandleAvatarWalking;
+            view.AvatarRunning -= HandleAvatarRunning;
+            view.WantsRun = null;
             view.EventShown -= HandlePuzzleEvent;
             view.StepShown -= HandleStep;
             view.Blocked -= HandleBlocked;
@@ -572,7 +576,11 @@ public class ChapterPuzzleBridge : MonoBehaviour
         playing = false;
         walkingIn = false;
         if (view != null) view.DetachAvatar();
-        if (playerAnimation != null) playerAnimation.SetWalking(false);
+        if (playerAnimation != null)
+        {
+            playerAnimation.SetWalking(false);
+            playerAnimation.SetRunning(false);
+        }
         if (playerBody != null) playerBody.enabled = true;
         SetAnimationFootsteps(true);
     }
@@ -588,6 +596,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private void HandleAvatarWalking(bool walking)
     {
         if (playerAnimation != null) playerAnimation.SetWalking(walking);
+    }
+
+    // Same animator, the state the hallway uses for Shift.
+    private void HandleAvatarRunning(bool running)
+    {
+        if (playerAnimation != null) playerAnimation.SetRunning(running);
     }
 
     // The engine's event list says what was done (a line shifted, something

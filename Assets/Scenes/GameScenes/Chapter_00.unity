@@ -336,6 +336,7 @@ MonoBehaviour:
   pickupRise: 0.8
   moveSeconds: 0.18
   avatarSpeed: 5
+  runSpeedFactor: 1.25
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0

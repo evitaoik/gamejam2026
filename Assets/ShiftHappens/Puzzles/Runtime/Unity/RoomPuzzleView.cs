@@ -138,6 +138,12 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Give an inner door that stands where the room model has no frame (a gap between " +
                  "furniture) a casing of its own, so it does not stand loose in the room.")]
         [SerializeField] private bool doorCasing = true;
+        [Tooltip("How see-through an inner door's leaf gets while she stands in its doorway or next " +
+                 "to it. The leaf swings towards the camera and would hide her. 1 = always solid.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float innerDoorPassAlpha = 0.3f;
+        [Tooltip("Seconds the leaf takes to fade out or back in.")]
+        [SerializeField] private float innerDoorFadeSeconds = 0.15f;
 
         [Header("Exit door")]
         [Tooltip("Art set key of a door hung in the doorway of the exit (L4's door at row 0, " +
@@ -281,6 +287,9 @@ namespace ShiftHappens.Puzzles
                  "Hallway Move Speed on the Player (PlayerHallwayMovement), so she does not change " +
                  "pace when she steps from the hallway onto the puzzle. 0 = use Move Seconds instead.")]
         [SerializeField] private float avatarSpeed = 2f;
+        [Tooltip("How many times faster she crosses a cell while the run key is held. " +
+                 "1 = the run key does nothing in this room.")]
+        [SerializeField] private float runSpeedFactor = 1.6f;
         [Tooltip("How fast the avatar turns to face her step, in degrees per second.")]
         [SerializeField] private float turnSpeed = 1080f;
         [Tooltip("On: she keeps the height she had when she stepped onto the grid (the game's own " +
@@ -294,6 +303,13 @@ namespace ShiftHappens.Puzzles
 
         /// <summary>True while the avatar is moving between cells. Drive the walk animation with it.</summary>
         public event Action<bool> AvatarWalking;
+        /// <summary>True while she runs between cells instead of walking. Never true unless she is walking.</summary>
+        public event Action<bool> AvatarRunning;
+        /// <summary>
+        /// Asked at the start of every step she walks: is the run key down?
+        /// The view reads no keys itself. Left unset, she always walks.
+        /// </summary>
+        public Func<bool> WantsRun;
         /// <summary>One puzzle event was just shown (a line shifted, something was collected...).</summary>
         public event Action<PuzzleEvent> EventShown;
         /// <summary>
@@ -377,6 +393,7 @@ namespace ShiftHappens.Puzzles
         private bool? exitReported;         // last state sent through ExitStateChanged, null = none yet
         private bool guardLetsBy;           // the door guard has stepped aside
         private readonly List<Transform> innerDoorHinges = new List<Transform>();
+        private readonly List<FadingDoor> fadingDoors = new List<FadingDoor>();
         private readonly HashSet<Transform> usedDoorFrames = new HashSet<Transform>();  // one door per frame
         private readonly Dictionary<Transform, float> doorSwingSide = new Dictionary<Transform, float>(); // +1 or -1 per hinge, see HangDoor
         private float exitDoorOut;                      // how far out from the exit cell the exit door really stands, in cells
@@ -408,6 +425,7 @@ namespace ShiftHappens.Puzzles
         private float innerDoorAngle, innerDoorTarget; // all inner doors swing together, the rules open them together
         private Coroutine walkIn;           // the walk onto the start cell, or out of the room; null when idle
         private bool walking;               // the walk animation is currently on
+        private bool running;               // ... and it is the run, not the walk
         private float walkStopAt = -1f;     // when to turn it off, -1 = not scheduled
 
         // How long she may stand between two steps before the walk animation is
@@ -506,6 +524,14 @@ namespace ShiftHappens.Puzzles
             if (walking == on) return;
             walking = on;
             AvatarWalking?.Invoke(on);
+            if (!on) SetRunning(false);
+        }
+
+        private void SetRunning(bool on)
+        {
+            if (running == on) return;
+            running = on;
+            AvatarRunning?.Invoke(on);
         }
 
         // Nothing here moves her: steps are driven by Animate(). Update only
@@ -519,6 +545,7 @@ namespace ShiftHappens.Puzzles
             AnimateLineLight();
             BreatheExit();
             SwingDoors();
+            FadeDoors();
             BlinkMatSpotlights();
             foreach (var clips in clipPlayers.Values) clips.Tick();
             guardClips?.Tick();
@@ -1172,7 +1199,105 @@ namespace ShiftHappens.Puzzles
             Transform hinge = HangDoor(entry, holder);
             innerDoorHinges.Add(hinge);
             if (!framed && doorCasing) BuildDoorCasing(holder, hinge);
+            if (hinge != null) fadingDoors.Add(new FadingDoor(cell, hinge.GetComponentsInChildren<Renderer>()));
             return true;
+        }
+
+        // A door leaf that can turn see-through. It keeps its own opaque
+        // materials and wears transparent copies only while faded, so a door
+        // nobody walks through renders exactly as the artists made it.
+        private sealed class FadingDoor
+        {
+            public readonly Cell cell;
+            public readonly Renderer[] renderers;
+            public readonly Material[][] solid, clear;
+            public float alpha = 1f;
+
+            public FadingDoor(Cell cell, Renderer[] renderers)
+            {
+                this.cell = cell;
+                this.renderers = renderers;
+                solid = new Material[renderers.Length][];
+                clear = new Material[renderers.Length][];
+                for (int i = 0; i < renderers.Length; i++)
+                {
+                    solid[i] = renderers[i].sharedMaterials;
+                    clear[i] = new Material[solid[i].Length];
+                    for (int k = 0; k < solid[i].Length; k++)
+                        clear[i][k] = solid[i][k] != null ? SeeThrough(solid[i][k]) : null;
+                }
+            }
+
+            public void Show(float a)
+            {
+                bool wasSolid = alpha >= 1f;
+                alpha = a;
+                bool isSolid = alpha >= 1f;
+                for (int i = 0; i < renderers.Length; i++)
+                {
+                    if (renderers[i] == null) continue;
+                    if (wasSolid != isSolid) renderers[i].sharedMaterials = isSolid ? solid[i] : clear[i];
+                    if (isSolid) continue;
+                    foreach (var m in clear[i]) if (m != null) SetAlpha(m, alpha);
+                }
+            }
+
+            public void Release()
+            {
+                foreach (var set in clear) foreach (var m in set) if (m != null) Destroy(m);
+            }
+        }
+
+        // A transparent copy of a URP Lit or Simple Lit material: the same
+        // switches the material inspector flips for Surface Type Transparent.
+        private static Material SeeThrough(Material solid)
+        {
+            var m = new Material(solid) { name = solid.name + " (see-through)" };
+            if (m.HasProperty("_Surface"))
+            {
+                m.SetFloat("_Surface", 1f);
+                m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+                m.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetShaderPassEnabled("DepthOnly", false);
+            }
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            return m;
+        }
+
+        private static void SetAlpha(Material m, float alpha)
+        {
+            string prop = m.HasProperty("_BaseColor") ? "_BaseColor" : m.HasProperty("_Color") ? "_Color" : null;
+            if (prop == null) return;
+            Color c = m.GetColor(prop);
+            c.a = alpha;
+            m.SetColor(prop, c);
+        }
+
+        // Fades a leaf while she stands in its doorway or on a cell next to
+        // it, which covers the step in and the step out.
+        private void FadeDoors()
+        {
+            if (fadingDoors.Count == 0) return;
+            float cell = Vector3.Distance(GridToWorld(0, 0), GridToWorld(0, 1));
+            float rate = Time.deltaTime / Mathf.Max(0.01f, innerDoorFadeSeconds);
+            foreach (var door in fadingDoors)
+            {
+                bool near = false;
+                if (avatar != null)
+                {
+                    Vector3 off = avatar.position - GridToWorld(door.cell.r, door.cell.c);
+                    off.y = 0f;
+                    near = off.magnitude < cell * 1.05f;
+                }
+                float target = near ? innerDoorPassAlpha : 1f;
+                if (!Mathf.Approximately(door.alpha, target)) door.Show(Mathf.MoveTowards(door.alpha, target, rate));
+            }
         }
 
         // Some inner doors stand in a gap between two pieces of furniture, where
@@ -1711,10 +1836,11 @@ namespace ShiftHappens.Puzzles
         // Time for her to cover a stretch at walking speed. The grid is scaled
         // to fit the room, so a cell is not one world unit wide; measuring the
         // real distance keeps her pace the same whatever the scale is.
-        private float WalkSeconds(Vector3 from, Vector3 to, float fallback)
+        private float WalkSeconds(Vector3 from, Vector3 to, float fallback, bool runs = false)
         {
-            if (avatarSpeed <= 0f) return fallback;
-            return Mathf.Max(0.01f, Vector3.Distance(from, to) / avatarSpeed);
+            float factor = runs ? Mathf.Max(1f, runSpeedFactor) : 1f;
+            if (avatarSpeed <= 0f) return fallback / factor;
+            return Mathf.Max(0.01f, Vector3.Distance(from, to) / (avatarSpeed * factor));
         }
 
         // World position of the avatar on a cell. Only her position is taken from
@@ -2066,10 +2192,14 @@ namespace ShiftHappens.Puzzles
             bool walks = moved && avatar != null;
             if (walks) yield return TurnAvatar(a1 - a0);
             if (walks) SetWalking(true);
+            // Decided once per step: letting go of the key half way across a
+            // cell does not change her pace until the next one.
+            bool runs = walks && WantsRun != null && WantsRun();
+            if (walks) SetRunning(runs);
 
             // Whatever moves together with her (a follower, something she
             // pushes) takes the same time, so it stays at her side.
-            float seconds = walks ? WalkSeconds(a0, a1, moveSeconds) : moveSeconds;
+            float seconds = walks ? WalkSeconds(a0, a1, moveSeconds, runs) : moveSeconds;
             foreach (int i in sliding) SetDust(i, true);
             // A walker steps for as long as the slide lasts, and a moment more
             // so the clip does not restart on every cell of a held key.
@@ -2820,6 +2950,8 @@ namespace ShiftHappens.Puzzles
             previewing = null;
             exitReported = null;
             innerDoorHinges.Clear();
+            foreach (var door in fadingDoors) door.Release();
+            fadingDoors.Clear();
             exitDoorHinge = null;
             matSpots.Clear();
             standViews.Clear();

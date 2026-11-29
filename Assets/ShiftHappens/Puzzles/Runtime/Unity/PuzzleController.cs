@@ -136,6 +136,10 @@ namespace ShiftHappens.Puzzles
         // the previous one.
         private void Update()
         {
+            // The pause menu stops game time but not Update, and it shares keys
+            // with the puzzle (R, Enter, the arrows). Nothing is read while paused.
+            if (Time.timeScale == 0f) return;
+
             // Runs even while an animation plays, so a change of direction in
             // the middle of a step is remembered for the next one.
             TrackLastMove();
@@ -243,6 +247,13 @@ namespace ShiftHappens.Puzzles
 #endif
 
         // ------------------------------------------------------------- input
+
+        /// <summary>
+        /// Either Shift is down. It changes nothing in the puzzle itself, only
+        /// how fast the view shows her crossing a cell, so it is not a Cmd.
+        /// </summary>
+        public bool RunHeld => InputEnabled && Time.timeScale != 0f && ShiftDown();
+
         private enum Cmd { Up, Down, Left, Right, Press, Wait, Undo, Restart, Hint, PlaySolution }
 
         private static readonly Cmd[] MoveCmds = { Cmd.Up, Cmd.Down, Cmd.Left, Cmd.Right };
@@ -330,6 +341,12 @@ namespace ShiftHappens.Puzzles
             }
         }
 
+        private static bool ShiftDown()
+        {
+            var kb = Keyboard.current;
+            return kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
+        }
+
         private static bool Held(Cmd k)
         {
             var kb = Keyboard.current;
@@ -362,6 +379,8 @@ namespace ShiftHappens.Puzzles
                 default: return false;
             }
         }
+
+        private static bool ShiftDown() => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
         // The same question for the legacy Input Manager.
         private static bool Held(Cmd k)

@@ -296,6 +296,18 @@ public static class PuzzleRoomTestStart
                                     .Where(t => t.name.StartsWith(w.Length > 1 ? w[1] : "Switch") )
                                     .Select(t => $"{t.name} active {t.gameObject.activeInHierarchy} parent {t.parent.name} at {t.position:F2} forward {t.forward:F2}")));
                             break;
+                        case "clearance": Clearance(); break;
+                        case "place": // place R C YAW: shows her on a cell, facing YAW degrees, without playing a step
+                        {
+                            var st = puzzle.Session.Current.Clone();
+                            st.player = new Cell(int.Parse(w[1]), int.Parse(w[2]));
+                            ((IPuzzleView)view).ShowInstant(st);
+                            if (w.Length > 3) player.transform.rotation = Quaternion.Euler(0f, float.Parse(w[3]), 0f);
+                            yield return new WaitForSeconds(0.3f);
+                            Vector3 vp = Camera.main.WorldToViewportPoint(player.transform.position + Vector3.up);
+                            File.WriteAllText($"{RemoteDir}/place.txt", $"{vp.x:F3} {1f - vp.y:F3}");
+                            break;
+                        }
                         case "fast": Time.timeScale = 4f; break;
                         case "normal": Time.timeScale = 1f; break;
                     }
@@ -307,6 +319,79 @@ public static class PuzzleRoomTestStart
 
         // Plays the room's solution from its start, step by step, and takes a
         // picture the first few times a switch outline or a sliding line shows.
+        // Stands a copy of her collider in the middle of every free cell and
+        // lists what it touches: walls, furniture in the next cell, props. The
+        // room's models mostly have no colliders, so each mesh gets one for the
+        // length of the check. "at 0.50" = already hit by a body half as wide.
+        private void Clearance()
+        {
+            var body = player.GetComponent<CharacterController>();
+            float scale = player.transform.lossyScale.x;
+            float radius = body.radius * scale, height = body.height * scale;
+            var added = new List<MeshCollider>();
+            foreach (var root in loader.CurrentChapter.gameObject.scene.GetRootGameObjects())
+                foreach (var filter in root.GetComponentsInChildren<MeshFilter>(false))
+                {
+                    var shown = filter.GetComponent<MeshRenderer>();
+                    if (shown == null || !shown.enabled || filter.sharedMesh == null) continue;
+                    if (filter.GetComponent<Collider>() != null || filter.transform.IsChildOf(player.transform)) continue;
+                    if (shown.sharedMaterial != null && shown.sharedMaterial.shader.name.StartsWith("Sprites")) continue;
+                    var made = filter.gameObject.AddComponent<MeshCollider>();
+                    made.sharedMesh = filter.sharedMesh;
+                    added.Add(made);
+                }
+            Physics.SyncTransforms();
+
+            var sb = new System.Text.StringBuilder();
+            float feet = player.transform.position.y;
+            var skin = player.GetComponentInChildren<SkinnedMeshRenderer>();
+            sb.AppendLine($"collider radius {radius:F2} height {height:F2}, cell {Vector3.Distance(view.GridToWorld(0, 0), view.GridToWorld(0, 1)):F2}, " +
+                          $"her mesh {(skin != null ? skin.bounds.size.ToString("F2") : "?")}, she stands at grid {view.WorldToGrid(player.transform.position):F2}");
+            LevelData level = puzzle.Level;
+            PuzzleState now = puzzle.Session.Current;
+            float half = Vector3.Distance(view.GridToWorld(0, 0), view.GridToWorld(0, 1)) * 0.5f;
+            // Free cells: how wide a body fits in the middle before it touches
+            // something, in 0.02 steps up to half a cell.
+            for (int r = 0; r < LevelData.Rows; r++)
+                for (int c = 0; c < LevelData.Cols; c++)
+                {
+                    if (level.TerrainAt(new Cell(r, c)) == '#') continue;
+                    // A cell with an object on it is checked as if the object had
+                    // moved away, which it can: its own model is left out.
+                    int o = now.occ[r * LevelData.Cols + c];
+                    string own = o >= 0 ? level.objects[o].id + " (" : null;
+                    Vector3 at = view.GridToWorld(r, c);
+                    at.y = feet;
+                    string who = null; float fits = half;
+                    for (float rad = 0.04f; rad <= half; rad += 0.02f)
+                    {
+                        var hits = Physics.OverlapCapsule(at + Vector3.up * (0.3f + rad), at + Vector3.up * Mathf.Max(0.35f + rad, height - rad),
+                                                          rad, ~0, QueryTriggerInteraction.Ignore);
+                        var hit = hits.FirstOrDefault(h => !h.transform.IsChildOf(player.transform) &&
+                            (own == null || !h.GetComponentsInParent<Transform>(true).Any(t => t.name.StartsWith(own))));
+                        if (hit == null) continue;
+                        fits = rad; who = hit.transform.parent != null ? $"{hit.transform.parent.name}/{hit.name}" : hit.name;
+                        break;
+                    }
+                    sb.AppendLine($"cell {r},{c} fits {fits:F2} {(who ?? "-")}{(own != null ? " (object cell)" : "")}");
+                }
+            // Objects on the grid: how far their model reaches past their own cell.
+            var objects = view.transform.GetComponentsInChildren<Renderer>(false)
+                .Where(x => x.enabled && !(x.sharedMaterial != null && x.sharedMaterial.shader.name.StartsWith("Sprites")))
+                .GroupBy(x => x.transform.parent == view.transform ? x.transform : x.transform.parent);
+            foreach (var g in objects)
+            {
+                Bounds bb = g.First().bounds;
+                foreach (var x in g) bb.Encapsulate(x.bounds);
+                Vector2 cell = view.WorldToGrid(bb.center);
+                Vector3 mid = view.GridToWorld(Mathf.Round(cell.x), Mathf.Round(cell.y));
+                float over = Mathf.Max(Mathf.Abs(bb.min.x - mid.x), Mathf.Abs(bb.max.x - mid.x), Mathf.Abs(bb.min.z - mid.z), Mathf.Abs(bb.max.z - mid.z)) - half;
+                sb.AppendLine($"object {g.Key.name} cell {Mathf.Round(cell.x)},{Mathf.Round(cell.y)} off-centre {Vector2.Distance(cell, new Vector2(Mathf.Round(cell.x), Mathf.Round(cell.y))):F2} reach-past-cell {over:F2}");
+            }
+            foreach (var made in added) Destroy(made);
+            File.WriteAllText($"{RemoteDir}/clearance.txt", sb.ToString());
+        }
+
         private IEnumerator Solve(string name)
         {
             var solved = PuzzleSolver.Solve(new PuzzleEngine(puzzle.Level));
