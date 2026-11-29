@@ -21,28 +21,32 @@ MonoBehaviour:
   dialogues:
   - id: 3
     clip:
-    - {fileID: 8300000, guid: 87099b8bb4ada07468f21627133f18ff, type: 3}
+    - {fileID: 0}
     - {fileID: 8300000, guid: 17799600e01636f4bbd1916d7d766558, type: 3}
-    - {fileID: 8300000, guid: 75e5e1874d5bf11459a7d84b1e55e1df, type: 3}
+    - {fileID: 0}
     - {fileID: 8300000, guid: e63fbfc583e498e4283cbbaac27d6644, type: 3}
-    - {fileID: 8300000, guid: 3c24ebfed6cdd2b47982a03299e4117e, type: 3}
     - {fileID: 8300000, guid: 17799600e01636f4bbd1916d7d766558, type: 3}
-    - {fileID: 8300000, guid: 00ada4a3d6751cc428ed8de382231aa5, type: 3}
+    - {fileID: 0}
     - {fileID: 8300000, guid: fa69ad4f41cd00e4fbee9bdc0654e3d8, type: 3}
-    - {fileID: 8300000, guid: 677aaa4f2022c0b489908e79569db91e, type: 3}
     - {fileID: 8300000, guid: 256ff442c1cef5043a93dd9d63106dc3, type: 3}
     volume: 1
   - id: 4
     clip:
-    - {fileID: 8300000, guid: 199863aedc6f6f541aeb7c655ee923f8, type: 3}
+    - {fileID: 8300000, guid: 35c7567bf37b6894493836d9c25f8568, type: 3}
     - {fileID: 8300000, guid: de5223b52ab46034bb8a6b809dd09968, type: 3}
+    - {fileID: 8300000, guid: 87099b8bb4ada07468f21627133f18ff, type: 3}
     - {fileID: 8300000, guid: f5b87a1c990349944a3c32ba5ce03551, type: 3}
+    - {fileID: 8300000, guid: 75e5e1874d5bf11459a7d84b1e55e1df, type: 3}
     - {fileID: 8300000, guid: bf53bee397e381148aa9d97716dcc376, type: 3}
+    - {fileID: 8300000, guid: f5b87a1c990349944a3c32ba5ce03551, type: 3}
     - {fileID: 8300000, guid: 61158293fa9f9f24d8fcce754f9f6b06, type: 3}
+    - {fileID: 8300000, guid: ed3ae8506a86fe14dabeec14dc2bb229, type: 3}
+    - {fileID: 8300000, guid: 07ec33a7f23a1fd41b0d6e1679387528, type: 3}
+    - {fileID: 8300000, guid: f5b87a1c990349944a3c32ba5ce03551, type: 3}
     volume: 1
   - id: 5
     clip:
-    - {fileID: 8300000, guid: fa6e20930dcd06c4597635290539823e, type: 3}
+    - {fileID: 8300000, guid: d2e963792277ec3428628c9fe43b79c0, type: 3}
     - {fileID: 8300000, guid: ce37b84ed9f058a469f102b29563fdca, type: 3}
     - {fileID: 8300000, guid: e662dd97eab42d54d9ff6e4ecf780355, type: 3}
     - {fileID: 8300000, guid: f02e8a1ddc5062d4493fca61bf406004, type: 3}

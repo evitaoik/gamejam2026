@@ -239,7 +239,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 17.97
+      value: 10.46
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -281,6 +281,14 @@ PrefabInstance:
       propertyPath: textToFadeOut
       value: 
       objectReference: {fileID: 1870983489}
+    - target: {fileID: 4978449560178458384, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
+      propertyPath: m_Size.z
+      value: 9.478533
+      objectReference: {fileID: 0}
+    - target: {fileID: 4978449560178458384, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
+      propertyPath: m_Center.z
+      value: -3.036704
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1803,31 +1811,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 11.42
+      value: 8.89
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9780758
+      value: 0.97629607
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.20824954
+      value: -0.21643952
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -13.78
+      value: -14.06
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 18.1
+      value: 18
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1835,7 +1843,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -24.04
+      value: -25
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -1845,9 +1853,25 @@ PrefabInstance:
       propertyPath: m_Name
       value: Chapter6Title
       objectReference: {fileID: 0}
+    - target: {fileID: 5355684198646702832, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 9111060083855260766, guid: f2f791cdde8e9634e979a029f79958d1, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
       value: Chapter 6 - Memories
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: f2f791cdde8e9634e979a029f79958d1, type: 2}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 9111060083855260766, guid: f2f791cdde8e9634e979a029f79958d1, type: 2}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

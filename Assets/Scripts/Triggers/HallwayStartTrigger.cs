@@ -4,8 +4,8 @@ public class HallwayStartTrigger : MonoBehaviour
 {
     [SerializeField] private CameraController cameraController;
     [SerializeField] private Transform secondHallwayCameraAnchor;
-    [SerializeField] private TutorialTextController hallwayText;
-    [SerializeField] private TutorialTextController puzzleTutorialText;
+    [SerializeField] private TutorialTextController textToFadeIn;
+    [SerializeField] private TutorialTextController textToFadeOut;
     
     [SerializeField] private bool hasTriggered;
     private void OnTriggerEnter(Collider other)
@@ -28,14 +28,14 @@ public class HallwayStartTrigger : MonoBehaviour
 
         Debug.Log("Player entered the hallway ");
 
-        if (hallwayText != null)
+        if (textToFadeIn != null)
         {
-            hallwayText.FadeIn();
+            textToFadeIn.FadeIn();
         }
 
-        if (puzzleTutorialText != null)
+        if (textToFadeOut != null)
         {
-            puzzleTutorialText.FadeOut();
+            textToFadeOut.FadeOut();
         }
     }
 }
