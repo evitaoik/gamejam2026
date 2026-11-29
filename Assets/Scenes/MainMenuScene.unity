@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 299238840}
   - component: {fileID: 299238839}
   - component: {fileID: 299238838}
+  - component: {fileID: 299238841}
   m_Layer: 5
   m_Name: howToPlayButton
   m_TagString: Untagged
@@ -388,6 +389,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 299238836}
   m_CullTransparentMesh: 1
+--- !u!114 &299238841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 299238836}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &528282890
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,6 +430,7 @@ GameObject:
   - component: {fileID: 528282894}
   - component: {fileID: 528282893}
   - component: {fileID: 528282892}
+  - component: {fileID: 528282895}
   m_Layer: 5
   m_Name: optionsButton
   m_TagString: Untagged
@@ -520,6 +551,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 528282890}
   m_CullTransparentMesh: 1
+--- !u!114 &528282895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528282890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &606028975
 GameObject:
   m_ObjectHideFlags: 0
@@ -783,7 +843,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2387074512659375805, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
       insertIndex: 0
       addedObject: {fileID: 854895527}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8397955549132983976, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 679469079}
   m_SourcePrefab: {fileID: 100100000, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
 --- !u!1 &679469076 stripped
 GameObject:
@@ -795,6 +858,40 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2387074512659375805, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
   m_PrefabInstance: {fileID: 679469075}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &679469078 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8397955549132983976, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
+  m_PrefabInstance: {fileID: 679469075}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &679469079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679469078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &784708344
 GameObject:
   m_ObjectHideFlags: 0
@@ -807,6 +904,7 @@ GameObject:
   - component: {fileID: 784708348}
   - component: {fileID: 784708347}
   - component: {fileID: 784708346}
+  - component: {fileID: 784708349}
   m_Layer: 5
   m_Name: exitGameButton
   m_TagString: Untagged
@@ -927,6 +1025,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 784708344}
   m_CullTransparentMesh: 1
+--- !u!114 &784708349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 784708344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &854895526
 GameObject:
   m_ObjectHideFlags: 0
@@ -1240,7 +1367,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6459094284051525823, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
       insertIndex: 0
       addedObject: {fileID: 1743197633}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8588572390187861225, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 886491036}
   m_SourcePrefab: {fileID: 100100000, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
 --- !u!1 &886491033 stripped
 GameObject:
@@ -1252,6 +1382,40 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6459094284051525823, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
   m_PrefabInstance: {fileID: 886491032}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &886491035 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8588572390187861225, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
+  m_PrefabInstance: {fileID: 886491032}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &886491036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 886491035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1119906858
 GameObject:
   m_ObjectHideFlags: 0
@@ -1609,6 +1773,7 @@ GameObject:
   - component: {fileID: 1760593776}
   - component: {fileID: 1760593775}
   - component: {fileID: 1760593774}
+  - component: {fileID: 1760593777}
   m_Layer: 5
   m_Name: startButton
   m_TagString: Untagged
@@ -1729,6 +1894,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1760593772}
   m_CullTransparentMesh: 1
+--- !u!114 &1760593777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1760593772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1804128492
 GameObject:
   m_ObjectHideFlags: 0
@@ -1993,11 +2187,6 @@ MonoBehaviour:
   firstLevelSceneName: Chapter_00
   colorblindText: {fileID: 0}
   colorblindOverlay: {fileID: 0}
-  soundSlider: {fileID: 0}
-  musicSlider: {fileID: 0}
-  sfxSlider: {fileID: 0}
-  ambienceSlider: {fileID: 0}
-  dialogueSlider: {fileID: 0}
 --- !u!1 &2022962862
 GameObject:
   m_ObjectHideFlags: 0
@@ -2010,6 +2199,7 @@ GameObject:
   - component: {fileID: 2022962866}
   - component: {fileID: 2022962865}
   - component: {fileID: 2022962864}
+  - component: {fileID: 2022962867}
   m_Layer: 5
   m_Name: creditsBackButton
   m_TagString: Untagged
@@ -2131,6 +2321,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2022962862}
   m_CullTransparentMesh: 1
+--- !u!114 &2022962867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2022962862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &2035950120
 GameObject:
   m_ObjectHideFlags: 0
@@ -2143,6 +2362,7 @@ GameObject:
   - component: {fileID: 2035950124}
   - component: {fileID: 2035950123}
   - component: {fileID: 2035950122}
+  - component: {fileID: 2035950125}
   m_Layer: 5
   m_Name: creditsButton
   m_TagString: Untagged
@@ -2263,6 +2483,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2035950120}
   m_CullTransparentMesh: 1
+--- !u!114 &2035950125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035950120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1943897009}
+          m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

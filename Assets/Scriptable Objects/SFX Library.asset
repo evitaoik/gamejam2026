@@ -25,10 +25,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f97179965d22e5e4ead3759f7f627de8, type: 3}
   - {fileID: 8300000, guid: 1649f05768402c345a284226209bbef6, type: 3}
   Climbing:
-  - {fileID: 8300000, guid: dc2e86a37fff147458d02eefb79af22c, type: 3}
-  - {fileID: 8300000, guid: 779f03f1c4a0ed04fa04b6a33bc511b4, type: 3}
-  - {fileID: 8300000, guid: cac682d27c1a7fe4eb2129c97b3a0764, type: 3}
-  - {fileID: 8300000, guid: 77ab23aba5b66cb4dbfd3d27965f586e, type: 3}
+  - {fileID: 8300000, guid: 99dbe2e2ab9229348bffb1361bdb5586, type: 3}
+  - {fileID: 8300000, guid: 4ae657e71352f5e45ba0d6b09b46b67f, type: 3}
+  - {fileID: 8300000, guid: 5a8d9edc86b644c4e8c128f91d301703, type: 3}
+  - {fileID: 8300000, guid: d9a1e58be7417054282b904b25d11e4c, type: 3}
   LineMoving:
   - {fileID: 8300000, guid: 1aaa58f507dc0f746b79e34b96755a56, type: 3}
   - {fileID: 8300000, guid: 0b0b85e9539270644b3cb13a5f7f6825, type: 3}
@@ -46,56 +46,56 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 686b1cdcf1685b347a5879a18be5b155, type: 3}
     volume: 1
   - id: 1
-    clip: {fileID: 8300000, guid: 01e46dbe65db8c64793bd10ce2a06267, type: 3}
-    volume: 1
-  - id: 9
-    clip: {fileID: 8300000, guid: b3407759e46e61b45939e10a82d17ef3, type: 3}
-    volume: 1
-  - id: 3
-    clip: {fileID: 8300000, guid: 097573af87e44014e8680ff52a794c89, type: 3}
-    volume: 1
-  - id: 4
-    clip: {fileID: 8300000, guid: 097573af87e44014e8680ff52a794c89, type: 3}
-    volume: 1
-  - id: 5
-    clip: {fileID: 8300000, guid: 741e2069eb16fe644b82146aa0d6481c, type: 3}
-    volume: 1
-  - id: 6
-    clip: {fileID: 8300000, guid: b2e1c0219a6d6964e8f0dfba25e1aec1, type: 3}
-    volume: 1
-  - id: 7
-    clip: {fileID: 8300000, guid: 9a3961a227b3b7b4798f0e269a65d363, type: 3}
-    volume: 1
-  - id: 8
-    clip: {fileID: 8300000, guid: 1eee4cc4e2734b042a9c214caaf06892, type: 3}
-    volume: 1
-  - id: 10
-    clip: {fileID: 8300000, guid: 838457ceb5e9a26449ec3e8e008e44ca, type: 3}
+    clip: {fileID: 8300000, guid: 2cf0e13cb4477b7489c1d2172c5398b7, type: 3}
     volume: 1
   - id: 11
-    clip: {fileID: 8300000, guid: 955232dfe22bd9b4cb45fc0af53dc95e, type: 3}
+    clip: {fileID: 8300000, guid: b3407759e46e61b45939e10a82d17ef3, type: 3}
     volume: 1
-  - id: 12
-    clip: {fileID: 8300000, guid: 9529d3d90a891644e92180ab39097705, type: 3}
+  - id: 6
+    clip: {fileID: 8300000, guid: 097573af87e44014e8680ff52a794c89, type: 3}
+    volume: 1
+  - id: 7
+    clip: {fileID: 8300000, guid: 741e2069eb16fe644b82146aa0d6481c, type: 3}
+    volume: 1
+  - id: 8
+    clip: {fileID: 8300000, guid: 9a3961a227b3b7b4798f0e269a65d363, type: 3}
+    volume: 1
+  - id: 9
+    clip: {fileID: 8300000, guid: 9a3961a227b3b7b4798f0e269a65d363, type: 3}
+    volume: 1
+  - id: 10
+    clip: {fileID: 8300000, guid: 1eee4cc4e2734b042a9c214caaf06892, type: 3}
     volume: 1
   - id: 13
-    clip: {fileID: 8300000, guid: 6ce17b3ff66abdc45bc2b83330cce17b, type: 3}
+    clip: {fileID: 8300000, guid: 838457ceb5e9a26449ec3e8e008e44ca, type: 3}
+    volume: 1
+  - id: 5
+    clip: {fileID: 8300000, guid: 097573af87e44014e8680ff52a794c89, type: 3}
     volume: 1
   - id: 14
-    clip: {fileID: 8300000, guid: 881db0f288d4f9d42aabb9b8b935464f, type: 3}
+    clip: {fileID: 8300000, guid: 9529d3d90a891644e92180ab39097705, type: 3}
     volume: 1
   - id: 15
-    clip: {fileID: 8300000, guid: 024130b68e4e7924e9c2869fbd7ef22e, type: 3}
+    clip: {fileID: 8300000, guid: 6ce17b3ff66abdc45bc2b83330cce17b, type: 3}
     volume: 1
   - id: 16
-    clip: {fileID: 8300000, guid: c7ace208301d0b44b9d159331432604a, type: 3}
+    clip: {fileID: 8300000, guid: 067709ece06fb4b43b74ece0b591a4a4, type: 3}
     volume: 1
   - id: 17
     clip: {fileID: 8300000, guid: a31b9eb44c89f7143b423da89fa1cfbe, type: 3}
     volume: 1
   - id: 18
-    clip: {fileID: 8300000, guid: 408ab33aefc1fc3479313b03db19fa66, type: 3}
+    clip: {fileID: 8300000, guid: c7ace208301d0b44b9d159331432604a, type: 3}
     volume: 1
   - id: 19
     clip: {fileID: 8300000, guid: 024130b68e4e7924e9c2869fbd7ef22e, type: 3}
+    volume: 1
+  - id: 20
+    clip: {fileID: 8300000, guid: 408ab33aefc1fc3479313b03db19fa66, type: 3}
+    volume: 1
+  - id: 2
+    clip: {fileID: 8300000, guid: 9999f7ae84addf54084be98ccff41fde, type: 3}
+    volume: 1
+  - id: 3
+    clip: {fileID: 8300000, guid: 26f729b7acd49ce479d3e98c3fb9713d, type: 3}
     volume: 1

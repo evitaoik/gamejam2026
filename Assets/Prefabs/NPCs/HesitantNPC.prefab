@@ -201,6 +201,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8661953665058156817, guid: c3255e219f05259418395a91d9996b9b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 715528477958896319}
+    - targetCorrespondingSourceObject: {fileID: 8661953665058156817, guid: c3255e219f05259418395a91d9996b9b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7127869514355477904}
   m_SourcePrefab: {fileID: 100100000, guid: c3255e219f05259418395a91d9996b9b, type: 3}
 --- !u!4 &1365406089040053684 stripped
 Transform:
@@ -234,6 +237,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7127869514355477904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1853571228050333454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9280f45d8f7bd647a2b9f05433c92f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HesitantNPC_Audio
 --- !u!1001 &7738345345404503523
 PrefabInstance:
   m_ObjectHideFlags: 0
