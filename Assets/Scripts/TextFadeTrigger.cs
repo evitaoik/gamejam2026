@@ -1,7 +1,8 @@
 using UnityEngine;
 
-public class TutorialFadeOutTrigger : MonoBehaviour
+public class TextFadeTrigger : MonoBehaviour
 {
+    [SerializeField] private TutorialTextController textToFadeIn; // Αναφορά στο TutorialTextController για το κείμενο που θα εμφανιστεί
     [SerializeField] private TutorialTextController textToFadeOut; // Αναφορά στο TutorialTextController για το κείμενο του διαδρόμου
     private bool hasTriggered;
 
@@ -13,6 +14,11 @@ public class TutorialFadeOutTrigger : MonoBehaviour
         {
             hasTriggered = true;
 
+            if (textToFadeIn != null)
+            {
+                textToFadeIn.FadeIn();
+            }
+            
             if (textToFadeOut != null)
             {
                 textToFadeOut.FadeOut();
