@@ -134,7 +134,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8950519380190273373, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_Name
-      value: Chapter1Text Variant
+      value: ChapterText
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -162,7 +162,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialTextController
   text: {fileID: 0}
-  fadeDuration: 1
+  showWhenGameStarts: 0
+  fadeDuration: 2
   startHidden: 1
-  fadeInOnStart: 0
   startDelay: 0
