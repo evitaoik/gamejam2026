@@ -102,6 +102,12 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [SerializeField] private AudioClip followerHomeSound;
     [Range(0f, 1f)] [SerializeField] private float followerSoundVolume = 0.8f;
 
+    [Header("Hint cards")]
+    [Tooltip("The artist's hint card sheet (Assets/Art/UI/bubbles_spritesheet.png). Set only in the " +
+             "first Chapter: it then teaches the controls with cards over Felicity, the first switch " +
+             "and the memory (PuzzleHintCards). Empty: no cards.")]
+    [SerializeField] private Texture2D hintCards;
+
     // ---- What happens in the puzzle, for any script that wants to react ----
 
     /// <summary>She found the memory of this room. Argument: level id ("L1").</summary>
@@ -148,6 +154,15 @@ public class ChapterPuzzleBridge : MonoBehaviour
     /// she enters. Raised again if an undo closes the exit and it opens anew.
     /// </summary>
     public event Action ExitOpened;
+    /// <summary>She stands on the start cell and the puzzle keys have just gone on.</summary>
+    public event Action GridTookHer;
+    /// <summary>The room is solved and she has just been given back in hallway mode.</summary>
+    public event Action HandedBackToHallway;
+
+    public PuzzleController Puzzle => puzzle;
+    public RoomPuzzleView View => view;
+    /// <summary>Felicity, once she has entered the puzzle; null before.</summary>
+    public Transform PlayerTransform => player != null ? player.transform : null;
 
     private GameObject roomWalls;                       // made once she has left the room
     private bool solved;                                // set for good once the room is solved
@@ -179,6 +194,11 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // Awake runs before the controller's Start, so the room appears with its
         // keys already off and a key pressed on the stairs cannot move anything.
         if (puzzle != null) puzzle.InputEnabled = false;
+
+        // Cards only where the sheet is set; Start of the cards runs after
+        // this, by which time the view and the controller are known.
+        if (hintCards != null && GetComponent<PuzzleHintCards>() == null)
+            gameObject.AddComponent<PuzzleHintCards>().Setup(this, hintCards);
     }
 
     // Subscriptions live between OnEnable and OnDisable, so a Chapter that is
@@ -407,8 +427,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // into the room, so it carries on as the first step on the grid.
         // Walked in on her own, the key held belongs to the hallway and is
         // ignored until it is let go.
-        if (walkInByHand) view.AttachAvatar(player.transform, () => puzzle.EnableInputKeepingHeldMove());
-        else view.AttachAvatar(player.transform, () => puzzle.InputEnabled = true);
+        if (walkInByHand) view.AttachAvatar(player.transform, () => { puzzle.EnableInputKeepingHeldMove(); GridTookHer?.Invoke(); });
+        else view.AttachAvatar(player.transform, () => { puzzle.InputEnabled = true; GridTookHer?.Invoke(); });
     }
 
     // The room is solved. The keys go off at once, so nothing can be moved
@@ -487,6 +507,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
             // so, and its complete trigger at the far end does the rest.
             player.EnterHallwayMode();
             chapter.PlayerEnteredHallway();
+            HandedBackToHallway?.Invoke();
         }
     }
 

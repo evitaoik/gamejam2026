@@ -37,6 +37,9 @@ namespace ShiftHappens.Puzzles
         // below, and Start() complains if the component does not implement it.
         [Tooltip("Any component that implements IPuzzleView, e.g. DebugGridView.")]
         [SerializeField] private MonoBehaviour view;
+        [Tooltip("Seconds without a move after which the next step of the solution lights up on " +
+                 "its own, as if H had been pressed. Only while she is on the known path. 0: never.")]
+        [SerializeField] private float autoHintSeconds = 25f;
 
         /// <summary>Raised when the room is solved: (level id, memory found).</summary>
         public event Action<string, bool> Solved;
@@ -65,6 +68,7 @@ namespace ShiftHappens.Puzzles
                 // held. That key belongs to the walk that brought her here, not
                 // to the puzzle, so it must not carry her on into the room.
                 if (value && !inputEnabled) ignoreHeldMoves = true;
+                if (value && !inputEnabled) NoteActivity();
                 inputEnabled = value;
             }
         }
@@ -146,9 +150,18 @@ namespace ShiftHappens.Puzzles
 
             if (busy || Session == null || !InputEnabled) return;
 
+            // Still for a while: show the way once, until the next move.
+            if (!finished && !autoHinted && autoHintSeconds > 0f && Time.time - lastActivity > autoHintSeconds)
+            {
+                autoHinted = true;
+                char? next = Session.Hint();
+                if (next.HasValue) View.ShowHint(next);
+            }
+
             // Undo and restart are checked before 'finished' on purpose: after
             // solving, the player can still step back and try for the memory.
 
+            if (Pressed(Cmd.Undo) || Pressed(Cmd.Restart)) NoteActivity();
             if (Pressed(Cmd.Undo)) { if (Session.Undo()) { finished = false; View.ShowInstant(Session.Current); Undone?.Invoke(); } return; }
             if (Pressed(Cmd.Restart)) { Session.Restart(); finished = false; View.ShowInstant(Session.Current); Restarted?.Invoke(); return; }
 #if UNITY_EDITOR
@@ -170,8 +183,18 @@ namespace ShiftHappens.Puzzles
         // the frame the previous one ends. Going back through Update() would
         // leave her standing still for one frame on every cell, and the walk
         // would look like a stutter instead of one continuous movement.
+        private float lastActivity;     // Time.time of the last move, undo or restart
+        private bool autoHinted;        // the idle hint has been shown since then
+
+        private void NoteActivity()
+        {
+            lastActivity = Time.time;
+            autoHinted = false;
+        }
+
         private IEnumerator Act(char action, bool freshPress)
         {
+            NoteActivity();
             while (true)
             {
                 var outcome = Session.Do(action);

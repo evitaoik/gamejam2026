@@ -105,6 +105,19 @@ namespace ShiftHappens.Puzzles
         [Range(0.2f, 2.5f)]
         [SerializeField] private float sunbeamGlow = 1f;
 
+        [Header("Guiding the eye")]
+        [Tooltip("Switches nobody stands on glow faintly and breathe, so they read as something to step on.")]
+        [SerializeField] private bool switchIdleGlow = true;
+        [Tooltip("A thin shaft of light rises from a memory, so it can be found behind furniture.")]
+        [SerializeField] private bool memoryBeam = true;
+        [Tooltip("How high the memory's shaft of light reaches, in cells.")]
+        [SerializeField] private float memoryBeamHeight = 3f;
+        [Tooltip("Colour of the glow put on the cell of the next move when a hint is shown " +
+                 "(the H key, or on its own after the player has been still for a while).")]
+        [SerializeField] private Color hintColor = new Color(1f, 0.97f, 0.85f);
+        [Tooltip("Seconds the hint glow stays.")]
+        [SerializeField] private float hintSeconds = 3.5f;
+
         [Header("Memories")]
         [Tooltip("Height at which a memory floats above the floor, in cells.")]
         [SerializeField] private float memoryHover = 0.25f;
@@ -375,6 +388,11 @@ namespace ShiftHappens.Puzzles
         private SwitchView previewing;      // the switch whose line is outlined right now
         private GlowLook previewLook, shiftLook; // materials of the glowing outlines, animated in AnimateLineLight
         private GlowLook sunLook;                // the column of light, animated in AnimateLineLight
+        private GlowLook idleLook, hintLook;     // resting switches, and the cell a hint points at
+        private Material beamMaterial;           // the shafts over the memories
+        private readonly Dictionary<Cell, GameObject> switchIdle = new Dictionary<Cell, GameObject>();
+        private GameObject hintMarker;
+        private float hintShownAt = -100f;
         private Material sunHaze;                // the shaft between the window and the floor
         private float shiftFlashAt = -10f;  // Time.time a line last started to slide
         private static Mesh glowStrip;      // flat quad, u across its width, shared by every glow piece
@@ -402,6 +420,7 @@ namespace ShiftHappens.Puzzles
             public Vector3 rest;
             public Light glow;
             public float phase;
+            public GameObject beam;
         }
         private HashSet<int> furnitureLookup;                         // modelFurnitureCells, for quick tests
         private Transform avatar;           // the game's player, while attached
@@ -618,6 +637,15 @@ namespace ShiftHappens.Puzzles
                 OutlineCells(view.preview.transform, answer.cells, linePreviewColor, LineDirection(answer, level.rules.responder.Value.dir), PreviewLook);
             view.preview.SetActive(false);
 
+            // A faint breathing square on the switch while nobody stands on it.
+            if (switchIdleGlow && (idleLook ??= MakeGlowLook(linePreviewColor)) != null)
+            {
+                var idle = new GameObject($"Switch idle {cell.r},{cell.c}");
+                idle.transform.SetParent(root, false);
+                GlowOutline(idle.transform, new List<Cell> { cell }, null, idleLook);
+                switchIdle[cell] = idle;
+            }
+
             switchViews[cell] = view;
             return true;
         }
@@ -700,6 +728,9 @@ namespace ShiftHappens.Puzzles
         private void ShowSwitchPreview(Cell player)
         {
             switchViews.TryGetValue(player, out var now);
+            // The resting glow is off on the switch she stands on, where the
+            // line's outline takes over.
+            foreach (var kv in switchIdle) if (kv.Value != null) kv.Value.SetActive(kv.Key != player);
             if (now == previewing) return;
             if (previewing != null && previewing.preview != null) previewing.preview.SetActive(false);
             previewing = now;
@@ -980,6 +1011,29 @@ namespace ShiftHappens.Puzzles
                 float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / Mathf.Max(0.2f, linePulseSeconds));
                 SetGlow(previewLook, 0.85f + 0.15f * breath, 0.45f + 0.40f * breath, 0.08f + 0.12f * breath);
             }
+            if (idleLook != null)
+            {
+                float rest = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / 2.4f);
+                SetGlow(idleLook, 0.45f + 0.45f * rest, 0.30f + 0.40f * rest, 0.06f + 0.12f * rest);
+            }
+            if (hintLook != null && hintMarker != null)
+            {
+                float age = Time.time - hintShownAt;
+                if (age > hintSeconds) { Destroy(hintMarker); hintMarker = null; }
+                else
+                {
+                    // Quick pulses that fade out towards the end.
+                    float fade = Mathf.Clamp01((hintSeconds - age) / 0.8f);
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(age * Mathf.PI * 2f / 0.7f);
+                    SetGlow(hintLook, (0.6f + 0.4f * pulse) * fade, (0.5f + 0.5f * pulse) * fade, (0.15f + 0.2f * pulse) * fade);
+                }
+            }
+            if (beamMaterial != null)
+            {
+                Color c = memoryFlashColor;
+                float b = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / 2.8f);
+                beamMaterial.color = new Color(c.r, c.g, c.b, 0.35f + 0.2f * b);
+            }
             if (sunLook != null)
             {
                 // Slower than the switch outline, like sunlight through moving air.
@@ -1175,7 +1229,8 @@ namespace ShiftHappens.Puzzles
             guardClips?.Destroy();
             StopTurnClip();
             if (sunHaze != null) Destroy(sunHaze);
-            foreach (var look in new[] { previewLook, shiftLook, sunLook })
+            if (beamMaterial != null) Destroy(beamMaterial);
+            foreach (var look in new[] { previewLook, shiftLook, sunLook, idleLook, hintLook })
             {
                 if (look == null) continue;
                 Destroy(look.core);
@@ -1880,7 +1935,47 @@ namespace ShiftHappens.Puzzles
                 view.glow.range = memoryGlowRange * transform.lossyScale.x;
                 view.glow.shadows = LightShadows.None;
             }
+            if (memoryBeam) view.beam = BuildMemoryBeam(holder.transform);
             memoryViews.Add(view);
+        }
+
+        // Two crossed upright strips over the memory, bright at the bottom and
+        // fading upwards. On the holder, not the model, so it does not bob.
+        private GameObject BuildMemoryBeam(Transform holder)
+        {
+            var shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
+            beamMaterial ??= new Material(shader) { mainTexture = Texture2D.whiteTexture, renderQueue = 3005 };
+            float bottom = memoryHover + 0.35f, top = bottom + memoryBeamHeight, half = 0.07f;
+            var vertices = new List<Vector3>();
+            var colours = new List<Color>();
+            var triangles = new List<int>();
+            Color low = Color.white, high = new Color(1f, 1f, 1f, 0f);
+            foreach (var across in new[] { Vector3.right, Vector3.forward })
+            {
+                int v = vertices.Count;
+                vertices.AddRange(new[] { -across * half + Vector3.up * bottom, across * half + Vector3.up * bottom,
+                                          across * half + Vector3.up * top, -across * half + Vector3.up * top });
+                colours.AddRange(new[] { low, low, high, high });
+                triangles.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
+            }
+            var mesh = new Mesh { name = "Memory beam" };
+            mesh.SetVertices(vertices);
+            mesh.SetColors(colours);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Memory beam");
+            go.transform.SetParent(holder, false);
+            // The holder may carry the model's scale; the beam is sized in cells.
+            go.transform.localScale = new Vector3(1f / Mathf.Max(0.0001f, holder.localScale.x),
+                                                  1f / Mathf.Max(0.0001f, holder.localScale.y),
+                                                  1f / Mathf.Max(0.0001f, holder.localScale.z));
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var beamRenderer = go.AddComponent<MeshRenderer>();
+            beamRenderer.sharedMaterial = beamMaterial;
+            beamRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            beamRenderer.receiveShadows = false;
+            return go;
         }
 
         // Hover, bob and slow turn. Everything is derived from Time.time, so there
@@ -1895,6 +1990,7 @@ namespace ShiftHappens.Puzzles
                 // until the light uncovers it.
                 bool hidden = sheets.TryGetValue(m.index, out var sheet) && sheet.activeSelf;
                 if (m.glow != null) m.glow.enabled = !hidden;
+                if (m.beam != null && m.beam.activeSelf == hidden) m.beam.SetActive(!hidden);
                 if (hidden)
                 {
                     m.model.localPosition = m.rest;
@@ -2217,8 +2313,15 @@ namespace ShiftHappens.Puzzles
 
         // One accepted action, shown over time. PuzzleController waits for it
         // to finish before it reads the next key.
+        private void ClearHint()
+        {
+            if (hintMarker != null) Destroy(hintMarker);
+            hintMarker = null;
+        }
+
         public IEnumerator Animate(PuzzleState before, PuzzleState after, IReadOnlyList<PuzzleEvent> events)
         {
+            ClearHint();
             // Sounds and reactions first, so a shifting line is heard as it
             // starts to move and not after it has stopped.
             foreach (var e in events) EventShown?.Invoke(e);
@@ -2644,6 +2747,24 @@ namespace ShiftHappens.Puzzles
         public void ShowHint(char? nextAction)
         {
             Hinted?.Invoke(nextAction);
+            // The cell the next move goes to glows for a moment; a press or a
+            // wait lights her own cell. Off the known path there is nothing to show.
+            if (nextAction.HasValue && shown != null && (hintLook ??= MakeGlowLook(hintColor)) != null)
+            {
+                Cell target = shown.player;
+                switch (nextAction.Value)
+                {
+                    case PuzzleEngine.MoveUp: target = shown.player + Cell.Up; break;
+                    case PuzzleEngine.MoveDown: target = shown.player + Cell.Down; break;
+                    case PuzzleEngine.MoveLeft: target = shown.player + Cell.Left; break;
+                    case PuzzleEngine.MoveRight: target = shown.player + Cell.Right; break;
+                }
+                ClearHint();
+                hintMarker = new GameObject("Hint");
+                hintMarker.transform.SetParent(root, false);
+                GlowOutline(hintMarker.transform, new List<Cell> { target }, null, hintLook);
+                hintShownAt = Time.time;
+            }
             Debug.Log(nextAction.HasValue ? $"[Puzzle] Hint: next action '{nextAction.Value}'" : "[Puzzle] Hint: undo until you are back on track");
         }
 
@@ -2801,10 +2922,10 @@ namespace ShiftHappens.Puzzles
             var go = new GameObject("Haze");
             go.transform.SetParent(holder, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var shown = go.AddComponent<MeshRenderer>();
-            shown.sharedMaterial = sunHaze;
-            shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            shown.receiveShadows = false;
+            var hazeRenderer = go.AddComponent<MeshRenderer>();
+            hazeRenderer.sharedMaterial = sunHaze;
+            hazeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            hazeRenderer.receiveShadows = false;
             return true;
         }
 
@@ -3129,6 +3250,8 @@ namespace ShiftHappens.Puzzles
             furnitureLookup = null;
             foreach (var sw in switchViews.Values) if (sw.motion != null) StopCoroutine(sw.motion);
             switchViews.Clear();
+            switchIdle.Clear();
+            hintMarker = null;
             lineGlows.Clear();
             lineGlowUntil.Clear();
             previewing = null;
