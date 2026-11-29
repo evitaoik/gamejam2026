@@ -75,6 +75,10 @@ public class MemoryProgressManager : MonoBehaviour
         // Ενημέρωση ακριβώς τη στιγμή που συλλέγεται η μνήμη.
         currentBridge.MemoryFound += HandleMemoryFound;
 
+        // [Αλλαγή Χάρη 29/11] Η μνήμη χάνεται ξανά με undo ή restart πριν
+        // λυθεί το puzzle. Χωρίς αυτό ο μετρητής έμενε π.χ. 1/7 αντί για 0/7.
+        currentBridge.MemoryLost += HandleMemoryLost;
+
         // Επιβεβαίωση της μνήμης όταν ολοκληρώνεται το puzzle.
         currentBridge.PuzzleSolved += HandlePuzzleSolved;
     }
@@ -104,6 +108,19 @@ public class MemoryProgressManager : MonoBehaviour
             $"Memory found: {levelId} | " +
             $"{CollectedMemoriesCount}/{TotalMemories}",
             this);
+    }
+
+    // [Αλλαγή Χάρη 29/11] Νέα μέθοδος, καλείται από το MemoryLost του ChapterPuzzleBridge.
+    private void HandleMemoryLost(string levelId)
+    {
+        // Αφαιρείται μόνο η προσωρινή μνήμη της τρέχουσας προσπάθειας.
+        // Μια μνήμη που επιβεβαιώθηκε με λυμένο puzzle μένει.
+        if (string.IsNullOrWhiteSpace(levelId) || levelId != currentAttemptMemoryId)
+        {
+            return;
+        }
+
+        RemoveCurrentAttemptMemory();
     }
 
     private void HandlePuzzleSolved(string levelId, bool memoryFound)
@@ -179,6 +196,7 @@ public class MemoryProgressManager : MonoBehaviour
         }
 
         currentBridge.MemoryFound -= HandleMemoryFound;
+        currentBridge.MemoryLost -= HandleMemoryLost; // [Αλλαγή Χάρη 29/11]
         currentBridge.PuzzleSolved -= HandlePuzzleSolved;
 
         currentBridge = null;

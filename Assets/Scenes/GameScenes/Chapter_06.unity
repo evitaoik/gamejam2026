@@ -605,10 +605,12 @@ MonoBehaviour:
   hideObstaclesOnModelFurniture: 1
   modelFurnitureCells: 00000000010000000200000003000000040000000500000008000000090000000b0000000d0000000f00000010000000110000001200000014000000170000001c0000001e00000020000000230000002a0000002c0000002d0000002f000000
   windowSpotLight: 0
-  windowLightSource: {x: -1.6, y: 2.4, z: 0}
+  windowLightSource: {x: -1.4, y: 2.2, z: 1.8}
   windowLightColor: {r: 1, g: 0.9, b: 0.68, a: 1}
   windowLightIntensity: 60
   windowLightSpread: 6
+  sunbeamHaze: 0.32
+  sunbeamGlow: 1.6
   memoryHover: 0.25
   memoryBob: 0.06
   memoryBobSpeed: 0.8

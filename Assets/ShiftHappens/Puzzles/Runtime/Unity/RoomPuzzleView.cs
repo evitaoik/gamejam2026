@@ -93,6 +93,17 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Extra opening of the cone, in degrees, on top of what it needs to reach the " +
                  "first and the last lit cell. Larger values give a softer, wider patch.")]
         [SerializeField] private float windowLightSpread = 6f;
+        [Tooltip("Without the spot light: draw the column as sunlight, a warm glow on the floor that " +
+                 "breathes slowly and a haze of light falling to it from Window Light Source. Off: " +
+                 "plain pale tiles. Either way only in a room with something under a sheet.")]
+        [SerializeField] private bool windowSunbeam = true;
+        [Tooltip("How strong the haze between the window and the floor is. 0: floor glow only.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float sunbeamHaze = 0.22f;
+        [Tooltip("How strong the glow on the floor is. Raise it on a pale floor, where warm light " +
+                 "shows less.")]
+        [Range(0.2f, 2.5f)]
+        [SerializeField] private float sunbeamGlow = 1f;
 
         [Header("Memories")]
         [Tooltip("Height at which a memory floats above the floor, in cells.")]
@@ -363,6 +374,8 @@ namespace ShiftHappens.Puzzles
         private readonly Dictionary<Color, Material> markerMaterials = new Dictionary<Color, Material>(); // see Shape()
         private SwitchView previewing;      // the switch whose line is outlined right now
         private GlowLook previewLook, shiftLook; // materials of the glowing outlines, animated in AnimateLineLight
+        private GlowLook sunLook;                // the column of light, animated in AnimateLineLight
+        private Material sunHaze;                // the shaft between the window and the floor
         private float shiftFlashAt = -10f;  // Time.time a line last started to slide
         private static Mesh glowStrip;      // flat quad, u across its width, shared by every glow piece
         private static Texture2D haloFade;  // bright in the middle of u, clear at both edges
@@ -967,6 +980,17 @@ namespace ShiftHappens.Puzzles
                 float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / Mathf.Max(0.2f, linePulseSeconds));
                 SetGlow(previewLook, 0.85f + 0.15f * breath, 0.45f + 0.40f * breath, 0.08f + 0.12f * breath);
             }
+            if (sunLook != null)
+            {
+                // Slower than the switch outline, like sunlight through moving air.
+                float sun = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / 3.2f);
+                SetGlow(sunLook, 0f, (0.55f + 0.25f * sun) * sunbeamGlow, (0.30f + 0.12f * sun) * sunbeamGlow);
+                if (sunHaze != null)
+                {
+                    Color c = windowLightColor;
+                    sunHaze.color = new Color(c.r, c.g, c.b, sunbeamHaze * (0.8f + 0.2f * sun));
+                }
+            }
             if (shiftLook != null)
             {
                 float flare = Mathf.Exp(-(Time.time - shiftFlashAt) * 4f);
@@ -1150,7 +1174,8 @@ namespace ShiftHappens.Puzzles
             clipPlayers.Clear();
             guardClips?.Destroy();
             StopTurnClip();
-            foreach (var look in new[] { previewLook, shiftLook })
+            if (sunHaze != null) Destroy(sunHaze);
+            foreach (var look in new[] { previewLook, shiftLook, sunLook })
             {
                 if (look == null) continue;
                 Destroy(look.core);
@@ -2641,6 +2666,11 @@ namespace ShiftHappens.Puzzles
             {
                 BuildWindowLight(level, level.rules.windowCol.Value);
             }
+            else if (level.rules.windowCol.HasValue && level.objects.Exists(o => o.covered) && windowSunbeam
+                     && BuildSunbeam(level, level.rules.windowCol.Value))
+            {
+                // Drawn as sunlight.
+            }
             else if (level.rules.windowCol.HasValue && level.objects.Exists(o => o.covered))
             {
                 // Pale tiles down the lit column, where the light matters:
@@ -2696,6 +2726,86 @@ namespace ShiftHappens.Puzzles
             if (exitOpenFrame == null || !exitOpenFrame.activeSelf) return;
             float k = (Mathf.Sin(Time.time * exitBreathSpeed * Mathf.PI * 2f) + 1f) * 0.5f;
             exitOpenMaterial.color = Color.Lerp(Color.Lerp(exitOpenColor, Color.white, 0.55f), exitOpenColor, k);
+        }
+
+        // The column of light drawn as sunlight, without a real light: a warm
+        // glow lying on the floor of the lit cells and a haze joining it to the
+        // window, so the player sees where the light comes in and where it
+        // lands. All unlit Sprites/Default, which every build has. False when
+        // that shader is missing or the column is all wall, so the caller can
+        // fall back to the pale tiles.
+        private bool BuildSunbeam(LevelData level, int column)
+        {
+            int first = -1, last = -1;
+            for (int r = 0; r < LevelData.Rows; r++)
+            {
+                if (level.TerrainAt(new Cell(r, column)) == '#') continue;
+                if (first < 0) first = r;
+                last = r;
+            }
+            var shader = Shader.Find("Sprites/Default");
+            if (first < 0 || shader == null) return false;
+
+            sunLook ??= MakeGlowLook(windowLightColor);
+            if (sunLook == null) return false;
+            var holder = new GameObject("Sunbeam").transform;
+            holder.SetParent(root, false);
+
+            // Floor: one patch per lit cell, so walls inside the run stay dark,
+            // with a soft rim along the two long sides of the column.
+            for (int r = first; r <= last; r++)
+            {
+                var cell = new Cell(r, column);
+                if (level.TerrainAt(cell) == '#') continue;
+                Vector3 c = CellToLocal(cell, 0f);
+                GlowPiece(holder, c + Vector3.up * 0.013f, Vector3.forward, 0.96f, 1f, sunLook.fill);
+                foreach (float side in new[] { -0.46f, 0.46f })
+                    GlowPiece(holder, c + new Vector3(side, 0.015f, 0f), Vector3.forward, lineHaloWidth * 1.6f, 1f, sunLook.halo);
+            }
+
+            if (sunbeamHaze <= 0f) return true;
+
+            // Haze: a frustum from the floor strip up to a small patch at the
+            // window. Brighter low down, fading towards the window, so it reads
+            // as light settling on the floor rather than a solid block.
+            float x0 = column - 0.48f, x1 = column + 0.48f;
+            float z0 = -first + 0.48f, z1 = -last - 0.48f;
+            Vector3 middle = new Vector3(column, 0f, -(first + last) * 0.5f);
+            Vector3 top = middle + windowLightSource;
+            const float shrink = 0.35f;
+            Vector3 Up(Vector3 floor) => top + (floor - middle) * shrink;
+            var floorCorners = new[]
+            {
+                new Vector3(x0, 0.02f, z0), new Vector3(x1, 0.02f, z0),
+                new Vector3(x1, 0.02f, z1), new Vector3(x0, 0.02f, z1),
+            };
+            var vertices = new List<Vector3>();
+            var colours = new List<Color>();
+            var triangles = new List<int>();
+            Color low = new Color(1f, 1f, 1f, 1f), high = new Color(1f, 1f, 1f, 0f);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 a = floorCorners[i], b = floorCorners[(i + 1) % 4];
+                int v = vertices.Count;
+                vertices.AddRange(new[] { a, b, Up(b), Up(a) });
+                colours.AddRange(new[] { low, low, high, high });
+                triangles.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
+            }
+            var mesh = new Mesh { name = "Sunbeam haze" };
+            mesh.SetVertices(vertices);
+            mesh.SetColors(colours);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+
+            sunHaze ??= new Material(shader) { mainTexture = Texture2D.whiteTexture, renderQueue = 2999 };
+            var go = new GameObject("Haze");
+            go.transform.SetParent(holder, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var shown = go.AddComponent<MeshRenderer>();
+            shown.sharedMaterial = sunHaze;
+            shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            shown.receiveShadows = false;
+            return true;
         }
 
         // The column of light drawn as real light. A spot light stands where
