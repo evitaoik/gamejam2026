@@ -8,6 +8,7 @@ public class PlayerAudio : MonoBehaviour
     private void Start()
     {
         AudioManager.Instance.PlayAmbience(AmbienceID.Wind_Soft);
+        AudioManager.Instance.FadeInMusic(MusicID.Tutorial);
    
     }
     public void WalkingSound()
@@ -28,11 +29,14 @@ public class PlayerAudio : MonoBehaviour
         AudioManager.Instance.PlayVoiceGettingHit();
     }
 
-    private IEnumerator PlayDialogueAfterDelay(float delay)
+    private void GettingHitGeneral()
     {
-        yield return new WaitForSeconds(delay);
-
-        AudioManager.Instance.PlayDialogue(DialogueID.StartingLine);
+        AudioManager.Instance.PlaySFX(SFXID.GeneralHit);
+        AudioManager.Instance.PlaySFX(
+            SFXID.HesitantAttackSuccess,
+            Random.Range(0.9f, 1.1f)
+        );
     }
+
 }
 

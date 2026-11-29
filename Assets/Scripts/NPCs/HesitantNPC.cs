@@ -1,10 +1,13 @@
 using UnityEngine;
 
+
 public class HesitantNPC : StairNPC
 {
     [SerializeField] private Animator animator;
     private static readonly int HitHash = Animator.StringToHash("Hit");
     protected override bool DestroyWhenOutOfView => false;
+
+
 
     public override bool BlocksPlayer(float palyerY, float blockDistance)
     {
@@ -12,6 +15,7 @@ public class HesitantNPC : StairNPC
 
         return distanceToNPC > 0f && distanceToNPC < blockDistance;
     }
+
 
     private void OnTriggerEnter(Collider other)
     {
@@ -23,6 +27,7 @@ public class HesitantNPC : StairNPC
 
         player.WhenPlayerIsHit();
         PlayHitAnimation();
+
         Debug.Log("Player hit by HesitantNPC.");
     }
 
@@ -35,5 +40,7 @@ public class HesitantNPC : StairNPC
         }
         animator.ResetTrigger(HitHash);
         animator.SetTrigger(HitHash);
+ 
+    
     }
 }

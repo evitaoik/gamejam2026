@@ -855,11 +855,25 @@ public class ChapterPuzzleBridge : MonoBehaviour
         {
             // Line movement
             case PuzzleEventType.Shift:
-            case PuzzleEventType.EventShift:
-            case PuzzleEventType.Responder:
-            case PuzzleEventType.Workers:
                 AudioManager.Instance.PlayLineMoving();
                 break;
+            case PuzzleEventType.Pickup:
+                AudioManager.Instance.PlaySFX(SFXID.PickUpPainting);
+                break;
+            case PuzzleEventType.Hang:
+                AudioManager.Instance.PlaySFX(SFXID.PutUpPainting);
+                break;
+            case PuzzleEventType.TakeDown:
+                AudioManager.Instance.PlaySFX(SFXID.PickUpPainting);
+                break;
+
+            case PuzzleEventType.EventShift:
+
+
+            case PuzzleEventType.Responder:
+
+            case PuzzleEventType.Workers:
+
 
             // Collecting memories or items
             case PuzzleEventType.Collect:

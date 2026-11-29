@@ -102,7 +102,7 @@ public class PauseManager : MonoBehaviour
         isPaused = false;
 
         AudioManager.Instance?.ResumeMusicAudio();
-        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Generic);
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Resume);
 
         if (pauseBlurVolume != null)
         {
@@ -207,4 +207,10 @@ public class PauseManager : MonoBehaviour
             playerInputSystem.Dispose();
         }
     }
+
+    public void ButtonHover()
+    {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Hover);
+    }
+
 }

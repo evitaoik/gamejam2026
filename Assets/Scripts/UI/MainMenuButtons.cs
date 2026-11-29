@@ -151,8 +151,8 @@ public class MainMenuButtons : MonoBehaviour
     }
 
     public void ToggleColorblindFilter()
-    {   
-        
+    {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Click_Back);
         if (isColorblindOn == false)
         {
             isColorblindOn = true;
@@ -169,6 +169,11 @@ public class MainMenuButtons : MonoBehaviour
             PlayerPrefs.SetInt("ColorblindFilter", 0);
             Debug.Log("Colorblind OFF button clicked!");
         }
+    }
+
+    public void ButtonHover()
+    {
+        AudioManager.Instance.PlaySFX(SFXID.UI_Hover);
     }
 }
 

@@ -2,6 +2,8 @@ public enum SFXID
 {
     JumpLadder,
     GeneralHit,
+    HesitantAttack,
+    HesitantAttackSuccess,
     LineMovement,
     CollectMemory,
     CollectItem,

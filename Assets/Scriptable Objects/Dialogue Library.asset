@@ -13,22 +13,21 @@ MonoBehaviour:
   m_Name: Dialogue Library
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLibrary
   VoiceGettingHit:
-  - {fileID: 8300000, guid: f6b377021fc578743961d534ca7fe23a, type: 3}
-  - {fileID: 8300000, guid: 14fcd616d8c5fe84cadef75d66a9e43b, type: 3}
-  - {fileID: 8300000, guid: 1e3b7883dfb2b6a4588acd149ba1e1ea, type: 3}
-  - {fileID: 8300000, guid: 2e895f4d938f35a40a7fc161bb7ea20a, type: 3}
-  - {fileID: 8300000, guid: 8621dfa7bec9f66428cea62730da2698, type: 3}
+  - {fileID: 8300000, guid: fa613816240f8694f961efb45fea8053, type: 3}
+  - {fileID: 8300000, guid: 6f298eb657361134285c33fb2506cf38, type: 3}
+  - {fileID: 8300000, guid: 12b42cf2a6850e048ad494a13983ac24, type: 3}
+  - {fileID: 8300000, guid: a5b1150f716765643892604c682f0da3, type: 3}
+  - {fileID: 8300000, guid: e91bec76929cee9418f9500db951ec93, type: 3}
   dialogues:
   - id: 3
     clip:
-    - {fileID: 0}
     - {fileID: 8300000, guid: 17799600e01636f4bbd1916d7d766558, type: 3}
-    - {fileID: 0}
     - {fileID: 8300000, guid: e63fbfc583e498e4283cbbaac27d6644, type: 3}
-    - {fileID: 8300000, guid: 17799600e01636f4bbd1916d7d766558, type: 3}
-    - {fileID: 0}
+    - {fileID: 8300000, guid: e63fbfc583e498e4283cbbaac27d6644, type: 3}
+    - {fileID: 8300000, guid: ab4f0da03d6fa58409ac167879880037, type: 3}
+    - {fileID: 8300000, guid: ed3ae8506a86fe14dabeec14dc2bb229, type: 3}
+    - {fileID: 8300000, guid: 6b856562e465df146bbf71712d9bf378, type: 3}
     - {fileID: 8300000, guid: fa69ad4f41cd00e4fbee9bdc0654e3d8, type: 3}
-    - {fileID: 8300000, guid: 256ff442c1cef5043a93dd9d63106dc3, type: 3}
     volume: 1
   - id: 4
     clip:
@@ -36,13 +35,14 @@ MonoBehaviour:
     - {fileID: 8300000, guid: de5223b52ab46034bb8a6b809dd09968, type: 3}
     - {fileID: 8300000, guid: 87099b8bb4ada07468f21627133f18ff, type: 3}
     - {fileID: 8300000, guid: f5b87a1c990349944a3c32ba5ce03551, type: 3}
-    - {fileID: 8300000, guid: 75e5e1874d5bf11459a7d84b1e55e1df, type: 3}
+    - {fileID: 8300000, guid: f2feeb875c7012545a6608fa4aa542ae, type: 3}
     - {fileID: 8300000, guid: bf53bee397e381148aa9d97716dcc376, type: 3}
-    - {fileID: 8300000, guid: f5b87a1c990349944a3c32ba5ce03551, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: 61158293fa9f9f24d8fcce754f9f6b06, type: 3}
-    - {fileID: 8300000, guid: ed3ae8506a86fe14dabeec14dc2bb229, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: 07ec33a7f23a1fd41b0d6e1679387528, type: 3}
-    - {fileID: 8300000, guid: f5b87a1c990349944a3c32ba5ce03551, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     volume: 1
   - id: 5
     clip:
@@ -50,7 +50,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: ce37b84ed9f058a469f102b29563fdca, type: 3}
     - {fileID: 8300000, guid: e662dd97eab42d54d9ff6e4ecf780355, type: 3}
     - {fileID: 8300000, guid: f02e8a1ddc5062d4493fca61bf406004, type: 3}
-    - {fileID: 8300000, guid: abbbcf895437cec4a820d22dda5361e6, type: 3}
+    - {fileID: 8300000, guid: 10524d00d15264547bf8596ba9c50a1c, type: 3}
     - {fileID: 8300000, guid: 7459793ac82ab764ab46e568dbaf01bc, type: 3}
     - {fileID: 8300000, guid: 64be257cd09fc654d810e55cd56aabfa, type: 3}
     volume: 1

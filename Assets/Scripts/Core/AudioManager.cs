@@ -435,6 +435,22 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(entry.clip, entry.volume);
     }
 
+
+    public void PlaySFX(SFXID id, float pitch)
+    {
+        SFXLibrary.SFXEntry entry = sfxLibrary.GetSFX(id);
+
+        if (entry == null || entry.clip == null)
+        {
+            Debug.LogError("AudioClip is null");
+            return;
+        }
+
+        sfxSource.pitch = pitch;
+        sfxSource.PlayOneShot(entry.clip, entry.volume);
+        sfxSource.pitch = 1f;
+    }
+
     public void PlayWalking()
     {
         AudioClip clip = GetRandomClip(
@@ -550,9 +566,10 @@ public void PlayClimbing()
 
 
     //AMBIENCE METHODS
-    public void PlayAmbience(AmbienceID id)
+    public void PlayAmbience(AmbienceID id, float fadeDuration = 6f)
     {
         AmbienceLibrary.AmbienceEntry entry = ambienceLibrary.GetAmbience(id);
+
         if (entry == null || entry.clip == null)
         {
             Debug.LogError("AudioClip is null");
@@ -560,9 +577,17 @@ public void PlayClimbing()
         }
 
         ambienceSource.clip = entry.clip;
-        ambienceSource.volume = entry.volume;
         ambienceSource.loop = true;
+
+
+        float targetVolume = entry.volume;
+
+
+        ambienceSource.volume = 0f;
+
         ambienceSource.Play();
+
+        StartCoroutine(FadeAmbience(targetVolume, fadeDuration));
     }
 
     public void StopAmbience()
@@ -597,7 +622,26 @@ public void PlayClimbing()
             SetThirdStemVolume(wantedVolume3, 0f);
         }
     }
+    private IEnumerator FadeAmbience(float targetVolume, float duration)
+    {
+        float startVolume = 0f;
+        float elapsed = 0f;
 
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            ambienceSource.volume = Mathf.Lerp(
+                startVolume,
+                targetVolume,
+                elapsed / duration
+            );
+
+            yield return null;
+        }
+
+        ambienceSource.volume = targetVolume;
+    }
 
 
     // PAUSE AUDIO

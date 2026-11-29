@@ -64,6 +64,7 @@ public class PlayerHealth : MonoBehaviour
         if (currentLives <= 0)
         {
             PlayerDied?.Invoke();
+            AudioManager.Instance.PlaySFX(SFXID.Fail);
         }
         return true;
     }

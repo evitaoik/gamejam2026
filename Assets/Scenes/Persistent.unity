@@ -1351,6 +1351,40 @@ SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -3209664662145982690, guid: 5fbea836f6b581545aecc779bd7bcb43, type: 3}
   m_PrefabInstance: {fileID: 93833336}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &480830212 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8397955549132983976, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
+  m_PrefabInstance: {fileID: 700244098}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &480830217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 480830212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 826853177}
+          m_TargetAssemblyTypeName: PauseManager, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &506379766
 GameObject:
   m_ObjectHideFlags: 0
@@ -1613,6 +1647,7 @@ GameObject:
   - component: {fileID: 534727992}
   - component: {fileID: 534727991}
   - component: {fileID: 534727990}
+  - component: {fileID: 534727993}
   m_Layer: 5
   m_Name: ExitButton
   m_TagString: Untagged
@@ -1733,6 +1768,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 534727988}
   m_CullTransparentMesh: 1
+--- !u!114 &534727993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534727988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 826853177}
+          m_TargetAssemblyTypeName: PauseManager, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &598000533
 GameObject:
   m_ObjectHideFlags: 0
@@ -1950,7 +2014,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8397955549132983976, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 480830217}
   m_SourcePrefab: {fileID: 100100000, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
 --- !u!1 &700244099 stripped
 GameObject:
@@ -2099,6 +2166,7 @@ GameObject:
   - component: {fileID: 729920663}
   - component: {fileID: 729920662}
   - component: {fileID: 729920661}
+  - component: {fileID: 729920664}
   m_Layer: 5
   m_Name: ResumeButton
   m_TagString: Untagged
@@ -2219,6 +2287,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 729920659}
   m_CullTransparentMesh: 1
+--- !u!114 &729920664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729920659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 826853177}
+          m_TargetAssemblyTypeName: PauseManager, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &784229094
 GameObject:
   m_ObjectHideFlags: 0
@@ -2495,6 +2592,40 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &1057372000 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8588572390187861225, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
+  m_PrefabInstance: {fileID: 2089043329}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1057372005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1057372000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 826853177}
+          m_TargetAssemblyTypeName: PauseManager, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1103944421
 GameObject:
   m_ObjectHideFlags: 0
@@ -2507,6 +2638,7 @@ GameObject:
   - component: {fileID: 1103944425}
   - component: {fileID: 1103944424}
   - component: {fileID: 1103944423}
+  - component: {fileID: 1103944426}
   m_Layer: 5
   m_Name: HowToPlayButton
   m_TagString: Untagged
@@ -2627,6 +2759,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1103944421}
   m_CullTransparentMesh: 1
+--- !u!114 &1103944426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1103944421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 826853177}
+          m_TargetAssemblyTypeName: PauseManager, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!137 &1128427732 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -8980163975954594735, guid: 5fbea836f6b581545aecc779bd7bcb43, type: 3}
@@ -2981,9 +3142,9 @@ MonoBehaviour:
   ambienceSource: {fileID: 885597155}
   dialogueSource: {fileID: 1401802724}
   fadeInDuration: 2
-  mainVolumeHallwayThreshold: 90
-  secondaryVolumeHallwayThreshold: 70
-  thirdyVolumeHallwayThreshold: 50
+  mainVolumeHallwayThreshold: 100
+  secondaryVolumeHallwayThreshold: 100
+  thirdyVolumeHallwayThreshold: 100
   avoidPreviousSFX: 2
   pausedMusicVolume: 0.25
   pauseAudioFadeDuration: 0.05
@@ -3275,6 +3436,7 @@ GameObject:
   - component: {fileID: 1363967113}
   - component: {fileID: 1363967112}
   - component: {fileID: 1363967111}
+  - component: {fileID: 1363967114}
   m_Layer: 5
   m_Name: OptionsButton
   m_TagString: Untagged
@@ -3395,6 +3557,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1363967109}
   m_CullTransparentMesh: 1
+--- !u!114 &1363967114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363967109}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventTrigger
+  m_Delegates:
+  - eventID: 0
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 826853177}
+          m_TargetAssemblyTypeName: PauseManager, Assembly-CSharp
+          m_MethodName: ButtonHover
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1368620328
 GameObject:
   m_ObjectHideFlags: 0
@@ -4706,7 +4897,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8588572390187861225, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1057372005}
   m_SourcePrefab: {fileID: 100100000, guid: f99df1e55e43ca34e8070172e44d8f6b, type: 3}
 --- !u!224 &2089043330 stripped
 RectTransform:
