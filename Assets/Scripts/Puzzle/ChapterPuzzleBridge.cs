@@ -30,9 +30,11 @@ using ShiftHappens.Puzzles;
  *
  * It is also the place to listen to what happens inside the puzzle. The public
  * events below (MemoryFound, MemoryLost, PuzzleRestarted, PuzzleSolved,
- * SwitchBlocked, ObjectUncovered, ObjectPlaced, ExitOpened) are raised from
- * here, so sound, dialogue or UI scripts can subscribe to them without reading
- * the puzzle code:
+ * SwitchShifted, SwitchBlocked, LineSkipped, PaintingPickedUp, PaintingPutDown,
+ * ObjectUncovered, ObjectPlaced, FollowerJoined, FollowerHome, ExitOpened) are
+ * raised from here, so sound, dialogue or UI scripts can subscribe to them
+ * without reading the puzzle code (Assets/Scripts/Puzzle/PUZZLE_SOUND_HOOKS.md
+ * lists them with the room each one belongs to):
  *
  *     bridge.ObjectPlaced += id => AudioManager.Instance.PlaySFX(SFXID.Something);
  *
@@ -55,10 +57,10 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [SerializeField] private RoomPuzzleView view;
 
     [Header("Entering the room")]
-    [Tooltip("On: she keeps her hallway walk when she comes through the door, and the player walks " +
-             "her in. The grid takes her over once she stands on the start cell. Off: she is walked " +
-             "from the door to the start cell on her own.")]
-    [SerializeField] private bool walkInByHand = true;
+    [Tooltip("Off: the moment she comes through the door she is walked onto the start cell on her own " +
+             "and held there; the puzzle keys work once she stands on it. On: she keeps her hallway walk " +
+             "and the player walks her in, and the grid takes her over on the start cell.")]
+    [SerializeField] private bool walkInByHand = false;
     [Tooltip("How close to the middle of the start cell she has to be walked, in cells, before the grid " +
              "takes her. 0.5 is the edge of the cell.")]
     [SerializeField] private float startCellReach = 0.35f;
@@ -114,12 +116,32 @@ public class ChapterPuzzleBridge : MonoBehaviour
     public event Action<string> PuzzleRestarted;
     /// <summary>The room is solved. Arguments: level id, and whether the memory was found too.</summary>
     public event Action<string, bool> PuzzleSolved;
+    /// <summary>She pressed a switch and its line moved. Argument: line id ("R3"). A double switch raises it once per line.</summary>
+    public event Action<string> SwitchShifted;
     /// <summary>She pressed a switch but its line cannot move (something is in the way).</summary>
     public event Action SwitchBlocked;
+    /// <summary>
+    /// A line that moves on its own (the colleague's answer in the Office, the
+    /// workers in the Gallery) could not move this time: she or a person stands
+    /// on the cell at its end. The turn goes on without it. Argument: line id.
+    /// </summary>
+    public event Action<string> LineSkipped;
+    /// <summary>Gallery: she lifted a painting, off the floor or down from a frame. Argument: painting id.</summary>
+    public event Action<string> PaintingPickedUp;
+    /// <summary>
+    /// Gallery: she put the painting she carried down, into a frame or onto the
+    /// floor, right or wrong. ObjectPlaced follows when it was its own frame.
+    /// Argument: painting id.
+    /// </summary>
+    public event Action<string> PaintingPutDown;
     /// <summary>The light fell on a covered object and it lost its sheet. Argument: object id.</summary>
     public event Action<string> ObjectUncovered;
     /// <summary>An object reached the place the room wants it in (a spot, or its frame). Argument: object id.</summary>
     public event Action<string> ObjectPlaced;
+    /// <summary>Something started to trail behind her (the cat on the last floor). Argument: object id.</summary>
+    public event Action<string> FollowerJoined;
+    /// <summary>A follower reached its place (the cat in its basket, the dishes on their mat). Argument: object id.</summary>
+    public event Action<string> FollowerHome;
     /// <summary>
     /// The way out of the room just opened: the goal is done and she may walk
     /// out. In rooms whose exit is open from the start it is raised as soon as
@@ -627,6 +649,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
         {
             followerGreeted = true;
             PlayOwnSound(followerJoinSound);
+            string joined = level.objects[before.followers[0]].id;
+            FollowerJoined?.Invoke(joined);
+            Log($"FollowerJoined {joined}");
         }
 
         foreach (int covered in before.covered)
@@ -759,6 +784,37 @@ public class ChapterPuzzleBridge : MonoBehaviour
         ownSounds.PlayOneShot(clip, followerSoundVolume);
     }
 
+    // The public events that follow one rule event each. They come at the
+    // moment the step starts to show, together with its first frame.
+    private void RaiseEventHooks(PuzzleEvent puzzleEvent)
+    {
+        switch (puzzleEvent.type)
+        {
+            case PuzzleEventType.Shift:
+                SwitchShifted?.Invoke(puzzleEvent.id);
+                Log($"SwitchShifted {puzzleEvent.id}");
+                break;
+            case PuzzleEventType.Skipped:
+                LineSkipped?.Invoke(puzzleEvent.id);
+                Log($"LineSkipped {puzzleEvent.id}");
+                break;
+            case PuzzleEventType.Pickup:
+            case PuzzleEventType.TakeDown:
+                PaintingPickedUp?.Invoke(puzzleEvent.id);
+                Log($"PaintingPickedUp {puzzleEvent.id}");
+                break;
+            case PuzzleEventType.Hang:
+            case PuzzleEventType.Drop:
+                PaintingPutDown?.Invoke(puzzleEvent.id);
+                Log($"PaintingPutDown {puzzleEvent.id}");
+                break;
+            case PuzzleEventType.Mat:
+                FollowerHome?.Invoke(puzzleEvent.id);
+                Log($"FollowerHome {puzzleEvent.id}");
+                break;
+        }
+    }
+
     // Sounds for what the rules report, played the moment the step starts.
     private void HandlePuzzleEvent(PuzzleEvent puzzleEvent)
     {
@@ -766,6 +822,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // Shift only follows a press, Wait only a wait: neither is a walk.
         if (puzzleEvent.type == PuzzleEventType.Shift || puzzleEvent.type == PuzzleEventType.Wait)
             stepWasPressOrWait = true;
+
+        RaiseEventHooks(puzzleEvent);
 
         // The follower has reached its place (the cat is in its basket).
         if (puzzleEvent.type == PuzzleEventType.Mat) PlayOwnSound(followerHomeSound);

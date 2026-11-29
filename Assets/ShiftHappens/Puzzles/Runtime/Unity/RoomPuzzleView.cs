@@ -120,6 +120,10 @@ namespace ShiftHappens.Puzzles
                  "0.5 is the doorway itself; less puts him inside the room, where the camera sees him; " +
                  "more puts him outside, where the room's own wall may hide him.")]
         [SerializeField] private float doorGuardDistance = 0.8f;
+        [Tooltip("How far the guard stands along the wall from the middle of the exit cell, in cells, " +
+                 "for a room whose door is not straight behind that cell. Positive goes towards higher " +
+                 "column numbers on a wall along a row, higher row numbers on a wall along a column.")]
+        [SerializeField] private float doorGuardSideways = 0f;
         [Tooltip("How far the guard steps to the side once the exit is open, in cells.")]
         [SerializeField] private float doorGuardStepAside = 0.9f;
         [Tooltip("Seconds the step aside takes. It starts when the Done clip is half way through.")]
@@ -134,6 +138,10 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private float innerDoorOpenAngle = 100f;
         [Tooltip("Seconds a full swing takes. The exit door uses it too.")]
         [SerializeField] private float innerDoorSwingSeconds = 0.7f;
+        [Tooltip("On: the Inner Door model is something that blocks the way (a pile of boxes) instead " +
+                 "of a door. It stands in the middle of the door cell and shrinks away when the rules " +
+                 "open the door, in the time a swing takes; an undo brings it back.")]
+        [SerializeField] private bool innerDoorIsPile = false;
 
         [Tooltip("Give an inner door that stands where the room model has no frame (a gap between " +
                  "furniture) a casing of its own, so it does not stand loose in the room.")]
@@ -175,6 +183,13 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private float matSpotAngle = 32f;
         [Tooltip("Blinks per second.")]
         [SerializeField] private float matSpotBlinkSpeed = 1.2f;
+
+        [Header("Painting stands")]
+        [Tooltip("Colour of the symbol on the floor in front of a painting stand, which says " +
+                 "which painting belongs there. The artists drew it in the carpet's own red.")]
+        [SerializeField] private Color standSymbolColor = new Color(0.98f, 0.86f, 0.55f);
+        [Tooltip("Materials of a stand model whose name starts with this are the symbol. Empty: leave the stands alone.")]
+        [SerializeField] private string standSymbolMaterial = "red carpet";
 
         [Header("Props")]
         [Tooltip("Models put on cells for looks only, such as blocked cells the room model left " +
@@ -246,7 +261,7 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private string avatarTurnKey = "felicity";
         [Tooltip("Seconds a turn on the spot takes before she walks on; the clip is sped up to fit. " +
                  "0: no turn clip, she swings round while she walks.")]
-        [SerializeField] private float turnSeconds = 0.28f;
+        [SerializeField] private float turnSeconds = 0f;
         [Tooltip("Smallest change of direction, in degrees, that plays a turn clip.")]
         [SerializeField] private float turnClipFrom = 60f;
         [Tooltip("On: the clip itself swings her body round, and she is only snapped to the new " +
@@ -283,10 +298,9 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Seconds for a step in which she does not walk herself (a line shifting, " +
                  "a door opening), and for every step when Avatar Speed is 0.")]
         [SerializeField] private float moveSeconds = 0.18f;
-        [Tooltip("Her walking speed on the grid, in world units per second. Keep it equal to " +
-                 "Hallway Move Speed on the Player (PlayerHallwayMovement), so she does not change " +
-                 "pace when she steps from the hallway onto the puzzle. 0 = use Move Seconds instead.")]
-        [SerializeField] private float avatarSpeed = 2f;
+        [Tooltip("Her walking speed on the grid, in world units per second. Every room uses the " +
+                 "same value so the puzzles feel alike. 0 = use Move Seconds instead.")]
+        [SerializeField] private float avatarSpeed = 3.5f;
         [Tooltip("How many times faster she crosses a cell while the run key is held. " +
                  "1 = the run key does nothing in this room.")]
         [SerializeField] private float runSpeedFactor = 1.6f;
@@ -394,6 +408,7 @@ namespace ShiftHappens.Puzzles
         private bool guardLetsBy;           // the door guard has stepped aside
         private readonly List<Transform> innerDoorHinges = new List<Transform>();
         private readonly List<FadingDoor> fadingDoors = new List<FadingDoor>();
+        private readonly List<Transform> innerPiles = new List<Transform>();
         private readonly HashSet<Transform> usedDoorFrames = new HashSet<Transform>();  // one door per frame
         private readonly Dictionary<Transform, float> doorSwingSide = new Dictionary<Transform, float>(); // +1 or -1 per hinge, see HangDoor
         private float exitDoorOut;                      // how far out from the exit cell the exit door really stands, in cells
@@ -576,12 +591,18 @@ namespace ShiftHappens.Puzzles
             var view = BuildSwitchModels(holder, d);
             if (view == null) view = BuildSwitchShapes(holder, d);
 
-            // What she will move: the line, and the second one of a double switch.
+            // What she will move: the line, the second one of a double switch,
+            // and the line that answers every press in rooms that have one (the
+            // colleague in the Office, the drawers on the last floor). Without
+            // it a press would move a line the outline never showed.
             view.preview = new GameObject($"Preview {cell.r},{cell.c}");
             view.preview.transform.SetParent(root, false);
             OutlineCells(view.preview.transform, line.cells, linePreviewColor, d, PreviewLook);
             if (!string.IsNullOrEmpty(def.line2) && level.lines.TryGetValue(def.line2, out LineDef second))
                 OutlineCells(view.preview.transform, second.cells, linePreviewColor, LineDirection(second, def.dir), PreviewLook);
+            if (level.rules.responder.HasValue && level.lines.TryGetValue(level.rules.responder.Value.line, out LineDef answer)
+                && answer.id != def.line && answer.id != def.line2)
+                OutlineCells(view.preview.transform, answer.cells, linePreviewColor, LineDirection(answer, level.rules.responder.Value.dir), PreviewLook);
             view.preview.SetActive(false);
 
             switchViews[cell] = view;
@@ -1159,7 +1180,9 @@ namespace ShiftHappens.Puzzles
 
             guard = new GameObject("Door guard").transform;
             guard.SetParent(root, false);
-            guardRest = CellToLocal(exit) + outward * doorGuardDistance;
+            // Along the wall: +x is the next column, -z the next row.
+            Vector3 alongWall = Mathf.Abs(outward.z) > Mathf.Abs(outward.x) ? Vector3.right : Vector3.back;
+            guardRest = CellToLocal(exit) + outward * doorGuardDistance + alongWall * doorGuardSideways;
             guardAside = guardRest + GuardStepSide(exit, outward) * doorGuardStepAside;
             guard.localPosition = guardRest;
             guard.localRotation = Quaternion.LookRotation(-outward);
@@ -1187,6 +1210,18 @@ namespace ShiftHappens.Puzzles
             var holder = new GameObject($"Door {cell.r},{cell.c}").transform;
             holder.SetParent(root, false);
             bool framed = HangInDoorFrame(holder, CellToLocal(cell));
+            if (innerDoorIsPile)
+            {
+                // The room's own door leaf, if it has one, was switched off by
+                // HangInDoorFrame; the frame stays as an empty doorway with the
+                // pile standing in it.
+                holder.localPosition = CellToLocal(cell);
+                var pile = new GameObject("Pile").transform;
+                pile.SetParent(holder, false);
+                PlaceModel(entry, pile);
+                innerPiles.Add(pile);
+                return true;
+            }
             if (!framed)
             {
                 holder.localPosition = CellToLocal(cell);
@@ -1475,9 +1510,19 @@ namespace ShiftHappens.Puzzles
         // of mind half way (an undo) simply turns the swing round.
         private void SwingDoors()
         {
-            if (innerDoorHinges.Count == 0 && exitDoorHinge == null) return;
+            if (innerDoorHinges.Count == 0 && innerPiles.Count == 0 && exitDoorHinge == null) return;
             float speed = Mathf.Abs(innerDoorOpenAngle) / Mathf.Max(0.01f, innerDoorSwingSeconds);
             innerDoorAngle = Mathf.MoveTowards(innerDoorAngle, innerDoorTarget, speed * Time.deltaTime);
+            // A pile follows the same open/shut progress as a door would: it
+            // shrinks into the floor as the door "opens" and grows back on undo.
+            float open = Mathf.Approximately(innerDoorOpenAngle, 0f) ? 0f : Mathf.Clamp01(innerDoorAngle / innerDoorOpenAngle);
+            float size = 1f - Mathf.SmoothStep(0f, 1f, open);
+            foreach (var pile in innerPiles)
+            {
+                if (pile == null) continue;
+                pile.localScale = Vector3.one * size;
+                if (pile.gameObject.activeSelf != size > 0.001f) pile.gameObject.SetActive(size > 0.001f);
+            }
             foreach (var hinge in innerDoorHinges)
                 if (hinge != null) hinge.localRotation = Quaternion.Euler(0f, innerDoorAngle * SwingSide(hinge), 0f);
             if (exitDoorHinge != null)
@@ -1542,8 +1587,37 @@ namespace ShiftHappens.Puzzles
                 stand.loose[p] = loose.gameObject;
             }
 
+            RecolourStandSymbol(holder.transform);
             standViews[frameIndex] = stand;
             return true;
+        }
+
+        // The stand models draw their symbol with the carpet's material, red on
+        // red. Every stand shares one recoloured copy of it; the paintings
+        // standing on the ledge use other materials and keep theirs.
+        private Material standSymbol;
+
+        private void RecolourStandSymbol(Transform stand)
+        {
+            if (string.IsNullOrEmpty(standSymbolMaterial)) return;
+            foreach (var r in stand.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    if (mats[k] == null || !mats[k].name.StartsWith(standSymbolMaterial, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (standSymbol == null)
+                    {
+                        standSymbol = new Material(mats[k]) { name = "Stand symbol" };
+                        if (standSymbol.HasProperty("_BaseColor")) standSymbol.SetColor("_BaseColor", standSymbolColor);
+                        else standSymbol.color = standSymbolColor;
+                    }
+                    mats[k] = standSymbol;
+                    changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
         }
 
         // ------------------------------------------------------------ mat spotlights
@@ -2950,6 +3024,8 @@ namespace ShiftHappens.Puzzles
             previewing = null;
             exitReported = null;
             innerDoorHinges.Clear();
+            innerPiles.Clear();
+            if (standSymbol != null) { Destroy(standSymbol); standSymbol = null; }
             foreach (var door in fadingDoors) door.Release();
             fadingDoors.Clear();
             exitDoorHinge = null;

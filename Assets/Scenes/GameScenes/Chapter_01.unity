@@ -2169,7 +2169,7 @@ MonoBehaviour:
   chapter: {fileID: 614908202}
   puzzle: {fileID: 1126035046}
   view: {fileID: 1126035047}
-  walkInByHand: 1
+  walkInByHand: 0
   startCellReach: 0.35
   walkInArea: []
   walkInHalfWidth: 0.45
@@ -2290,7 +2290,7 @@ MonoBehaviour:
   linePulseSeconds: 1.4
   sheetMeshName: sentoni
   avatarTurnKey: felicity
-  turnSeconds: 0.28
+  turnSeconds: 0
   turnClipFrom: 60
   turnClipRotatesBody: 1
   walkerTurnSpeed: 260
@@ -2303,8 +2303,7 @@ MonoBehaviour:
   memoryFlashColor: {r: 1, g: 0.78, b: 0.92, a: 1}
   pickupRise: 0.8
   moveSeconds: 0.18
-  avatarSpeed: 6.51
-  runSpeedFactor: 1.25
+  avatarSpeed: 3.5
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0

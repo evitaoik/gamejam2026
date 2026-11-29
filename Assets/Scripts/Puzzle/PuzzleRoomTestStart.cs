@@ -297,6 +297,36 @@ public static class PuzzleRoomTestStart
                                     .Select(t => $"{t.name} active {t.gameObject.activeInHierarchy} parent {t.parent.name} at {t.position:F2} forward {t.forward:F2}")));
                             break;
                         case "clearance": Clearance(); break;
+                        case "kids": // kids NAME: every renderer under the object NAME, where it is on the grid and on screen
+                        {
+                            var tops = view.GetComponentsInChildren<Transform>(true).Where(t => t.name == raw.Trim().Substring(5)).ToList();
+                            var top = tops.FirstOrDefault();
+                            File.WriteAllText($"{RemoteDir}/kids.txt", top == null ? "none" : $"found {tops.Count}, first activeSelf {top.gameObject.activeSelf} inHierarchy {top.gameObject.activeInHierarchy} parent {top.parent.name} parent active {top.parent.gameObject.activeInHierarchy}\n" + string.Join("\n",
+                                top.GetComponentsInChildren<Renderer>(true).Select(x =>
+                                {
+                                    Vector3 vp = Camera.main.WorldToViewportPoint(x.bounds.center);
+                                    return $"{x.name} self {x.gameObject.activeSelf} enabled {x.enabled} grid {view.WorldToGrid(x.bounds.center):F2} y {x.bounds.center.y:F2} size {x.bounds.size:F2} on {x.enabled && x.gameObject.activeInHierarchy} screen {vp.x:F3},{1f - vp.y:F3} mat {x.sharedMaterial?.name} q {x.sharedMaterial?.renderQueue}";
+                                })));
+                            break;
+                        }
+                        case "cells": // where every cell's middle is on screen, 0..1 from the top left
+                        {
+                            var sb = new System.Text.StringBuilder();
+                            for (int r = 0; r < LevelData.Rows; r++)
+                                for (int c = 0; c < LevelData.Cols; c++)
+                                {
+                                    Vector3 vp = Camera.main.WorldToViewportPoint(view.GridToWorld(r, c));
+                                    sb.AppendLine($"{r} {c} {vp.x.ToString(System.Globalization.CultureInfo.InvariantCulture)} {(1f - vp.y).ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+                                }
+                            File.WriteAllText($"{RemoteDir}/cells.txt", sb.ToString());
+                            break;
+                        }
+                        case "tree": // tree PREFIX: every renderer under objects whose name starts with PREFIX, with its material
+                            File.WriteAllText($"{RemoteDir}/tree.txt", string.Join("\n",
+                                view.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith(w[1]))
+                                    .SelectMany(t => t.GetComponentsInChildren<Renderer>(true))
+                                    .Select(x => $"{x.transform.parent?.parent?.name}/{x.transform.parent?.name}/{x.name} active {x.gameObject.activeInHierarchy} mat {string.Join(",", x.sharedMaterials.Select(m => m == null ? "-" : m.name + ":" + m.shader.name + (m.HasProperty("_BaseColor") ? " " + m.GetColor("_BaseColor") : "")))} size {x.bounds.size:F2}")));
+                            break;
                         case "place": // place R C YAW: shows her on a cell, facing YAW degrees, without playing a step
                         {
                             var st = puzzle.Session.Current.Clone();
@@ -395,7 +425,15 @@ public static class PuzzleRoomTestStart
         private IEnumerator Solve(string name)
         {
             var solved = PuzzleSolver.Solve(new PuzzleEngine(puzzle.Level));
-            yield return Tap(Key.R);
+            // A restart is dropped while a step still animates (a walk-in key
+            // held a little too long): keep pressing R until the room is back
+            // at its start.
+            string start = puzzle.Session.engine.Initial().Signature();
+            for (int attempt = 0; attempt < 10 && puzzle.Session.Current.Signature() != start; attempt++)
+            {
+                yield return new WaitForSeconds(0.3f);
+                yield return Tap(Key.R);
+            }
             yield return new WaitForSeconds(0.4f);
             int previews = 0, slides = 0, sheetsOff = 0;
             foreach (char c in solved.solution)

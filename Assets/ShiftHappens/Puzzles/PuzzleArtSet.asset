@@ -697,6 +697,18 @@ MonoBehaviour:
     leanRight: {fileID: -6345241042640424177, guid: ee615975baad7424aa895509d0f05dc2, type: 3}
     done: {fileID: -2420282054849679639, guid: ee615975baad7424aa895509d0f05dc2, type: 3}
     walk: {fileID: 0}
+  - key: boxes_pile
+    model: {fileID: 919132149155446097, guid: 5e34cb3798791154d99ab7e9b917c296, type: 3}
+    footprint: 1
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 0
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}
   - key: cat_basket
     model: {fileID: 919132149155446097, guid: d2b4550e8c720e547966c0424856d67a, type: 3}
     footprint: 0.72
