@@ -1289,6 +1289,7 @@ MonoBehaviour:
   followerJoinSound: {fileID: 0}
   followerHomeSound: {fileID: 0}
   followerSoundVolume: 0.8
+  hintCards: {fileID: 0}
 --- !u!114 &852777655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1321,6 +1322,7 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: 0cc9fc5385807694383ab8d202c20b96, type: 2}
   levelIndex: 5
   view: {fileID: 852777657}
+  autoHintSeconds: 25
 --- !u!114 &852777657
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1341,12 +1343,18 @@ MonoBehaviour:
   exitOpenColor: {r: 0.25, g: 0.72, b: 0.36, a: 1}
   exitBreathSpeed: 0.5
   hideObstaclesOnModelFurniture: 1
-  modelFurnitureCells: 0d0000000e0000000f000000110000001200000013000000140000001500000016000000190000002200000025000000310000003200000034000000350000003600000037000000390000003a0000003d0000004100000046000000
+  modelFurnitureCells: 0d0000000e0000000f0000001100000012000000130000001400000015000000160000001900000025000000310000003200000034000000350000003600000037000000390000003a0000003d0000004100000046000000
   windowSpotLight: 0
   windowLightSource: {x: 0, y: 2.2, z: 3}
   windowLightColor: {r: 1, g: 0.9, b: 0.68, a: 1}
   windowLightIntensity: 25
   windowLightSpread: 6
+  windowSunbeam: 1
+  sunbeamHaze: 0.22
+  sunbeamGlow: 1
+  switchIdleGlow: 1
+  hintColor: {r: 1, g: 0.97, b: 0.85, a: 1}
+  hintSeconds: 3.5
   memoryHover: 0.25
   memoryBob: 0.06
   memoryBobSpeed: 0.8
@@ -1357,13 +1365,17 @@ MonoBehaviour:
   memoryGlowRange: 0.6
   doorGuard: 
   doorGuardDistance: 0.8
+  doorGuardSideways: 0
   doorGuardStepAside: 0.9
   doorGuardStepSeconds: 0.6
   innerDoor: 
   innerDoorOpenAngle: 100
   innerDoorSwingSeconds: 0.7
+  innerDoorIsPile: 0
   doorCasing: 1
-  exitDoor: 
+  innerDoorPassAlpha: 0.3
+  innerDoorFadeSeconds: 0.15
+  exitDoor: door_l5
   exitDoorDistance: 0.5
   exitDoorOpenAngle: -100
   hideRoomObjects: []
@@ -1374,6 +1386,8 @@ MonoBehaviour:
   matSpotHeight: 2.2
   matSpotAngle: 32
   matSpotBlinkSpeed: 1.2
+  standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
+  standSymbolMaterial: red carpet
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -1409,6 +1423,7 @@ MonoBehaviour:
   pickupRise: 0.8
   moveSeconds: 0.18
   avatarSpeed: 3.5
+  runSpeedFactor: 1.6
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0

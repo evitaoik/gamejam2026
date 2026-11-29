@@ -188,6 +188,7 @@ MonoBehaviour:
   followerJoinSound: {fileID: 0}
   followerHomeSound: {fileID: 0}
   followerSoundVolume: 0.8
+  hintCards: {fileID: 0}
 --- !u!114 &85792227
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,6 +221,7 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: 0cc9fc5385807694383ab8d202c20b96, type: 2}
   levelIndex: 2
   view: {fileID: 85792229}
+  autoHintSeconds: 25
 --- !u!114 &85792229
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,6 +248,12 @@ MonoBehaviour:
   windowLightColor: {r: 1, g: 0.9, b: 0.68, a: 1}
   windowLightIntensity: 25
   windowLightSpread: 6
+  windowSunbeam: 1
+  sunbeamHaze: 0.22
+  sunbeamGlow: 1
+  switchIdleGlow: 1
+  hintColor: {r: 1, g: 0.97, b: 0.85, a: 1}
+  hintSeconds: 3.5
   memoryHover: 0.25
   memoryBob: 0.06
   memoryBobSpeed: 0.8
@@ -262,7 +270,10 @@ MonoBehaviour:
   innerDoor: 
   innerDoorOpenAngle: 100
   innerDoorSwingSeconds: 0.7
+  innerDoorIsPile: 0
   doorCasing: 1
+  innerDoorPassAlpha: 0.3
+  innerDoorFadeSeconds: 0.15
   exitDoor: door_l2
   exitDoorDistance: 0.62
   exitDoorOpenAngle: -100
@@ -274,6 +285,8 @@ MonoBehaviour:
   matSpotHeight: 2.2
   matSpotAngle: 32
   matSpotBlinkSpeed: 1.2
+  standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
+  standSymbolMaterial: red carpet
   cellProps: []
   paintOverModelMaterial: green
   paintOverWith: floor1.1
@@ -309,6 +322,7 @@ MonoBehaviour:
   pickupRise: 0.8
   moveSeconds: 0.18
   avatarSpeed: 3.5
+  runSpeedFactor: 1.6
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0

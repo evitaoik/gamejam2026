@@ -373,6 +373,54 @@ MonoBehaviour:
     leanRight: {fileID: 0}
     done: {fileID: 0}
     walk: {fileID: 0}
+  - key: door_l0
+    model: {fileID: 919132149155446097, guid: ff1bd6b815d2a3c47a099d95917411db, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}
+  - key: door_l1
+    model: {fileID: 919132149155446097, guid: a3613b2cd4f6ec4438fed4af3ff22734, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}
+  - key: door_l5
+    model: {fileID: 919132149155446097, guid: 6c2307879e906e942b984a8802019cb4, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}
+  - key: door_l6
+    model: {fileID: 919132149155446097, guid: ca422eac082ae5145b92604d616b2320, type: 3}
+    footprint: 0.8
+    maxHeight: 0
+    yaw: 0
+    keepImportedSize: 1
+    floatLikeMemory: 0
+    idle: {fileID: 0}
+    leanLeft: {fileID: 0}
+    leanRight: {fileID: 0}
+    done: {fileID: 0}
+    walk: {fileID: 0}
   - key: switch_off
     model: {fileID: 919132149155446097, guid: 3e3a8519138947069c0679e0eaf3964a, type: 3}
     footprint: 0.8

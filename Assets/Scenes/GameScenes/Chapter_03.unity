@@ -3069,6 +3069,7 @@ MonoBehaviour:
   followerJoinSound: {fileID: 0}
   followerHomeSound: {fileID: 0}
   followerSoundVolume: 0.8
+  hintCards: {fileID: 0}
 --- !u!114 &1292119506
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3101,6 +3102,7 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: 0cc9fc5385807694383ab8d202c20b96, type: 2}
   levelIndex: 3
   view: {fileID: 1292119508}
+  autoHintSeconds: 25
 --- !u!114 &1292119508
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3121,12 +3123,18 @@ MonoBehaviour:
   exitOpenColor: {r: 0.25, g: 0.72, b: 0.36, a: 1}
   exitBreathSpeed: 0.5
   hideObstaclesOnModelFurniture: 1
-  modelFurnitureCells: 01000000050000000b000000110000001600000017000000190000001a0000001b0000001d0000001e0000001f000000200000002200000023000000260000002a0000003d0000003e000000
+  modelFurnitureCells: 0100000005000000090000000b000000110000001600000017000000190000001a0000001b0000001d0000001e0000001f000000200000002200000023000000260000002a0000003d0000003e000000
   windowSpotLight: 0
   windowLightSource: {x: 0, y: 2.2, z: 3}
   windowLightColor: {r: 1, g: 0.9, b: 0.68, a: 1}
   windowLightIntensity: 25
   windowLightSpread: 6
+  windowSunbeam: 1
+  sunbeamHaze: 0.22
+  sunbeamGlow: 1
+  switchIdleGlow: 1
+  hintColor: {r: 1, g: 0.97, b: 0.85, a: 1}
+  hintSeconds: 3.5
   memoryHover: 0.25
   memoryBob: 0.06
   memoryBobSpeed: 0.8
@@ -3137,6 +3145,7 @@ MonoBehaviour:
   memoryGlowRange: 0.6
   doorGuard: 
   doorGuardDistance: 0.8
+  doorGuardSideways: 0
   doorGuardStepAside: 0.9
   doorGuardStepSeconds: 0.6
   innerDoor: boxes_pile
@@ -3144,7 +3153,9 @@ MonoBehaviour:
   innerDoorSwingSeconds: 0.7
   innerDoorIsPile: 1
   doorCasing: 1
-  exitDoor: 
+  innerDoorPassAlpha: 0.3
+  innerDoorFadeSeconds: 0.15
+  exitDoor: door_l3
   exitDoorDistance: 0.5
   exitDoorOpenAngle: -100
   hideRoomObjects: []
@@ -3155,6 +3166,8 @@ MonoBehaviour:
   matSpotHeight: 2.2
   matSpotAngle: 32
   matSpotBlinkSpeed: 1.2
+  standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
+  standSymbolMaterial: red carpet
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -3190,6 +3203,7 @@ MonoBehaviour:
   pickupRise: 0.8
   moveSeconds: 0.18
   avatarSpeed: 3.5
+  runSpeedFactor: 1.6
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0
