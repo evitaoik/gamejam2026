@@ -1,4 +1,4 @@
-# I Dreamt of Ladders
+# One Step at a Time
 
 ▶ **Play it in your browser:** [evita-oikon.itch.io/gamejam](https://evita-oikon.itch.io/gamejam)
 
