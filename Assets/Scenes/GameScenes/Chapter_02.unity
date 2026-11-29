@@ -307,7 +307,7 @@ MonoBehaviour:
   memoryFlashColor: {r: 1, g: 0.78, b: 0.92, a: 1}
   pickupRise: 0.8
   moveSeconds: 0.18
-  avatarSpeed: 2
+  avatarSpeed: 3.5
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0
