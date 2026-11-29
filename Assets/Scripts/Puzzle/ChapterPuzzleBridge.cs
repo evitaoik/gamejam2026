@@ -868,11 +868,11 @@ public class ChapterPuzzleBridge : MonoBehaviour
                 break;
 
             case PuzzleEventType.EventShift:
-
-
+                break;
             case PuzzleEventType.Responder:
-
+                break;
             case PuzzleEventType.Workers:
+                break;
 
 
             // Collecting memories or items
