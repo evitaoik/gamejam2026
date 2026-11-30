@@ -16,7 +16,7 @@
 // wait, undo, restart, hint) still needs one press per action.
 //
 // Keys:  arrows/WASD move · Space/Enter/E switch · Q wait · Z/Backspace undo ·
-//        R restart · H hint · F8 play the stored solution (Editor only)
+//        R restart · H hint · F8 play the stored solution
 // Works with both the new Input System package and the old Input Manager.
 // -----------------------------------------------------------------------------
 using System;
@@ -164,9 +164,7 @@ namespace ShiftHappens.Puzzles
             if (Pressed(Cmd.Undo) || Pressed(Cmd.Restart)) NoteActivity();
             if (Pressed(Cmd.Undo)) { if (Session.Undo()) { finished = false; View.ShowInstant(Session.Current); Undone?.Invoke(); } return; }
             if (Pressed(Cmd.Restart)) { Session.Restart(); finished = false; View.ShowInstant(Session.Current); Restarted?.Invoke(); return; }
-#if UNITY_EDITOR
-            if (Pressed(Cmd.PlaySolution)) { StartCoroutine(PlaySolution()); return; }
-#endif
+            if (Pressed(Cmd.PlaySolution)) { NoteActivity(); StartCoroutine(PlaySolution()); return; }
             if (finished) return;
             if (Pressed(Cmd.Hint)) { View.ShowHint(Session.Hint()); return; }
 
@@ -233,11 +231,10 @@ namespace ShiftHappens.Puzzles
             Solved?.Invoke(Level.id, memory);
         }
 
-#if UNITY_EDITOR
-        // For whoever tests what comes after a puzzle and does not want to
-        // solve it by hand every time. Starts the room over and plays the
-        // solution from solutions.json, one move after the other, exactly as
-        // if the keys had been pressed. Not compiled into the game.
+        // F8, for a player who is stuck (the hallway text offers it) and for
+        // testing what comes after a puzzle. Starts the room over and plays
+        // the solution from solutions.json, one move after the other, exactly
+        // as if the keys had been pressed.
         private IEnumerator PlaySolution()
         {
             string solution = Session.Solution;
@@ -267,7 +264,6 @@ namespace ShiftHappens.Puzzles
             busy = false;
             if (Session.IsSolved) AnnounceSolved();
         }
-#endif
 
         // ------------------------------------------------------------- input
 
