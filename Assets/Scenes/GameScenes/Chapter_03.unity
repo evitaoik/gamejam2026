@@ -4418,6 +4418,7 @@ MonoBehaviour:
   followerJoinSound: {fileID: 0}
   followerHomeSound: {fileID: 0}
   followerSoundVolume: 0.8
+  walkClipSpeed: 1.4
 --- !u!114 &1292119506
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4483,6 +4484,8 @@ MonoBehaviour:
   switchIdleGlow: 1
   hintColor: {r: 1, g: 0.97, b: 0.85, a: 1}
   hintSeconds: 3.5
+  spotGhosts: 1
+  spotGhostColor: {r: 0.86, g: 0.95, b: 1, a: 0.7}
   memoryHover: 0.25
   memoryBob: 0.06
   memoryBobSpeed: 0.8
@@ -4517,6 +4520,7 @@ MonoBehaviour:
   matSpotBlinkSpeed: 1.2
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
+  standSymbolScale: 2
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -4556,6 +4560,7 @@ MonoBehaviour:
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0
+  switchStandMargin: 0.08
   walkInSeconds: 0.6
 --- !u!1 &1314891329
 GameObject:
@@ -4911,7 +4916,7 @@ Transform:
   m_GameObject: {fileID: 1535007536}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 16.890015, y: 15.789997, z: 9.270004}
+  m_LocalPosition: {x: 16.890015, y: 15.8, z: 9.270004}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

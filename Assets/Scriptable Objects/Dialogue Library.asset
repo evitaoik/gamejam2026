@@ -47,6 +47,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: 07ec33a7f23a1fd41b0d6e1679387528, type: 3}
     - {fileID: 8300000, guid: 84c66a7e1cdf1b4459c50bd6800fb92c, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     volume: 1
   - id: 5
     clip:
