@@ -36,22 +36,6 @@ A small game about climbing through life without giving up on a dream. Dodge fal
 
 ## How to play
 
-**On the ladders**
-
-| Action | Key |
-|---|---|
-| Climb up | W |
-| Switch ladder | A / D |
-
-Avoid the obstacles. You have three lives in each section to reach the top.
-
-**In the corridors**
-
-| Action | Key |
-|---|---|
-| Move | W A S D |
-| Sprint | Shift |
-
 **In the puzzle rooms**
 
 | Action | Key |
@@ -62,6 +46,22 @@ Avoid the obstacles. You have three lives in each section to reach the top.
 
 Reach the exit to solve the puzzle. Each puzzle has an optional memory you can collect.
 Stuck? Press F8 to auto-solve it and keep going with the story.
+
+**In the corridors**
+
+| Action | Key |
+|---|---|
+| Move | W A S D |
+| Sprint | Shift |
+
+**On the ladders**
+
+| Action | Key |
+|---|---|
+| Climb up | W |
+| Switch ladder | A / D |
+
+Avoid the obstacles. You have three lives in each section to reach the top.
 
 **Anytime**
 
