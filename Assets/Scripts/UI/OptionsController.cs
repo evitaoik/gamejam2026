@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class OptionsController : MonoBehaviour
 {
-    private const string SoundVolumeKey = "SoundVolume";
+    private const string MasterVolumeKey = "MasterVolume";
     private const string MusicVolumeKey = "MusicVolume";
     private const string SFXVolumeKey = "SFXVolume";
     private const string AmbienceVolumeKey = "AmbienceVolume";
@@ -28,7 +28,7 @@ public class OptionsController : MonoBehaviour
     private void LoadSettings()
     {
         float savedSound =
-            PlayerPrefs.GetFloat(SoundVolumeKey, 1f);
+            PlayerPrefs.GetFloat(MasterVolumeKey, 1f);
 
         float savedMusic =
             PlayerPrefs.GetFloat(MusicVolumeKey, 1f);

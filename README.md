@@ -2,6 +2,8 @@
 
 ▶ **Play it in your browser:** [evita-oikon.itch.io/gamejam](https://evita-oikon.itch.io/gamejam)
 
+![One Step at a Time](docs/cover.jpg)
+
 <!-- Add 1–3 screenshots or a GIF here, e.g. ![Screenshot](docs/screenshot_01.png) -->
 
 ---
