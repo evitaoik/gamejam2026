@@ -5,6 +5,7 @@ public enum SFXID
     HesitantAttack,
     HesitantAttackSuccess,
     LineMovement,
+    NotMoving,
     CollectMemory,
     CollectItem,
     PlaceItem,
@@ -12,6 +13,7 @@ public enum SFXID
     PutUpPainting,
     ItemLightChange,
     OpenDoor,
+    CloseDoor,
     FemaleGrunt,
     MaleGrunt,
     BucketRemoval,
@@ -21,5 +23,6 @@ public enum SFXID
     UI_Click_Play,
     UI_Click_Back,
     UI_Hover,
-    UI_Click_Resume
+    UI_Click_Resume,
+    SwitchPress
 }

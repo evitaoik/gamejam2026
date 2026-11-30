@@ -47,7 +47,8 @@ public class AudioManager : MonoBehaviour
     private List<AudioClip> recentClimbingClips = new List<AudioClip>();
     private List<AudioClip> recentLineMovingClips = new List<AudioClip>();
     private List<AudioClip> recentVoiceHitClips = new List<AudioClip>();
-
+    private List<AudioClip> recentVoiceWrongButtonClips = new List<AudioClip>();
+    
 
     [Header("Pause Audio Settings")]
     [SerializeField, Range(0f, 1f)]
@@ -548,10 +549,10 @@ public void PlayClimbing()
         {
             entry.currentIndex = 0;
         }
-    }
+}
 
 
-    public void PlayVoiceGettingHit()
+      public void PlayVoiceGettingHit()
     {
         AudioClip clip = GetRandomClip(
             dialogueLibrary.VoiceGettingHit,
@@ -562,6 +563,18 @@ public void PlayClimbing()
 
         dialogueSource.PlayOneShot(clip, 1f);
 
+    }
+
+    public void VoiceWrongButton()
+    {
+        AudioClip clip = GetRandomClip(
+            dialogueLibrary.VoiceWrongButton,
+            recentVoiceWrongButtonClips
+        );
+
+        if (clip == null) return;
+
+        dialogueSource.PlayOneShot(clip, 1f);
     }
 
 
@@ -653,7 +666,6 @@ public void PlayClimbing()
 
         isMusicPaused = true;
 
-        // Pause dialogue immediately
         if (dialogueSource != null && dialogueSource.isPlaying)
         {
             dialogueWasPlaying = true;
@@ -664,18 +676,15 @@ public void PlayClimbing()
             dialogueWasPlaying = false;
         }
 
-        // Save current music volumes
         savedMainMusicVolume = musicSource.volume;
         savedSecondaryMusicVolume = secondaryMusicSource.volume;
         savedThirdMusicVolume = thirdMusicSource.volume;
 
-        // Start music fade
         if (pauseAudioCoroutine != null)
             StopCoroutine(pauseAudioCoroutine);
 
         pauseAudioCoroutine = StartCoroutine(FadePausedMusic(0.25f));
 
-        // Activate your low-pass filter here
     }
 
 
@@ -702,8 +711,6 @@ public void PlayClimbing()
         RestoreMusicVolume()
     );
 
-    // Deactivate low-pass filter 
-    // audioMixer.SetPauseFilter(false);
 }
 
 

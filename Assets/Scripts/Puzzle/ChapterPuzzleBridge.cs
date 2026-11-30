@@ -435,11 +435,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         solved = true;
         puzzle.InputEnabled = false;
 
-        // Rooms whose exit opened during the puzzle have already played the
-        // door there; a room that was open from the start plays it now.
-        if (!doorSoundPlayed) PlayDoorSound();
-
-        
+        AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
 
         PuzzleSolved?.Invoke(levelId, memoryFound);
 
@@ -450,7 +446,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     }
 
     // The audio team wanted the line a moment after the door, not on top of it.
-    
+
     // One place for the door sound, so it can never play twice for one opening.
     private void PlayDoorSound()
     {
@@ -486,6 +482,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
             {
                 CloseRoom(exit.Value, outward, cells);
                 view.ShutExitDoor();
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySFX(SFXID.CloseDoor);
             }
         }
 
@@ -689,6 +687,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         foreach (int covered in before.covered)
         {
             if (after.covered.Contains(covered)) continue;
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(SFXID.ItemLightChange);
             ObjectUncovered?.Invoke(level.objects[covered].id);
             Log($"ObjectUncovered {level.objects[covered].id}");
         }
@@ -767,6 +767,10 @@ public class ChapterPuzzleBridge : MonoBehaviour
         foreach (SwitchDef puzzleSwitch in puzzle.Level.switches)
         {
             if (puzzleSwitch.cell != here) continue;
+            if (AudioManager.Instance != null)
+                //AudioManager.Instance.VoiceWrongButton();
+                AudioManager.Instance.PlaySFX(SFXID.SwitchPress);
+                AudioManager.Instance.PlaySFX(SFXID.NotMoving);
             SwitchBlocked?.Invoke();
             Log("SwitchBlocked");
             return;
@@ -782,7 +786,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (open && !wasOpen && playing)
         {
             RaiseExitOpened();
-            PlayDoorSound(); // the moment the door is seen to open
+            AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
+            AudioManager.Instance.PlaySFX(SFXID.CloseDoor);
         }
         // An undo shut it again: the next opening is heard again.
         if (!open) doorSoundPlayed = false;
@@ -866,6 +871,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         {
             // Line movement
             case PuzzleEventType.Shift:
+                AudioManager.Instance.PlaySFX(SFXID.SwitchPress);
                 AudioManager.Instance.PlayLineMoving();
                 break;
             case PuzzleEventType.Pickup:

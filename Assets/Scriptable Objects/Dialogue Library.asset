@@ -18,6 +18,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 12b42cf2a6850e048ad494a13983ac24, type: 3}
   - {fileID: 8300000, guid: a5b1150f716765643892604c682f0da3, type: 3}
   - {fileID: 8300000, guid: e91bec76929cee9418f9500db951ec93, type: 3}
+  VoiceWrongButton:
+  - {fileID: 8300000, guid: d077c6d10a2380840a5178d2251d817f, type: 3}
+  - {fileID: 8300000, guid: 1bd68f542a1cdb245809f2bcc0fc6613, type: 3}
   dialogues:
   - id: 3
     clip:
