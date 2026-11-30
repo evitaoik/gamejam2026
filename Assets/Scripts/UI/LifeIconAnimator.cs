@@ -55,17 +55,14 @@ public class LifeIconAnimator : MonoBehaviour
             yield break;
         }
 
-        float frameDuration =
-            1f / Mathf.Max(1f, loopFramesPerSecond);
+        float frameDuration = 1f / Mathf.Max(1f, loopFramesPerSecond);
 
         int frameIndex = 0;
 
         while (true)
         {
             lifeImage.sprite = loopSprites[frameIndex];
-
             frameIndex = (frameIndex + 1) % loopSprites.Length;
-
             yield return new WaitForSeconds(frameDuration);
         }
     }
@@ -74,12 +71,10 @@ public class LifeIconAnimator : MonoBehaviour
     {
         if (lifeImage == null || hitSprites == null || hitSprites.Length == 0)
         {
-            HideImmediately();
             yield break;
         }
 
-        float frameDuration =
-            1f / Mathf.Max(1f, hitFramesPerSecond);
+        float frameDuration = 1f / Mathf.Max(1f, hitFramesPerSecond);
 
         for (int i = 0; i < hitSprites.Length; i++)
         {
@@ -87,8 +82,8 @@ public class LifeIconAnimator : MonoBehaviour
             yield return new WaitForSeconds(frameDuration);
         }
 
+        lifeImage.sprite = hitSprites[hitSprites.Length - 1]; // Κρατάμε το τελευταίο frame του hit animation.
         animationCoroutine = null;
-        gameObject.SetActive(false);
     }
 
     private void StopCurrentAnimation()
@@ -100,6 +95,18 @@ public class LifeIconAnimator : MonoBehaviour
 
         StopCoroutine(animationCoroutine); 
         animationCoroutine = null;
+    }
+    
+    public void ShowLastHitFrame()
+    {
+        StopCurrentAnimation();
+        gameObject.SetActive(true);
+        if (lifeImage == null || hitSprites == null || hitSprites.Length == 0)
+        {
+            return;
+        }
+
+        lifeImage.sprite = hitSprites[hitSprites.Length - 1];
     }
 
     private void OnDisable()
