@@ -1728,7 +1728,7 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: 0cc9fc5385807694383ab8d202c20b96, type: 2}
   levelIndex: 5
   view: {fileID: 852777657}
-  autoHintSeconds: 25
+  autoHintSeconds: 0
 --- !u!114 &852777657
 MonoBehaviour:
   m_ObjectHideFlags: 0
