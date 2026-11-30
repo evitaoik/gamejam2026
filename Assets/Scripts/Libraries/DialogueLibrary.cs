@@ -19,6 +19,8 @@ public class DialogueLibrary : ScriptableObject
 
     public List<AudioClip> VoiceGettingHit = new List<AudioClip>();
     public List<AudioClip> VoiceWrongButton = new List<AudioClip>();
+    public List<AudioClip> VoiceJumping = new List<AudioClip>();
+
     [SerializeField] private DialogueEntry[] dialogues;
 
     public DialogueEntry GetDialogue(DialogueID id)

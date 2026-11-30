@@ -330,8 +330,15 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.0023763785
+      - time: 0.010905162
         functionName: JumpSound
+        data: 
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.14800897
+        functionName: VoiceJumpingSound
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
@@ -375,6 +382,13 @@ ModelImporter:
       events:
       - time: 0
         functionName: JumpSound
+        data: 
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      - time: 0.108938545
+        functionName: VoiceJumpingSound
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
