@@ -559,7 +559,6 @@ MonoBehaviour:
   followerJoinSound: {fileID: 8300000, guid: b021744091c0590449cb1307fdd765ab, type: 3}
   followerHomeSound: {fileID: 8300000, guid: d8b49bd29fe809b4398cfb3c02bf08ba, type: 3}
   followerSoundVolume: 0.8
-  hintCards: {fileID: 0}
 --- !u!114 &667984652
 MonoBehaviour:
   m_ObjectHideFlags: 0

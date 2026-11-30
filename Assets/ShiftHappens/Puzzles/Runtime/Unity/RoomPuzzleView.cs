@@ -113,6 +113,10 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private Color hintColor = new Color(1f, 0.97f, 0.85f);
         [Tooltip("Seconds the hint glow stays.")]
         [SerializeField] private float hintSeconds = 3.5f;
+        [Tooltip("A faint see-through copy of the object a goal spot waits for stands on that spot, " +
+                 "so the player can tell which thing goes where. It goes when the thing arrives.")]
+        [SerializeField] private bool spotGhosts = true;
+        [SerializeField] private Color spotGhostColor = new Color(0.86f, 0.95f, 1f, 0.7f);
 
         [Header("Memories")]
         [Tooltip("Height at which a memory floats above the floor, in cells.")]
@@ -210,6 +214,8 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private Color standSymbolColor = new Color(0.98f, 0.86f, 0.55f);
         [Tooltip("Materials of a stand model whose name starts with this are the symbol. Empty: leave the stands alone.")]
         [SerializeField] private string standSymbolMaterial = "red carpet";
+        [Tooltip("How many times bigger the stand's floor symbol is drawn than the model has it. 1: as modelled.")]
+        [SerializeField] private float standSymbolScale = 2f;
 
         [Header("Props")]
         [Tooltip("Models put on cells for looks only, such as blocked cells the room model left " +
@@ -331,6 +337,8 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private bool keepAvatarHeight = true;
         [Tooltip("Added to her height either way, in world units.")]
         [SerializeField] private float avatarLift = 0f;
+        [Tooltip("On a switch she stands on its tile: raised by the tile's height plus this, in world units.")]
+        [SerializeField] private float switchStandMargin = 0.08f;
         [Tooltip("Seconds she takes to walk from wherever she is onto the start cell. " +
                  "Only used when Avatar Speed is 0.")]
         [SerializeField] private float walkInSeconds = 0.6f;
@@ -440,6 +448,9 @@ namespace ShiftHappens.Puzzles
         private float exitDoorOut;                      // how far out from the exit cell the exit door really stands, in cells
         private readonly Dictionary<int, GameObject> coveredBodies = new Dictionary<int, GameObject>(); // hidden while the artists' draped model stands in
         private readonly List<MatSpot> matSpots = new List<MatSpot>();
+        private sealed class SpotGhost { public Cell cell; public string kind; public GameObject ghost; }
+        private readonly List<SpotGhost> ghosts = new List<SpotGhost>();
+        private Material ghostMaterial;     // shared by every ghost; its alpha breathes
         private readonly Dictionary<int, StandView> standViews = new Dictionary<int, StandView>(); // by frame object index
 
         // A painting stand as the artists made it: the bare stand, the same
@@ -641,7 +652,21 @@ namespace ShiftHappens.Puzzles
             }
 
             switchViews[cell] = view;
+            MeasureSwitchTop(cell, holder);
             return true;
+        }
+
+        // How far the switch's tile stands above the floor, so she can stand on
+        // top of it instead of with her feet sunk inside it.
+        private readonly Dictionary<Cell, float> switchTop = new Dictionary<Cell, float>();
+
+        private void MeasureSwitchTop(Cell cell, Transform holder)
+        {
+            float floor = transform.TransformPoint(CellToLocal(cell)).y;
+            float top = floor;
+            foreach (var r in holder.GetComponentsInChildren<Renderer>())
+                if (!r.name.StartsWith("Glow")) top = Mathf.Max(top, r.bounds.max.y);
+            switchTop[cell] = top - floor;
         }
 
         // The artists' switch: one tile with an arrow, in an "up" and a
@@ -1000,6 +1025,11 @@ namespace ShiftHappens.Puzzles
         // flares up as it starts to move and settles back while it slides.
         private void AnimateLineLight()
         {
+            if (ghostMaterial != null)
+            {
+                float b = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / 2.2f);
+                ghostMaterial.color = new Color(spotGhostColor.r, spotGhostColor.g, spotGhostColor.b, spotGhostColor.a * (0.7f + 0.3f * b));
+            }
             if (previewLook != null)
             {
                 float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / Mathf.Max(0.2f, linePulseSeconds));
@@ -1217,6 +1247,7 @@ namespace ShiftHappens.Puzzles
             guardClips?.Destroy();
             StopTurnClip();
             if (sunHaze != null) Destroy(sunHaze);
+            if (ghostMaterial != null) Destroy(ghostMaterial);
             foreach (var look in new[] { previewLook, shiftLook, sunLook, idleLook, hintLook })
             {
                 if (look == null) continue;
@@ -1569,6 +1600,13 @@ namespace ShiftHappens.Puzzles
             exitDoorTarget = 0f;
         }
 
+        // On the exit cell or one step from it.
+        private bool NearExit(PuzzleState state)
+        {
+            Cell exit = engine.ExitCell.Value;
+            return Mathf.Abs(state.player.r - exit.r) + Mathf.Abs(state.player.c - exit.c) <= 1;
+        }
+
         // Blocked terrain inside the grid; outside the grid counts as open.
         private static bool IsWall(LevelData level, Cell c) =>
             c.r >= 0 && c.r < LevelData.Rows && c.c >= 0 && c.c < LevelData.Cols && level.TerrainAt(c) == '#';
@@ -1680,11 +1718,61 @@ namespace ShiftHappens.Puzzles
                         if (standSymbol.HasProperty("_BaseColor")) standSymbol.SetColor("_BaseColor", standSymbolColor);
                         else standSymbol.color = standSymbolColor;
                     }
+                    // The modelled symbol keeps the carpet's red and so melts
+                    // into the floor; a bigger copy of it is drawn in its place.
+                    if (standSymbolScale > 1.01f && EnlargeSymbol(r, k)) continue;
                     mats[k] = standSymbol;
                     changed = true;
                 }
                 if (changed) r.sharedMaterials = mats;
             }
+        }
+
+        // Copies the triangles of one submesh (the symbol) into a mesh of its
+        // own, spread out from their middle across the symbol's flat side, and
+        // lays it a hair above the original. Needs the stand model imported
+        // with Read/Write on.
+        private bool EnlargeSymbol(Renderer r, int submesh)
+        {
+            var filter = r.GetComponent<MeshFilter>();
+            var source = filter != null ? filter.sharedMesh : null;
+            if (source == null || !source.isReadable || submesh >= source.subMeshCount) return false;
+
+            int[] tris = source.GetTriangles(submesh);
+            Vector3[] all = source.vertices;
+            var map = new Dictionary<int, int>();
+            var verts = new List<Vector3>();
+            var newTris = new int[tris.Length];
+            for (int i = 0; i < tris.Length; i++)
+            {
+                if (!map.TryGetValue(tris[i], out int n)) { n = verts.Count; map[tris[i]] = n; verts.Add(all[tris[i]]); }
+                newTris[i] = n;
+            }
+            if (verts.Count == 0) return false;
+
+            var b = new Bounds(verts[0], Vector3.zero);
+            foreach (var v in verts) b.Encapsulate(v);
+            // The thinnest side is the one the symbol lies flat across.
+            Vector3 spread = Vector3.one * standSymbolScale, lift = Vector3.zero;
+            Vector3 size = b.size;
+            int flat = size.x <= size.y && size.x <= size.z ? 0 : (size.y <= size.z ? 1 : 2);
+            spread[flat] = 1f;
+            lift[flat] = 0.004f / Mathf.Max(0.0001f, r.transform.lossyScale[flat]);
+            for (int i = 0; i < verts.Count; i++)
+                verts[i] = b.center + Vector3.Scale(verts[i] - b.center, spread) + lift;
+
+            var mesh = new Mesh { name = "Stand symbol (big)" };
+            mesh.SetVertices(verts);
+            mesh.SetTriangles(newTris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject("Stand symbol (big)");
+            go.transform.SetParent(r.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var big = go.AddComponent<MeshRenderer>();
+            big.sharedMaterial = standSymbol;
+            big.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return true;
         }
 
         // ------------------------------------------------------------ mat spotlights
@@ -1991,6 +2079,7 @@ namespace ShiftHappens.Puzzles
             Vector3 p = transform.TransformPoint(CellToLocal(cell));
             if (keepAvatarHeight) p.y = avatarFloorY;
             p.y += avatarLift;
+            if (switchTop.TryGetValue(cell, out float step)) p.y += step + switchStandMargin;
             return p;
         }
 
@@ -2164,7 +2253,18 @@ namespace ShiftHappens.Puzzles
             innerDoorTarget = engine.DoorOpen(state) ? innerDoorOpenAngle : 0f;
             foreach (var spot in matSpots)
                 spot.light.gameObject.SetActive(engine.Find(state, spot.follower) != spot.cell);
-            exitDoorTarget = !exitDoorShut && engine.ExitCell.HasValue && engine.GoalReady(state) ? exitDoorOpenAngle : 0f;
+            foreach (var g in ghosts)
+            {
+                if (g.ghost == null) continue;
+                bool filled = false;
+                for (int i = 0; i < engine.level.objects.Count && !filled; i++)
+                    filled = engine.level.objects[i].kind == g.kind && engine.Find(state, i) == g.cell;
+                g.ghost.SetActive(!filled);
+            }
+            // The exit door stays shut, so it can be seen in its frame, until
+            // the way out is free and she stands at the exit or right next to it.
+            exitDoorTarget = !exitDoorShut && engine.ExitCell.HasValue && engine.GoalReady(state)
+                             && NearExit(state) ? exitDoorOpenAngle : 0f;
             if (firstLook)
             {
                 // No swing while the room appears: the doors start the way the state says.
@@ -2726,6 +2826,31 @@ namespace ShiftHappens.Puzzles
         private static readonly Color LightColor = new Color(1.00f, 0.95f, 0.70f);
 
         // Draws everything the goal of the room needs on the floor.
+        // A copy of the first object of the spot's kind, made of the ghost
+        // material, standing on the spot. The real object's art is used, bare,
+        // so a covered easel shows as the easel it will be once uncovered.
+        private void BuildSpotGhost(LevelData level, Cell cell, string kind)
+        {
+            var source = level.objects.Find(o => o.kind == kind);
+            if (source == null) return;
+            var shader = Shader.Find("Sprites/Default");
+            if (shader == null) return;
+            ghostMaterial ??= new Material(shader) { mainTexture = Texture2D.whiteTexture, color = spotGhostColor, renderQueue = 3002 };
+
+            var ghost = CreateObject(source, out _);
+            ghost.name = $"Spot ghost {kind}";
+            ghost.transform.localPosition = CellToLocal(cell);
+            foreach (var r in ghost.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = new Material[r.sharedMaterials.Length];
+                for (int m = 0; m < mats.Length; m++) mats[m] = ghostMaterial;
+                r.sharedMaterials = mats;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            ghosts.Add(new SpotGhost { cell = cell, kind = kind, ghost = ghost });
+        }
+
         private void BuildGoalMarkers(LevelData level)
         {
             // The column of light: covered things lose their sheet in it.
@@ -2762,6 +2887,7 @@ namespace ShiftHappens.Puzzles
                 var middle = Cube($"Spot {spot.kind} middle", TerrainColor('.'));
                 middle.transform.localPosition = CellToLocal(spot.cell, 0.014f);
                 middle.transform.localScale = new Vector3(0.62f, 0.028f, 0.62f);
+                if (spotGhosts) BuildSpotGhost(level, spot.cell, spot.kind);
             }
 
             // The way out is a thin frame round its cell, like the outline of
@@ -3196,6 +3322,7 @@ namespace ShiftHappens.Puzzles
             furnitureLookup = null;
             foreach (var sw in switchViews.Values) if (sw.motion != null) StopCoroutine(sw.motion);
             switchViews.Clear();
+            switchTop.Clear();
             switchIdle.Clear();
             hintMarker = null;
             lineGlows.Clear();
@@ -3209,6 +3336,7 @@ namespace ShiftHappens.Puzzles
             fadingDoors.Clear();
             exitDoorHinge = null;
             matSpots.Clear();
+            ghosts.Clear();
             standViews.Clear();
             stairVoidTiles.Clear();
             dustTrails.Clear();
