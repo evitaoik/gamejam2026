@@ -35,11 +35,7 @@ public class LivesUI : MonoBehaviour
         playerController.ModeChanged += OnPlayerModeChanged;
         playerHealth.PlayerLivesChanged += UpdateLivesUI;
 
-        previousLives = Mathf.Clamp(
-            playerHealth.CurrentLives,
-            0,
-            lifeIcons.Length);
-
+        previousLives = Mathf.Clamp( playerHealth.CurrentLives, 0,lifeIcons.Length);
         hasInitialized = true;
 
         OnPlayerModeChanged(playerController.CurrentMode);
@@ -64,9 +60,7 @@ public class LivesUI : MonoBehaviour
     {
         if (livesContainer == null)
         {
-            Debug.LogError(
-                "LivesContainer reference is missing in LivesUI.",
-                this);
+            Debug.LogError( "LivesContainer reference is missing in LivesUI.", this);
 
             return;
         }
@@ -83,10 +77,7 @@ public class LivesUI : MonoBehaviour
 
     private void RefreshAllLifeIcons(int currentLives)
     {
-        currentLives = Mathf.Clamp(
-            currentLives,
-            0,
-            lifeIcons.Length);
+        currentLives = Mathf.Clamp(currentLives, 0, lifeIcons.Length);
 
         previousLives = currentLives;
 
@@ -103,7 +94,7 @@ public class LivesUI : MonoBehaviour
             }
             else
             {
-                lifeIcons[i].HideImmediately();
+                lifeIcons[i].ShowLastHitFrame();
             }
         }
     }
@@ -123,13 +114,10 @@ public class LivesUI : MonoBehaviour
             return;
         }
 
-        Debug.Log(
-            $"Lives changed: {previousLives} -> {currentLives}",
-            this);
+        Debug.Log( $"Lives changed: {previousLives} -> {currentLives}",this);
 
         if (currentLives < previousLives)
         {
-            // Παίζει hit στις ζωές που χάθηκαν.
             for (int i = previousLives - 1; i >= currentLives; i--)
             {
                 if (i < 0 || i >= lifeIcons.Length)

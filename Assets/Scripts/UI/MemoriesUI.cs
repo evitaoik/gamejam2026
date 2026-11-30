@@ -43,17 +43,17 @@ public class MemoriesUI : MonoBehaviour
         // γραμμή της γραμματοσειράς) μπαίνει στο κέντρο των γραμμάτων της
         // εικόνας, που είναι και το κέντρο της μωβ λωρίδας.
         // Τα νούμερα είναι pixels της εικόνας (258 x 84), μετρημένα από το κέντρο της.
-        if (memoriesText != null)
-        {
-            memoriesText.horizontalAlignment = HorizontalAlignmentOptions.Left;
-            memoriesText.verticalAlignment = VerticalAlignmentOptions.Geometry;
-            memoriesText.enableAutoSizing = false;
-            memoriesText.fontSize = 22f;
-            RectTransform box = memoriesText.rectTransform;
-            box.pivot = new Vector2(0f, 0.5f);
-            box.anchoredPosition = new Vector2(39f, -28f);
-            box.sizeDelta = new Vector2(100f, box.sizeDelta.y);
-        }
+        // if (memoriesText != null)
+        // {
+        //     memoriesText.horizontalAlignment = HorizontalAlignmentOptions.Left;
+        //     memoriesText.verticalAlignment = VerticalAlignmentOptions.Geometry;
+        //     memoriesText.enableAutoSizing = false;
+        //     memoriesText.fontSize = 22f;
+        //     RectTransform box = memoriesText.rectTransform;
+        //     box.pivot = new Vector2(0f, 0.5f);
+        //     box.anchoredPosition = new Vector2(39f, -28f);
+        //     box.sizeDelta = new Vector2(100f, box.sizeDelta.y);
+        // }
 
         HideImmediately();
     }
