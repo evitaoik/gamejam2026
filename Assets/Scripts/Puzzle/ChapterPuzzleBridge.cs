@@ -888,7 +888,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         {
             // Line movement
             case PuzzleEventType.Shift:
-                AudioManager.Instance.PlaySFX(SFXID.SwitchPress);
+                //AudioManager.Instance.PlaySFX(SFXID.SwitchPress);
                 AudioManager.Instance.PlayLineMoving();
                 break;
             case PuzzleEventType.Pickup:
@@ -900,7 +900,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
             case PuzzleEventType.TakeDown:
                 AudioManager.Instance.PlaySFX(SFXID.PickUpPainting);
                 break;
-
+            case PuzzleEventType.Mat:
+                AudioManager.Instance.PlaySFX(SFXID.BucketRemoval);
+                break;
             case PuzzleEventType.EventShift:
                 break;
             case PuzzleEventType.Responder:

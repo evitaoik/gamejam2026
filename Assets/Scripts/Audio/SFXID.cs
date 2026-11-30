@@ -24,5 +24,6 @@ public enum SFXID
     UI_Click_Back,
     UI_Hover,
     UI_Click_Resume,
-    SwitchPress
+    SwitchPress,
+
 }

@@ -345,7 +345,7 @@ AudioMixerSnapshotController:
     4d421372c38abcf40beaaf41a77b883a: 0
     e8ffde92ed2efde4d88f9b4cc60b29ff: 0
     07b27ba273482134590bbc8bdca28c1d: 0.031
-    c2ccf0e20bff77a48aab5bbaa4412ff3: 1.0717312
+    c2ccf0e20bff77a48aab5bbaa4412ff3: -0.19117458
     549d7bf2a7a01ed4aa060f172821f777: -15
     a69fce13972af2a449424f820d30ee3f: -994
     12a5d0234c2f2e94a9e140d7117fdc73: -3185
@@ -361,7 +361,7 @@ AudioMixerSnapshotController:
     ea7f968484504264ab5d89bab3a35893: 1.5
     ebb50d84fe73934479a577baf9786341: -1.1315297
     6cfaf2b4f12e3334aa853ecd744dc0fb: 2.72
-    8a1247f446e53e548895a55bd17830d6: 0.8160306
+    8a1247f446e53e548895a55bd17830d6: 0.025578514
     7c7f522541d42d54384bbeacfe829f92: -235
     8d09ec358f08f734eb8f57d38285c25a: 0
     a60d51456cc1410458d99e1ac878c985: 0
@@ -381,7 +381,7 @@ AudioMixerSnapshotController:
     73c5d3e68a24cdb4eab63adfee5b2a49: 0.083
     9f46e7e67f694344a891592b80a2c3a2: 5.1
     03623df667c0a0c448a2e26a9d27a063: -3288
-    eab75957a3279554ca1e3dc5e1176dbb: 4.525302
+    eab75957a3279554ca1e3dc5e1176dbb: -0.03766823
     63246a57e27d6464dab89cbc3bfe731e: -45.2
     55d57967f437466469c70a8ecccca970: 0.97
     588073a7dddd7f646a1d54f9bb7acfad: 26
@@ -458,7 +458,7 @@ AudioMixerEffectController:
     m_GUID: fe7f91c1f2efc6b47baf5caad93576ae
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
-  m_Bypass: 0
+  m_Bypass: 1
 --- !u!244 &1251987788166539886
 AudioMixerEffectController:
   m_ObjectHideFlags: 3
@@ -670,7 +670,7 @@ AudioMixerEffectController:
     m_GUID: e4393d6de09381a4ea8905b8718affec
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
-  m_Bypass: 0
+  m_Bypass: 1
 --- !u!244 &3401688747360701436
 AudioMixerEffectController:
   m_ObjectHideFlags: 3

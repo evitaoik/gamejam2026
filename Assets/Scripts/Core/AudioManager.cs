@@ -87,10 +87,11 @@ public class AudioManager : MonoBehaviour
     {
         MusicLibrary.MusicEntry entry = musicLibrary.GetMusic(id);
 
+        // Validate BEFORE stopping currently playing music
         if (entry == null || entry.mainStem == null)
         {
-            Debug.LogWarning("Music entry or main stem is missing!");
-            //return;
+            Debug.LogWarning("Music entry or main stem is missing! Keeping current music.");
+            return;
         }
 
         if (musicSource == null ||
