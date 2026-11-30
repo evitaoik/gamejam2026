@@ -612,7 +612,7 @@ Transform:
   m_GameObject: {fileID: 456840886}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 22.3, y: 15.94, z: 19.27}
+  m_LocalPosition: {x: 23.28, y: 15.94, z: 19.27}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -894,6 +894,7 @@ MonoBehaviour:
   followerJoinSound: {fileID: 8300000, guid: b021744091c0590449cb1307fdd765ab, type: 3}
   followerHomeSound: {fileID: 8300000, guid: d8b49bd29fe809b4398cfb3c02bf08ba, type: 3}
   followerSoundVolume: 0.8
+  walkClipSpeed: 1.4
 --- !u!114 &667984652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -959,6 +960,8 @@ MonoBehaviour:
   switchIdleGlow: 1
   hintColor: {r: 1, g: 0.97, b: 0.85, a: 1}
   hintSeconds: 3.5
+  spotGhosts: 1
+  spotGhostColor: {r: 0.86, g: 0.95, b: 1, a: 0.7}
   memoryHover: 0.25
   memoryBob: 0.06
   memoryBobSpeed: 0.8
@@ -992,6 +995,7 @@ MonoBehaviour:
   matSpotBlinkSpeed: 1.2
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
+  standSymbolScale: 2
   cellProps:
   - row: 3
     column: 4
@@ -1036,6 +1040,7 @@ MonoBehaviour:
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0
+  switchStandMargin: 0.08
   walkInSeconds: 0.6
 --- !u!4 &735580000 stripped
 Transform:
@@ -1663,7 +1668,7 @@ Transform:
   m_GameObject: {fileID: 1351807798}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 26.86, y: 15.94, z: 19.27}
+  m_LocalPosition: {x: 26.22, y: 15.94, z: 19.27}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2466,7 +2471,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7457615546319795470, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 34.71
+      value: 33.03
       objectReference: {fileID: 0}
     - target: {fileID: 7575735305655667534, guid: b7d1dd3ce2bc20541a0608d70fb9a50c, type: 3}
       propertyPath: m_LocalPosition.x
