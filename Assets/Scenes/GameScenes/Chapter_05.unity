@@ -1696,6 +1696,7 @@ MonoBehaviour:
   followerJoinSound: {fileID: 0}
   followerHomeSound: {fileID: 0}
   followerSoundVolume: 0.8
+  walkClipSpeed: 1.4
 --- !u!114 &852777655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1761,6 +1762,8 @@ MonoBehaviour:
   switchIdleGlow: 1
   hintColor: {r: 1, g: 0.97, b: 0.85, a: 1}
   hintSeconds: 3.5
+  spotGhosts: 1
+  spotGhostColor: {r: 0.86, g: 0.95, b: 1, a: 0.7}
   memoryHover: 0.25
   memoryBob: 0.06
   memoryBobSpeed: 0.8
@@ -1794,6 +1797,7 @@ MonoBehaviour:
   matSpotBlinkSpeed: 1.2
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
+  standSymbolScale: 2
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -1833,6 +1837,7 @@ MonoBehaviour:
   turnSpeed: 1080
   keepAvatarHeight: 1
   avatarLift: 0
+  switchStandMargin: 0.08
   walkInSeconds: 0.6
 --- !u!4 &903247731 stripped
 Transform:
@@ -4322,7 +4327,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 30e040118d3049f43b8813aa8e3d4cf9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 30e040118d3049f43b8813aa8e3d4cf9, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4330,7 +4335,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 30e040118d3049f43b8813aa8e3d4cf9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 30e040118d3049f43b8813aa8e3d4cf9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5380,9 +5385,33 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7177117005582526959, guid: cc9cfccf58284926ace5aca786927302, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5254871548457877946, guid: cc9cfccf58284926ace5aca786927302, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: -3072611040115546804, guid: cc9cfccf58284926ace5aca786927302, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3047130330505448958, guid: cc9cfccf58284926ace5aca786927302, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.64
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: cc9cfccf58284926ace5aca786927302, type: 3}
       propertyPath: m_Name
       value: level5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3522842758773697521, guid: cc9cfccf58284926ace5aca786927302, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4245711784196839879, guid: cc9cfccf58284926ace5aca786927302, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
