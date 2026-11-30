@@ -217,6 +217,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
         view.StepShown += HandleStep;
         view.Blocked += HandleBlocked;
         view.ExitStateChanged += HandleExitState;
+        view.ExitDoorSwinging += HandleExitDoorSwinging;
     }
 
     private void OnDisable()
@@ -237,6 +238,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
             view.StepShown -= HandleStep;
             view.Blocked -= HandleBlocked;
             view.ExitStateChanged -= HandleExitState;
+            view.ExitDoorSwinging -= HandleExitDoorSwinging;
         }
         // The Chapter scene can be unloaded while the puzzle still holds the
         // player (she lives in the Persistent scene). Never leave her frozen.
@@ -434,9 +436,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (!playing) return;
         solved = true;
         puzzle.InputEnabled = false;
-
-        AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
-
+        // Normally the door was heard as it swung open beside her; this only
+        // covers a room whose exit opens without her walking up to it.
+        if (!doorSoundPlayed) PlayDoorSound();
         PuzzleSolved?.Invoke(levelId, memoryFound);
 
         Log($"PuzzleSolved {levelId}, memory found: {memoryFound}");
@@ -786,11 +788,26 @@ public class ChapterPuzzleBridge : MonoBehaviour
         if (open && !wasOpen && playing)
         {
             RaiseExitOpened();
-            AudioManager.Instance.PlaySFX(SFXID.OpenDoor);
-            AudioManager.Instance.PlaySFX(SFXID.CloseDoor);
+            // No door sound here: the way out is free, but the door itself only
+            // swings once she reaches it (HandleExitDoorSwinging).
         }
         // An undo shut it again: the next opening is heard again.
         if (!open) doorSoundPlayed = false;
+    }
+
+    // The door you see swings: open as she reaches the exit, shut if she
+    // walks away or an undo blocks the way again. The final shut after she
+    // leaves has its own sound in FinishAfterDelay.
+    private void HandleExitDoorSwinging(bool opening)
+    {
+        if (!playing || AudioManager.Instance == null) return;
+        Log(opening ? "ExitDoor opens" : "ExitDoor shuts");
+        if (opening) PlayDoorSound();
+        else
+        {
+            doorSoundPlayed = false;
+            AudioManager.Instance.PlaySFX(SFXID.CloseDoor);
+        }
     }
 
     // Both callers (entering an open room, and the exit opening) come through here.

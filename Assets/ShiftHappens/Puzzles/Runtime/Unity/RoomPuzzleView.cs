@@ -369,6 +369,13 @@ namespace ShiftHappens.Puzzles
         /// that have an exit cell.
         /// </summary>
         public event Action<bool> ExitStateChanged;
+        /// <summary>
+        /// The exit door starts to swing open (true) or shut again (false).
+        /// Unlike ExitStateChanged this follows the door you see: it waits until
+        /// she reaches the exit. Not raised while the room is first drawn, nor
+        /// for the final shut once she has left (ShutExitDoor).
+        /// </summary>
+        public event Action<bool> ExitDoorSwinging;
         /// <summary>The player tried something that is not allowed. The argument is the action she tried.</summary>
         public event Action<char> Blocked;
         /// <summary>A hint was asked for: the next action, or null when off the solution path.</summary>
@@ -2270,8 +2277,11 @@ namespace ShiftHappens.Puzzles
             }
             // The exit door stays shut, so it can be seen in its frame, until
             // the way out is free and she stands at the exit or right next to it.
+            float exitDoorWas = exitDoorTarget;
             exitDoorTarget = !exitDoorShut && engine.ExitCell.HasValue && engine.GoalReady(state)
                              && NearExit(state) ? exitDoorOpenAngle : 0f;
+            if (!firstLook && exitDoorTarget != exitDoorWas)
+                ExitDoorSwinging?.Invoke(exitDoorTarget != 0f);
             if (firstLook)
             {
                 // No swing while the room appears: the doors start the way the state says.
