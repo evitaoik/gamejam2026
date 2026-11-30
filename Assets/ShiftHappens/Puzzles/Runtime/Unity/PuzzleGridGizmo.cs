@@ -2,7 +2,7 @@
 // PuzzleGridGizmo.cs
 // Draws the 12 x 6 puzzle grid in the Scene view, in this object's local space
 // (one cell = one local unit, column -> +X, row -> -Z, the same convention as
-// DebugGridView). Put it on the "Puzzle" object to see, without pressing Play,
+// RoomPuzzleView). Put it on the "Puzzle" object to see, without pressing Play,
 // whether the grid sits correctly on top of the room model.
 //
 // Cell (0,0) is drawn yellow and the last column red, so it is easy to tell

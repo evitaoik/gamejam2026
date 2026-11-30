@@ -36,7 +36,7 @@ namespace ShiftHappens.Puzzles
         //   .  floor          #  wall            S  switch        D  door
         //   M  mat (Home)     B  brush (Home)    v  stair void    P  last platform
         // Adding a new tile type means adding it here, in PuzzleEngine.Walkable
-        // and in the views (DebugGridView.TerrainColor at least).
+        // and in the view (RoomPuzzleView.TerrainColor at least).
         private const string TerrainChars = ".#SDMBvP";
 
         /// <summary>Parses the text of a .shiftlevel file. Throws LevelException on any problem.</summary>

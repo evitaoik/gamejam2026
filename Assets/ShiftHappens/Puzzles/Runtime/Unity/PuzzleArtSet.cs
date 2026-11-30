@@ -12,7 +12,7 @@
 //     2. the object's look    ("Boss")         the team's own type, set in the level file
 //     3. the object's kind    ("easel")        every object of that kind
 // An object with no matching entry (or an entry with an empty model) is drawn
-// as a coloured cube, exactly like DebugGridView does, so a room is playable
+// as a coloured cube, so a room is playable
 // while its art is still being made. Adding a model later needs no code.
 //
 // A model may come with clips (the seated NPCs do). Idle loops while the

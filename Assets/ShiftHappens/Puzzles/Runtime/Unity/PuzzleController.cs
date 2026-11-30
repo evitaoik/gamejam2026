@@ -5,7 +5,7 @@
 //
 // Setup in a scene:
 //   1. An empty GameObject with PuzzleController.
-//   2. A component that implements IPuzzleView (DebugGridView to start with),
+//   2. A component that implements IPuzzleView (RoomPuzzleView in the game),
 //      dragged into the "View" field.
 //   3. The LevelCatalog asset in "Catalog", and the level to play in "Level Index".
 //
@@ -35,7 +35,7 @@ namespace ShiftHappens.Puzzles
         // Typed as MonoBehaviour because Unity cannot show an interface field in
         // the Inspector. The cast to IPuzzleView happens in the View property
         // below, and Start() complains if the component does not implement it.
-        [Tooltip("Any component that implements IPuzzleView, e.g. DebugGridView.")]
+        [Tooltip("Any component that implements IPuzzleView, e.g. RoomPuzzleView.")]
         [SerializeField] private MonoBehaviour view;
         [Tooltip("Seconds without a move after which the next step of the solution lights up on " +
                  "its own, as if H had been pressed. Only while she is on the known path. 0: never.")]

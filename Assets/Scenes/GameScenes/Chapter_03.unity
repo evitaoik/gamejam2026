@@ -4395,7 +4395,6 @@ MonoBehaviour:
   followerJoinSound: {fileID: 0}
   followerHomeSound: {fileID: 0}
   followerSoundVolume: 0.8
-  hintCards: {fileID: 0}
 --- !u!114 &1292119506
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4484,7 +4483,8 @@ MonoBehaviour:
   exitDoor: door_l3
   exitDoorDistance: 0.5
   exitDoorOpenAngle: -100
-  hideRoomObjects: []
+  hideRoomObjects:
+  - debris
   doorFrameSnap: 1.5
   matSpotlights: 1
   matSpotColor: {r: 1, g: 0.88, b: 0.6, a: 1}

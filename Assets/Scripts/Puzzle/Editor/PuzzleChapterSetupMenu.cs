@@ -43,7 +43,7 @@ public static class PuzzleChapterSetupMenu
     private const string CatalogPath = "Assets/ShiftHappens/Puzzles/LevelCatalog.asset";
     private const string ArtSetPath = "Assets/ShiftHappens/Puzzles/PuzzleArtSet.asset";
 
-    // Same numbers as PrototypeSceneBuilder: the room models are built on a
+    // The room models are built on a
     // 12 x 6 grid of 1.6 m cells, and Unity's FBX import mirrors X, hence the
     // half turn. Cell (0,0) is the back-left cell as the player sees the room.
     private const float CellSize = 1.6f;

@@ -20,7 +20,9 @@ using ShiftHappens.Puzzles;
  *      cell with the hallway controls, and the grid takes over there; she
  *      never walks into the room on her own.
  *   3. While the puzzle runs, the view moves her one cell at a time. The bridge
- *      only forwards "walking / not walking" to her animator and plays sounds.
+ *      only forwards "walking / not walking" to her animator, plays the walk
+ *      clip a little faster than in the hallway (walkClipSpeed), and plays
+ *      sounds.
  *   4. PuzzleController raises Solved; she is standing on the exit cell.
  *      The bridge walks her out of the room, past its door, shuts the door,
  *      closes the room behind her with invisible walls and gives her back in
@@ -102,11 +104,9 @@ public class ChapterPuzzleBridge : MonoBehaviour
     [SerializeField] private AudioClip followerHomeSound;
     [Range(0f, 1f)] [SerializeField] private float followerSoundVolume = 0.8f;
 
-    [Header("Hint cards")]
-    [Tooltip("The artist's hint card sheet (Assets/Art/UI/bubbles_spritesheet.png). Set only in the " +
-             "first Chapter: it then teaches the controls with cards over Felicity, the first switch " +
-             "and the memory (PuzzleHintCards). Empty: no cards.")]
-    [SerializeField] private Texture2D hintCards;
+    [Tooltip("How fast her walk clip plays while she walks on the grid (1 = as in the hallway). " +
+             "Only the animation is quicker; her walking speed stays avatarSpeed.")]
+    [SerializeField] private float walkClipSpeed = 1.4f;
 
     // ---- What happens in the puzzle, for any script that wants to react ----
 
@@ -170,6 +170,7 @@ public class ChapterPuzzleBridge : MonoBehaviour
     private PlayerAnimationController playerAnimation;
     private CharacterController playerBody;
     private Animator playerAnimator;                    // its footstep events are muted on the grid
+    private bool avatarWalking, avatarRunning;           // what the view last said, for the walk clip's pace
     private PlayerAudio playerAudio;                    // plays one footstep per cell instead
     private bool stepWasPressOrWait;                    // set by the events of the step being shown
     private bool playing;                               // true from the moment she enters until she is handed back
@@ -194,11 +195,6 @@ public class ChapterPuzzleBridge : MonoBehaviour
         // Awake runs before the controller's Start, so the room appears with its
         // keys already off and a key pressed on the stairs cannot move anything.
         if (puzzle != null) puzzle.InputEnabled = false;
-
-        // Cards only where the sheet is set; Start of the cards runs after
-        // this, by which time the view and the controller are known.
-        if (hintCards != null && GetComponent<PuzzleHintCards>() == null)
-            gameObject.AddComponent<PuzzleHintCards>().Setup(this, hintCards);
     }
 
     // Subscriptions live between OnEnable and OnDisable, so a Chapter that is
@@ -624,6 +620,8 @@ public class ChapterPuzzleBridge : MonoBehaviour
             playerAnimation.SetWalking(false);
             playerAnimation.SetRunning(false);
         }
+        avatarWalking = avatarRunning = false;
+        if (playerAnimator != null) playerAnimator.speed = 1f;
         if (playerBody != null) playerBody.enabled = true;
         SetAnimationFootsteps(true);
     }
@@ -638,13 +636,26 @@ public class ChapterPuzzleBridge : MonoBehaviour
     // The view only says whether she is walking; the animator is the game's.
     private void HandleAvatarWalking(bool walking)
     {
+        avatarWalking = walking;
         if (playerAnimation != null) playerAnimation.SetWalking(walking);
+        PaceWalkClip();
     }
 
     // Same animator, the state the hallway uses for Shift.
     private void HandleAvatarRunning(bool running)
     {
+        avatarRunning = running;
         if (playerAnimation != null) playerAnimation.SetRunning(running);
+        PaceWalkClip();
+    }
+
+    // On the grid her steps are short and quick, so the walk clip plays
+    // faster than in the hallway; how far she moves is not touched. The run
+    // clip and standing still keep the animator's own pace.
+    private void PaceWalkClip()
+    {
+        if (playerAnimator == null) return;
+        playerAnimator.speed = playing && avatarWalking && !avatarRunning ? walkClipSpeed : 1f;
     }
 
     // The engine's event list says what was done (a line shifted, something
