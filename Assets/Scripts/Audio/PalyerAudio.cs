@@ -36,9 +36,9 @@ public class PlayerAudio : MonoBehaviour
         AudioManager.Instance.PlayVoiceGettingHit();
     }
 
-    public void VoiceJumpingSound()
+    public void GettingHitGeneral()
     {
-        AudioManager.Instance.PlayVoiceJumpSound();
+        AudioManager.Instance.PlaySFX(SFXID.GeneralHit);
     }
 }
 
