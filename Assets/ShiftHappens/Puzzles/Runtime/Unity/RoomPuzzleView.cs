@@ -3,7 +3,7 @@
 // The view used inside the real game: it shows a puzzle with the team's models
 // and moves the game's own Felicity on the grid.
 //
-// How it differs from DebugGridView:
+// What it does, in short:
 //   * objects are models from a PuzzleArtSet; whatever has no model yet is
 //     still a coloured cube, so half-finished rooms stay playable. A plain
 //     obstacle is left out while it stands where the room model already has
@@ -34,9 +34,9 @@
 //     with WalkAvatarTo(), which is how she gets from the exit cell to the
 //     hallway.
 //
-// Space: same convention as DebugGridView. Local space of this object, one
+// Space: local space of this object, one
 // unit per cell, column -> +X, row -> -Z. The transform of the object fits the
-// grid onto the room model (see PrototypeSceneBuilder: scale 1.6, turned 180).
+// grid onto the room model (scale 1.6, turned 180, set up per Chapter).
 // Until an avatar is attached nobody stands on the grid: the room is drawn
 // and waits for the game to bring Felicity in.
 // -----------------------------------------------------------------------------
@@ -3252,8 +3252,7 @@ namespace ShiftHappens.Puzzles
             }
         }
 
-        // Colours of the stand-in cubes, for kinds that have no model yet. The
-        // same palette as DebugGridView, so a level looks alike in both.
+        // Colours of the stand-in cubes, for kinds that have no model yet.
         private static Color KindColor(string kind)
         {
             switch (kind)

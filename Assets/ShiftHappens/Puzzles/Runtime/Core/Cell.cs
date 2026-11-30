@@ -8,7 +8,7 @@
 //   column 0 = the left side, column 11 = the right side
 // Keeping our own small struct avoids the classic bug of mixing up
 // Vector2Int.x / .y with rows / columns. Converting to a world position is
-// the View's job. DebugGridView uses new Vector3(cell.c, 0, -cell.r) in its own
+// the View's job. RoomPuzzleView uses new Vector3(cell.c, 0, -cell.r) in its own
 // local space, and the "Puzzle" object's transform (scale 1.6, turned 180
 // degrees) then fits that onto the room model.
 // -----------------------------------------------------------------------------
