@@ -3,8 +3,8 @@
 // What the puzzle controller needs from "the thing that draws the room".
 //
 // The controller talks to the View only through this interface. That way:
-//   * the temporary DebugGridView (coloured cubes) and the real 3D room built
-//     by the art team are interchangeable,
+//   * the view can be swapped without touching anything else (the first
+//     prototype drew coloured cubes; the game uses RoomPuzzleView),
 //   * the rules and the controller never depend on models, materials or
 //     animators, and the art team can work without touching the rules.
 // It has no UnityEngine types on purpose; IEnumerator works as a coroutine.

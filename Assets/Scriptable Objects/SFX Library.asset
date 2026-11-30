@@ -25,10 +25,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f97179965d22e5e4ead3759f7f627de8, type: 3}
   - {fileID: 8300000, guid: 1649f05768402c345a284226209bbef6, type: 3}
   Climbing:
-  - {fileID: 8300000, guid: 99dbe2e2ab9229348bffb1361bdb5586, type: 3}
-  - {fileID: 8300000, guid: 4ae657e71352f5e45ba0d6b09b46b67f, type: 3}
-  - {fileID: 8300000, guid: 5a8d9edc86b644c4e8c128f91d301703, type: 3}
-  - {fileID: 8300000, guid: d9a1e58be7417054282b904b25d11e4c, type: 3}
+  - {fileID: 8300000, guid: dc2e86a37fff147458d02eefb79af22c, type: 3}
+  - {fileID: 8300000, guid: 779f03f1c4a0ed04fa04b6a33bc511b4, type: 3}
+  - {fileID: 8300000, guid: cac682d27c1a7fe4eb2129c97b3a0764, type: 3}
+  - {fileID: 8300000, guid: 77ab23aba5b66cb4dbfd3d27965f586e, type: 3}
   LineMoving:
   - {fileID: 8300000, guid: 1aaa58f507dc0f746b79e34b96755a56, type: 3}
   - {fileID: 8300000, guid: 0b0b85e9539270644b3cb13a5f7f6825, type: 3}

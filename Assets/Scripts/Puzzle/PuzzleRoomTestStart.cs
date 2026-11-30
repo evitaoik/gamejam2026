@@ -296,6 +296,54 @@ public static class PuzzleRoomTestStart
                                     .Where(t => t.name.StartsWith(w.Length > 1 ? w[1] : "Switch") )
                                     .Select(t => $"{t.name} active {t.gameObject.activeInHierarchy} parent {t.parent.name} at {t.position:F2} forward {t.forward:F2}")));
                             break;
+                        case "pick": // pick X Y: every renderer in the scene whose bounds cover that screen point (0..1 from the top left), with its path
+                        {
+                            float px = float.Parse(w[1], System.Globalization.CultureInfo.InvariantCulture) * Screen.width;
+                            float py = (1f - float.Parse(w[2], System.Globalization.CultureInfo.InvariantCulture)) * Screen.height;
+                            var cam = Camera.main; var hits = new List<string>();
+                            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                            {
+                                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                                var b = r.bounds; Vector3 c = b.center, e = b.extents; float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; bool front = false;
+                                for (int k = 0; k < 8; k++)
+                                {
+                                    var sp = cam.WorldToScreenPoint(c + Vector3.Scale(e, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1)));
+                                    if (sp.z > 0) front = true; x0 = Mathf.Min(x0, sp.x); x1 = Mathf.Max(x1, sp.x); y0 = Mathf.Min(y0, sp.y); y1 = Mathf.Max(y1, sp.y);
+                                }
+                                if (!front || px < x0 || px > x1 || py < y0 || py > y1) continue;
+                                string path = r.name; for (var t = r.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
+                                hits.Add($"{(x1 - x0) * (y1 - y0) / (Screen.width * Screen.height):F4} {path} size {b.size:F2} at {b.center:F2}");
+                            }
+                            hits.Sort();
+                            File.WriteAllText($"{RemoteDir}/pick.txt", string.Join("\n", hits));
+                            break;
+                        }
+                        case "floors": // floors: per cell, how far the highest surface below (any collider) is from the grid's floor
+                        {
+                            // The room models carry no colliders: give every mesh outside the puzzle one for the measurement.
+                            var temp = new List<MeshCollider>();
+                            foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+                                if (mf.sharedMesh != null && mf.GetComponent<Collider>() == null && !mf.transform.IsChildOf(view.transform) && !mf.transform.IsChildOf(player.transform))
+                                    temp.Add(mf.gameObject.AddComponent<MeshCollider>());
+                            Physics.SyncTransforms();
+                            var sb = new System.Text.StringBuilder();
+                            for (int r = 0; r < LevelData.Rows; r++)
+                            {
+                                for (int c = 0; c < LevelData.Cols; c++)
+                                {
+                                    Vector3 g = view.GridToWorld(r, c);
+                                    var hits = Physics.RaycastAll(g + Vector3.up * 3f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore);
+                                    float best = float.NaN; string name = "-";
+                                    foreach (var h in hits) { if (h.collider.transform.IsChildOf(player.transform)) continue; if (float.IsNaN(best) || h.point.y > best) { best = h.point.y; name = h.collider.name; } }
+                                    sb.Append(float.IsNaN(best) ? "   ---" : (best - g.y).ToString("+0.00;-0.00", System.Globalization.CultureInfo.InvariantCulture).PadLeft(6));
+                                }
+                                sb.AppendLine();
+                            }
+                            sb.AppendLine($"player y - grid y: {(player.transform.position.y - view.GridToWorld(0, 0).y).ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+                            foreach (var mc in temp) Object.Destroy(mc);
+                            File.WriteAllText($"{RemoteDir}/floors.txt", sb.ToString());
+                            break;
+                        }
                         case "clearance": Clearance(); break;
                         case "kids": // kids NAME: every renderer under the object NAME, where it is on the grid and on screen
                         {

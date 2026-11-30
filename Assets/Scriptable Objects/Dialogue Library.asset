@@ -38,11 +38,12 @@ MonoBehaviour:
     - {fileID: 8300000, guid: f2feeb875c7012545a6608fa4aa542ae, type: 3}
     - {fileID: 8300000, guid: bf53bee397e381148aa9d97716dcc376, type: 3}
     - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: 61158293fa9f9f24d8fcce754f9f6b06, type: 3}
     - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: 07ec33a7f23a1fd41b0d6e1679387528, type: 3}
-    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
-    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
+    - {fileID: 8300000, guid: 84c66a7e1cdf1b4459c50bd6800fb92c, type: 3}
     volume: 1
   - id: 5
     clip:

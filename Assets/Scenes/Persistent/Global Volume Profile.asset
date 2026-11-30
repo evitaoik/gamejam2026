@@ -40,6 +40,34 @@ MonoBehaviour:
   maxNits:
     m_OverrideState: 0
     m_Value: 1000
+--- !u!114 &-4539785428277989730
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66f335fb1ffd8684294ad653bf1c7564, type: 3}
+  m_Name: ColorAdjustments
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.ColorAdjustments
+  active: 1
+  postExposure:
+    m_OverrideState: 1
+    m_Value: 0.08
+  contrast:
+    m_OverrideState: 1
+    m_Value: 0
+  colorFilter:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
+  hueShift:
+    m_OverrideState: 0
+    m_Value: 0
+  saturation:
+    m_OverrideState: 1
+    m_Value: 0
 --- !u!114 &-2971540651791156911
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -55,13 +83,13 @@ MonoBehaviour:
   active: 1
   lift:
     m_OverrideState: 1
-    m_Value: {x: 0.9960826, y: 1, z: 0.96544576, w: 0.063559406}
+    m_Value: {x: 0.98691237, y: 0.99398565, z: 1, w: 0.020793898}
   gamma:
     m_OverrideState: 1
-    m_Value: {x: 0.98407143, y: 1, z: 0.976865, w: -0.04237288}
+    m_Value: {x: 0.97908443, y: 0.9878147, z: 1, w: 0.02890295}
   gain:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 1, z: 1, w: 1}
+    m_Value: {x: 0.99838614, y: 0.9718111, z: 1, w: 0.6058443}
 --- !u!114 &-2497256502924578822
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -107,6 +135,7 @@ MonoBehaviour:
   - {fileID: -2497256502924578822}
   - {fileID: -2971540651791156911}
   - {fileID: 6533222415414302447}
+  - {fileID: -4539785428277989730}
 --- !u!114 &6533222415414302447
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -122,13 +151,13 @@ MonoBehaviour:
   active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 0.9836406, z: 0.9928267, w: 0.042372968}
+    m_Value: {x: 1, y: 0.95338196, z: 0.8923102, w: 0.09939364}
   midtones:
     m_OverrideState: 1
-    m_Value: {x: 0.9998448, y: 1, z: 0.96342015, w: -0.31779662}
+    m_Value: {x: 0.9998448, y: 1, z: 0.96342015, w: -0.20669995}
   highlights:
     m_OverrideState: 1
-    m_Value: {x: 0.9492723, y: 0.9912875, z: 1, w: -0.67796594}
+    m_Value: {x: 0.9492723, y: 0.9912875, z: 1, w: 0.14967902}
   shadowsStart:
     m_OverrideState: 0
     m_Value: 0
