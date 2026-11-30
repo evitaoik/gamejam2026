@@ -20,7 +20,9 @@ using ShiftHappens.Puzzles;
  *      cell with the hallway controls, and the grid takes over there; she
  *      never walks into the room on her own.
  *   3. While the puzzle runs, the view moves her one cell at a time. The bridge
- *      only forwards "walking / not walking" to her animator and plays sounds.
+ *      only forwards "walking / not walking" to her animator, plays the walk
+ *      clip a little faster than in the hallway (walkClipSpeed), and plays
+ *      sounds.
  *   4. PuzzleController raises Solved; she is standing on the exit cell.
  *      The bridge walks her out of the room, past its door, shuts the door,
  *      closes the room behind her with invisible walls and gives her back in

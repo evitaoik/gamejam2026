@@ -11,17 +11,20 @@
 //   * the player is not a capsule made here. The game hands over its own
 //     player object with AttachAvatar() and takes it back with DetachAvatar().
 //     While attached, this view is the only thing that moves her: one cell per
-//     step. A change of direction is a turn on the spot first, played from
-//     the turn clips of her own model (see TurnAvatar),
+//     step. She can turn on the spot first, with the turn clips of her own
+//     model (see TurnAvatar), though every Chapter now has turnSeconds at 0.
+//     On a switch she stands on top of its tile (see MeasureSwitchTop),
 //   * it raises events (AvatarWalking, EventShown, StepShown, Blocked, Hinted)
 //     instead of calling animators or audio. The puzzle assembly cannot see
 //     the game's scripts, and it should not: whoever listens decides what a
 //     step sounds and looks like. ChapterPuzzleBridge is that listener in the
 //     Chapters,
 //   * what the room asks for is drawn on the floor: the spots objects have to
-//     reach, the column of light, and the exit (red while closed, green once
-//     the room is done). The cells a switch moves are outlined in light,
-//     in a colour chosen per room to stand out on that room's floor,
+//     reach, each with a see-through copy of the thing it waits for, the
+//     column of light, and the exit (red while closed, green once the room
+//     is done). The exit's own door stays shut until she gets there. The
+//     cells a switch moves are outlined in light, in a colour chosen per
+//     room to stand out on that room's floor,
 //   * objects are handled, not just moved: they squash when they stop, shrink
 //     away when she takes them, raise dust when a line drags them, and a
 //     follower with a walk clip (the cat) walks, watches her and lies down at
@@ -1025,6 +1028,8 @@ namespace ShiftHappens.Puzzles
         // flares up as it starts to move and settles back while it slides.
         private void AnimateLineLight()
         {
+            // The spot ghosts breathe slowly, enough to catch the eye without
+            // looking like something the player has to react to right now.
             if (ghostMaterial != null)
             {
                 float b = 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 2f / 2.2f);
@@ -2253,6 +2258,8 @@ namespace ShiftHappens.Puzzles
             innerDoorTarget = engine.DoorOpen(state) ? innerDoorOpenAngle : 0f;
             foreach (var spot in matSpots)
                 spot.light.gameObject.SetActive(engine.Find(state, spot.follower) != spot.cell);
+            // A ghost goes as soon as something of its kind stands on its spot,
+            // and comes back if an undo takes that thing away again.
             foreach (var g in ghosts)
             {
                 if (g.ghost == null) continue;
