@@ -68,6 +68,8 @@ public class FinalSceneController : MonoBehaviour
 
             credit.transform.Rotate(0f, 180f, 0f);
         }
+
+
         currentCreditIndex = index;
         credit.Triggered -= HandleCurrentCreditTriggered;
         credit.Triggered += HandleCurrentCreditTriggered;

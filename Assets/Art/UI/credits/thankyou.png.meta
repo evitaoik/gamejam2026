@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: f3c6cfcc356d50b4eb972c010b0d4ae1
+guid: 183de58b3b003944f980ab4ba56d2206
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1184286366367508762
-    second: heartEmpty_0
+      213: 2052588200431900060
+    second: thankyou_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: heartEmpty_0
+      name: thankyou_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 63
-        height: 64
+        width: 1280
+        height: 720
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6e6935c03d1909fe0800000000000000
-      internalID: -1184286366367508762
+      spriteID: c95d6ecd7124c7c10800000000000000
+      internalID: 2052588200431900060
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      heartEmpty_0: -1184286366367508762
+      thankyou_0: 2052588200431900060
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
