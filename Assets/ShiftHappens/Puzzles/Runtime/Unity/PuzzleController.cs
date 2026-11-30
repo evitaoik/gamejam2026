@@ -12,11 +12,14 @@
 // Input is locked while an animation plays, so a fast player can never act on
 // a half-animated room (the logical state is always the source of truth).
 // The four move keys repeat while held: she keeps walking cell after cell until
-// the key is released or something stands in the way. Everything else (switch,
-// wait, undo, restart, hint) still needs one press per action.
+// the key is released or something stands in the way. A step is always walked
+// to the end; a move key pressed during it, a turn above all, is the very next
+// step, even if it was only tapped. Switch and restart need one press each.
 //
-// Keys:  arrows/WASD move · Space/Enter/E switch · Q wait · Z/Backspace undo ·
-//        R restart · H hint · F8 play the stored solution
+// Keys:  arrows/WASD move · Space/Enter/E switch · R restart ·
+//        F8 play the stored solution
+// The team took undo, wait and the hint key out of the game (30/11). The
+// engine still has them; only the keys are gone.
 // Works with both the new Input System package and the old Input Manager.
 // -----------------------------------------------------------------------------
 using System;
@@ -38,15 +41,18 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Any component that implements IPuzzleView, e.g. RoomPuzzleView.")]
         [SerializeField] private MonoBehaviour view;
         [Tooltip("Seconds without a move after which the next step of the solution lights up on " +
-                 "its own, as if H had been pressed. Only while she is on the known path. 0: never.")]
-        [SerializeField] private float autoHintSeconds = 25f;
+                 "its own. Only while she is on the known path. 0: never (the game ships with it off).")]
+        [SerializeField] private float autoHintSeconds = 0f;   // off in every Chapter since 30/11
 
         /// <summary>Raised when the room is solved: (level id, memory found).</summary>
         public event Action<string, bool> Solved;
         /// <summary>The player started the room over (R). The state is back to the start.</summary>
         public event Action Restarted;
-        /// <summary>The player took back the last step (Z). The state is one step back.</summary>
+        /// <summary>The state went one step back. No key does this any more (undo was taken
+        /// out of the game); kept so listeners need not change if it comes back.</summary>
+#pragma warning disable 0067
         public event Action Undone;
+#pragma warning restore 0067
 
         public PuzzleSession Session { get; private set; }
         public LevelCatalog Catalog => catalog;
@@ -91,6 +97,7 @@ namespace ShiftHappens.Puzzles
         private bool busy;      // an animation is playing
         private bool finished;  // the room is solved
         private Cmd lastMove = Cmd.Up; // the move key pressed most recently
+        private Cmd? pendingMove;      // a move key pressed while a step was still playing
 
         // The View can be any component implementing IPuzzleView, which is why
         // the field is a plain Component and checked here.
@@ -158,15 +165,11 @@ namespace ShiftHappens.Puzzles
                 if (next.HasValue) View.ShowHint(next);
             }
 
-            // Undo and restart are checked before 'finished' on purpose: after
-            // solving, the player can still step back and try for the memory.
-
-            if (Pressed(Cmd.Undo) || Pressed(Cmd.Restart)) NoteActivity();
-            if (Pressed(Cmd.Undo)) { if (Session.Undo()) { finished = false; View.ShowInstant(Session.Current); Undone?.Invoke(); } return; }
-            if (Pressed(Cmd.Restart)) { Session.Restart(); finished = false; View.ShowInstant(Session.Current); Restarted?.Invoke(); return; }
+            // Restart is checked before 'finished' on purpose: after solving,
+            // the player can still start over and try for the memory.
+            if (Pressed(Cmd.Restart)) { NoteActivity(); Session.Restart(); finished = false; View.ShowInstant(Session.Current); Restarted?.Invoke(); return; }
             if (Pressed(Cmd.PlaySolution)) { NoteActivity(); StartCoroutine(PlaySolution()); return; }
             if (finished) return;
-            if (Pressed(Cmd.Hint)) { View.ShowHint(Session.Hint()); return; }
 
             char? action = ReadAction(out bool freshPress);
             if (action.HasValue) StartCoroutine(Act(action.Value, freshPress));
@@ -181,7 +184,7 @@ namespace ShiftHappens.Puzzles
         // the frame the previous one ends. Going back through Update() would
         // leave her standing still for one frame on every cell, and the walk
         // would look like a stutter instead of one continuous movement.
-        private float lastActivity;     // Time.time of the last move, undo or restart
+        private float lastActivity;     // Time.time of the last move, restart or F8
         private bool autoHinted;        // the idle hint has been shown since then
 
         private void NoteActivity()
@@ -205,6 +208,7 @@ namespace ShiftHappens.Puzzles
                     break;
                 }
                 busy = true;
+                pendingMove = null;
                 yield return View.Animate(outcome.before, outcome.after, outcome.events);
 
                 if (Session.IsSolved)
@@ -213,16 +217,30 @@ namespace ShiftHappens.Puzzles
                     break;
                 }
 
-                char? next = InputEnabled ? HeldMove() : null;
+                // A key still held decides the next step, the one pressed last
+                // first. Failing that, a key tapped during the step: a quick
+                // tap to turn must not be lost just because it was let go
+                // before she reached the next cell.
+                char? next = null;
+                freshPress = false;
+                if (InputEnabled)
+                {
+                    next = HeldMove();
+                    if (!next.HasValue && pendingMove.HasValue)
+                    {
+                        next = ToAction(pendingMove.Value);
+                        freshPress = true;
+                    }
+                }
+                pendingMove = null;
                 if (!next.HasValue) break;
                 action = next.Value;
-                freshPress = false;
             }
             busy = false;
         }
 
-        // Called once per solve. Undo after solving clears 'finished', so the
-        // player can go back for the memory and solve again.
+        // Called once per solve. A restart after solving clears 'finished', so
+        // the player can go back for the memory and solve again.
         private void AnnounceSolved()
         {
             finished = true;
@@ -273,7 +291,7 @@ namespace ShiftHappens.Puzzles
         /// </summary>
         public bool RunHeld => InputEnabled && Time.timeScale != 0f && ShiftDown();
 
-        private enum Cmd { Up, Down, Left, Right, Press, Wait, Undo, Restart, Hint, PlaySolution }
+        private enum Cmd { Up, Down, Left, Right, Press, Restart, PlaySolution }
 
         private static readonly Cmd[] MoveCmds = { Cmd.Up, Cmd.Down, Cmd.Left, Cmd.Right };
 
@@ -283,7 +301,6 @@ namespace ShiftHappens.Puzzles
         {
             freshPress = true;
             if (Pressed(Cmd.Press)) return PuzzleEngine.Press;
-            if (Pressed(Cmd.Wait)) return PuzzleEngine.Wait;
 
             char? move = HeldMove();
             if (move.HasValue) freshPress = Pressed(lastMove);
@@ -291,10 +308,15 @@ namespace ShiftHappens.Puzzles
         }
 
         // Remembers the most recent move key pressed, even mid-step (see HeldMove).
+        // One pressed while a step plays is also kept for the next step (see Act).
         private void TrackLastMove()
         {
             foreach (var c in MoveCmds)
-                if (Pressed(c)) lastMove = c;
+                if (Pressed(c))
+                {
+                    lastMove = c;
+                    if (busy && InputEnabled && !finished) pendingMove = c;
+                }
         }
 
         // With two move keys down the one pressed last wins, so tapping a new
@@ -351,10 +373,7 @@ namespace ShiftHappens.Puzzles
                 case Cmd.Left: return kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame;
                 case Cmd.Right: return kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame;
                 case Cmd.Press: return kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame;
-                case Cmd.Wait: return kb.qKey.wasPressedThisFrame;
-                case Cmd.Undo: return kb.zKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame;
                 case Cmd.Restart: return kb.rKey.wasPressedThisFrame;
-                case Cmd.Hint: return kb.hKey.wasPressedThisFrame;
                 case Cmd.PlaySolution: return kb.f8Key.wasPressedThisFrame;
                 default: return false;
             }
@@ -390,10 +409,7 @@ namespace ShiftHappens.Puzzles
                 case Cmd.Left: return Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A);
                 case Cmd.Right: return Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D);
                 case Cmd.Press: return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.E);
-                case Cmd.Wait: return Input.GetKeyDown(KeyCode.Q);
-                case Cmd.Undo: return Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.Backspace);
                 case Cmd.Restart: return Input.GetKeyDown(KeyCode.R);
-                case Cmd.Hint: return Input.GetKeyDown(KeyCode.H);
                 case Cmd.PlaySolution: return Input.GetKeyDown(KeyCode.F8);
                 default: return false;
             }
