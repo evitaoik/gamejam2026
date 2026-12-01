@@ -218,7 +218,11 @@ namespace ShiftHappens.Puzzles
         [Tooltip("Materials of a stand model whose name starts with this are the symbol. Empty: leave the stands alone.")]
         [SerializeField] private string standSymbolMaterial = "red carpet";
         [Tooltip("How many times bigger the stand's floor symbol is drawn than the model has it. 1: as modelled.")]
-        [SerializeField] private float standSymbolScale = 2f;
+        [SerializeField] private float standSymbolScale = 1f;
+        [Tooltip("How many times bigger the symbol on top of every painting is drawn, together with the " +
+                 "little plate it sits on. It grows upwards from the plate's lower edge, so it does not " +
+                 "cover the picture. 1: as modelled. Needs the painting models imported with Read/Write on.")]
+        [SerializeField] private float paintingSymbolScale = 2.4f;
 
         [Header("Props")]
         [Tooltip("Models put on cells for looks only, such as blocked cells the room model left " +
@@ -1787,6 +1791,104 @@ namespace ShiftHappens.Puzzles
             return true;
         }
 
+        // The paintings carry their symbol (the EMISSION material) on a small
+        // plate (a material called just "Material") on top of the frame, too
+        // small to read from the room's camera. Each painting model in the
+        // room, also the ones standing on a stand or waiting hidden, gets a
+        // bigger copy of the plate and the symbol drawn just in front of the
+        // modelled ones, grown upwards so the picture stays clear.
+        private void EnlargePaintingSymbols(Transform under)
+        {
+            if (under == null || paintingSymbolScale <= 1.01f) return;
+            foreach (var r in under.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var filter = r.GetComponent<MeshFilter>();
+                var mesh = filter != null ? filter.sharedMesh : null;
+                if (mesh == null || !mesh.isReadable) continue;
+                var mats = r.sharedMaterials;
+                int symbol = -1, plate = -1;
+                for (int k = 0; k < mats.Length && k < mesh.subMeshCount; k++)
+                {
+                    if (mats[k] == null) continue;
+                    string n = mats[k].name;
+                    if (n.StartsWith("emission", StringComparison.OrdinalIgnoreCase)) symbol = k;
+                    else if (n == "Material" || n.StartsWith("Material.", StringComparison.Ordinal) ||
+                             n.StartsWith("Material (", StringComparison.Ordinal)) plate = k;
+                }
+                if (symbol < 0) continue;
+
+                Vector3[] all = mesh.vertices;
+                Bounds Box(int sub)
+                {
+                    int[] t = mesh.GetTriangles(sub);
+                    var b = new Bounds(all[t[0]], Vector3.zero);
+                    foreach (int i in t) b.Encapsulate(all[i]);
+                    return b;
+                }
+                Bounds group = Box(symbol);
+                if (plate >= 0) group.Encapsulate(Box(plate));
+
+                // The plate lies flat across its thinnest side; the symbol is
+                // on the side of it that faces the room.
+                Vector3 size = group.size;
+                int flat = size.x <= size.y && size.x <= size.z ? 0 : (size.y <= size.z ? 1 : 2);
+                float front = Mathf.Sign(Box(symbol).center[flat] - mesh.bounds.center[flat]);
+                if (front == 0f) front = 1f;
+
+                // Of the two other sides, the one nearest to the world's up
+                // grows from its lower end; a painting lying on the floor has
+                // none and grows from its middle.
+                Vector3 anchor = group.center;
+                int up = -1; float best = 0.5f;
+                for (int a = 0; a < 3; a++)
+                {
+                    if (a == flat) continue;
+                    Vector3 axis = Vector3.zero; axis[a] = 1f;
+                    float y = r.transform.TransformDirection(axis).normalized.y;
+                    if (Mathf.Abs(y) > best) { best = Mathf.Abs(y); up = a; anchor[a] = y > 0f ? group.min[a] : group.max[a]; }
+                }
+
+                Vector3 spread = Vector3.one * paintingSymbolScale;
+                spread[flat] = 1f;
+                Vector3 lift = Vector3.zero;
+                lift[flat] = front * 0.003f / Mathf.Max(0.0001f, r.transform.lossyScale[flat]);
+
+                var go = new GameObject("Painting symbol (big)");
+                go.transform.SetParent(r.transform, false);
+                var big = new Mesh { name = "Painting symbol (big)", subMeshCount = plate >= 0 ? 2 : 1 };
+                var verts = new List<Vector3>();
+                var subs = new List<int[]>();
+                var bigMats = new List<Material>();
+                foreach (int sub in plate >= 0 ? new[] { plate, symbol } : new[] { symbol })
+                {
+                    int[] t = mesh.GetTriangles(sub);
+                    var map = new Dictionary<int, int>();
+                    var tris = new int[t.Length];
+                    // The symbol a hair further out than its plate, as modelled.
+                    Vector3 extra = sub == symbol ? lift : Vector3.zero;
+                    for (int i = 0; i < t.Length; i++)
+                    {
+                        if (!map.TryGetValue(t[i], out int n))
+                        {
+                            n = verts.Count; map[t[i]] = n;
+                            verts.Add(anchor + Vector3.Scale(all[t[i]] - anchor, spread) + lift + extra);
+                        }
+                        tris[i] = n;
+                    }
+                    subs.Add(tris);
+                    bigMats.Add(mats[sub]);
+                }
+                big.SetVertices(verts);
+                for (int i = 0; i < subs.Count; i++) big.SetTriangles(subs[i], i);
+                big.RecalculateNormals();
+                big.RecalculateBounds();
+                go.AddComponent<MeshFilter>().sharedMesh = big;
+                var view = go.AddComponent<MeshRenderer>();
+                view.sharedMaterials = bigMats.ToArray();
+                view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         // ------------------------------------------------------------ mat spotlights
         // The mats are where the followers end up after a brush stroke. A
         // light blinking over each one tells the player where things belong
@@ -2253,6 +2355,7 @@ namespace ShiftHappens.Puzzles
                 }
             }
 
+            EnlargePaintingSymbols(root);
             ShowInstant(state);
         }
 
