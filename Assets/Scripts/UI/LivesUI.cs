@@ -2,10 +2,13 @@ using UnityEngine;
 
 public class LivesUI : MonoBehaviour
 {
+    private const string HiddenLivesScene = "Chapter_06";
+
     [Header("References")]
     [SerializeField] private GameObject livesContainer;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private SceneLoader sceneLoader;
     [SerializeField] private LifeIconAnimator[] lifeIcons;
 
     private int previousLives;
@@ -15,16 +18,17 @@ public class LivesUI : MonoBehaviour
     {
         if (playerController == null)
         {
-            Debug.LogError(
-                "PlayerController reference is missing in LivesUI.",
-                this);
+            Debug.LogError("PlayerController reference is missing in LivesUI.", this);
         }
 
         if (playerHealth == null)
         {
-            Debug.LogError(
-                "PlayerHealth reference is missing in LivesUI.",
-                this);
+            Debug.LogError("PlayerHealth reference is missing in LivesUI.", this);
+        }
+
+        if (sceneLoader == null)
+        {
+            Debug.LogError("SceneLoader reference is missing in LivesUI.", this);
         }
 
         if (playerController == null || playerHealth == null)
@@ -35,10 +39,16 @@ public class LivesUI : MonoBehaviour
         playerController.ModeChanged += OnPlayerModeChanged;
         playerHealth.PlayerLivesChanged += UpdateLivesUI;
 
-        previousLives = Mathf.Clamp( playerHealth.CurrentLives, 0,lifeIcons.Length);
+        if (sceneLoader != null)
+        {
+            sceneLoader.CurrentChapterChanged += OnCurrentChapterChanged;
+        }
+
+        previousLives = Mathf.Clamp(playerHealth.CurrentLives, 0, lifeIcons.Length);
+
         hasInitialized = true;
 
-        OnPlayerModeChanged(playerController.CurrentMode);
+        RefreshLivesVisibility();
     }
 
     private void OnDisable()
@@ -53,19 +63,42 @@ public class LivesUI : MonoBehaviour
             playerHealth.PlayerLivesChanged -= UpdateLivesUI;
         }
 
+        if (sceneLoader != null)
+        {
+            sceneLoader.CurrentChapterChanged -= OnCurrentChapterChanged;
+        }
+
         hasInitialized = false;
     }
 
     private void OnPlayerModeChanged(PlayerMode newMode)
     {
+        RefreshLivesVisibility();
+    }
+
+    private void OnCurrentChapterChanged(Chapter chapter)
+    {
+        RefreshLivesVisibility();
+    }
+
+    private void RefreshLivesVisibility()
+    {
         if (livesContainer == null)
         {
-            Debug.LogError( "LivesContainer reference is missing in LivesUI.", this);
-
+            Debug.LogError("LivesContainer reference is missing in LivesUI.", this);
             return;
         }
 
-        bool shouldShow = newMode == PlayerMode.Stair;
+        bool isStairMode = playerController != null &&playerController.CurrentMode == PlayerMode.Stair;
+        bool isHiddenChapter = false;
+
+        if (sceneLoader != null && sceneLoader.CurrentChapter != null)
+        {
+            string currentSceneName = sceneLoader.CurrentChapter.gameObject.scene.name;
+            isHiddenChapter = currentSceneName == HiddenLivesScene;
+        }
+
+        bool shouldShow = isStairMode & !isHiddenChapter;
 
         livesContainer.SetActive(shouldShow);
 
@@ -101,10 +134,7 @@ public class LivesUI : MonoBehaviour
 
     private void UpdateLivesUI(int currentLives)
     {
-        currentLives = Mathf.Clamp(
-            currentLives,
-            0,
-            lifeIcons.Length);
+        currentLives = Mathf.Clamp(currentLives, 0, lifeIcons.Length);
 
         if (!hasInitialized)
         {
@@ -114,7 +144,9 @@ public class LivesUI : MonoBehaviour
             return;
         }
 
-        Debug.Log( $"Lives changed: {previousLives} -> {currentLives}",this);
+        Debug.Log(
+            $"Lives changed: {previousLives} -> {currentLives}",
+            this);
 
         if (currentLives < previousLives)
         {
@@ -133,7 +165,6 @@ public class LivesUI : MonoBehaviour
         }
         else if (currentLives > previousLives)
         {
-            // Εμφανίζει ξανά τις ζωές που επανήλθαν.
             for (int i = previousLives; i < currentLives; i++)
             {
                 if (i < 0 || i >= lifeIcons.Length)

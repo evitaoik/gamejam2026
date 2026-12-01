@@ -3149,7 +3149,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 494, y: 0}
+  m_AnchoredPosition: {x: 494, y: 1.6000061}
   m_SizeDelta: {x: 300, y: 80}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &1340478069
@@ -4313,6 +4313,7 @@ MonoBehaviour:
   livesContainer: {fileID: 598000533}
   playerController: {fileID: 1176195498}
   playerHealth: {fileID: 1176195501}
+  sceneLoader: {fileID: 1368620330}
   lifeIcons:
   - {fileID: 1340478073}
   - {fileID: 356035034}
