@@ -36,14 +36,9 @@ public class PlayerAudio : MonoBehaviour
         AudioManager.Instance.PlayVoiceGettingHit();
     }
 
-    private void GettingHitGeneral()
+    public void GettingHitGeneral()
     {
         AudioManager.Instance.PlaySFX(SFXID.GeneralHit);
-        AudioManager.Instance.PlaySFX(
-            SFXID.HesitantAttackSuccess,
-            Random.Range(0.9f, 1.1f)
-        );
     }
-
 }
 

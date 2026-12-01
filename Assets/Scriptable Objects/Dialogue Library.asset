@@ -21,15 +21,19 @@ MonoBehaviour:
   VoiceWrongButton:
   - {fileID: 8300000, guid: d077c6d10a2380840a5178d2251d817f, type: 3}
   - {fileID: 8300000, guid: 1bd68f542a1cdb245809f2bcc0fc6613, type: 3}
+  VoiceJumping:
+  - {fileID: 8300000, guid: df6b80a8483e32345863afbb7fcbd259, type: 3}
+  - {fileID: 8300000, guid: ba397c737b83ca0499ebc66a3ec353de, type: 3}
+  - {fileID: 8300000, guid: 78a0c5f136293c24ba0d725eddca996e, type: 3}
   dialogues:
   - id: 3
     clip:
     - {fileID: 8300000, guid: 17799600e01636f4bbd1916d7d766558, type: 3}
-    - {fileID: 8300000, guid: e63fbfc583e498e4283cbbaac27d6644, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: e63fbfc583e498e4283cbbaac27d6644, type: 3}
     - {fileID: 8300000, guid: ab4f0da03d6fa58409ac167879880037, type: 3}
     - {fileID: 8300000, guid: ed3ae8506a86fe14dabeec14dc2bb229, type: 3}
-    - {fileID: 8300000, guid: 6b856562e465df146bbf71712d9bf378, type: 3}
+    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: fa69ad4f41cd00e4fbee9bdc0654e3d8, type: 3}
     volume: 1
   - id: 4
@@ -40,7 +44,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: f5b87a1c990349944a3c32ba5ce03551, type: 3}
     - {fileID: 8300000, guid: f2feeb875c7012545a6608fa4aa542ae, type: 3}
     - {fileID: 8300000, guid: bf53bee397e381148aa9d97716dcc376, type: 3}
-    - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
+    - {fileID: 8300000, guid: 3c24ebfed6cdd2b47982a03299e4117e, type: 3}
     - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: 21e8924b760d97c46993a57f4365b8f3, type: 3}
     - {fileID: 8300000, guid: 61158293fa9f9f24d8fcce754f9f6b06, type: 3}

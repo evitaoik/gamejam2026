@@ -47,7 +47,7 @@ public class AudioManager : MonoBehaviour
     private List<AudioClip> recentClimbingClips = new List<AudioClip>();
     private List<AudioClip> recentLineMovingClips = new List<AudioClip>();
     private List<AudioClip> recentVoiceHitClips = new List<AudioClip>();
-    private List<AudioClip> recentVoiceWrongButtonClips = new List<AudioClip>();
+    private List<AudioClip> recentVoiceJumpingClips = new List<AudioClip>();
     
 
     [Header("Pause Audio Settings")]
@@ -87,7 +87,7 @@ public class AudioManager : MonoBehaviour
     {
         MusicLibrary.MusicEntry entry = musicLibrary.GetMusic(id);
 
-        // Validate BEFORE stopping currently playing music
+
         if (entry == null || entry.mainStem == null)
         {
             Debug.LogWarning("Music entry or main stem is missing! Keeping current music.");
@@ -191,7 +191,7 @@ public class AudioManager : MonoBehaviour
 
     private IEnumerator FadeOutMusicSequence()
     {
-        // All three stems start fading simultaneously.
+        
 
         Coroutine mainFade = StartCoroutine(
             FadeVolume(
@@ -217,13 +217,13 @@ public class AudioManager : MonoBehaviour
             )
         );
 
-        // Wait for all fades to finish.
+        
 
         yield return mainFade;
         yield return secondaryFade;
         yield return thirdFade;
 
-        // Stop all stems.
+      
 
         musicSource.Stop();
         secondaryMusicSource.Stop();
@@ -530,7 +530,7 @@ public void PlayClimbing()
             return;
         }
 
-        // Get current clip
+        
         AudioClip clip = entry.clip[entry.currentIndex];
 
         if (clip == null)
@@ -539,13 +539,13 @@ public void PlayClimbing()
             return;
         }
 
-        // Play clip
+        
         dialogueSource.PlayOneShot(clip, entry.volume);
 
-        // Advance to next clip
+       
         entry.currentIndex++;
 
-        // Reset sequence when reaching the end
+        
         if (entry.currentIndex >= entry.clip.Count)
         {
             entry.currentIndex = 0;
@@ -566,18 +566,18 @@ public void PlayClimbing()
 
     }
 
-    public void VoiceWrongButton()
+
+    public void PlayVoiceJumpSound()
     {
         AudioClip clip = GetRandomClip(
-            dialogueLibrary.VoiceWrongButton,
-            recentVoiceWrongButtonClips
+            dialogueLibrary.VoiceJumping,
+            recentVoiceJumpingClips
         );
 
         if (clip == null) return;
 
         dialogueSource.PlayOneShot(clip, 1f);
     }
-
 
     //AMBIENCE METHODS
     public void PlayAmbience(AmbienceID id, float fadeDuration = 6f)
