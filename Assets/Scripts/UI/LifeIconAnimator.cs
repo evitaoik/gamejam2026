@@ -31,6 +31,15 @@ public class LifeIconAnimator : MonoBehaviour
         gameObject.SetActive(true);
         StopCurrentAnimation();
 
+        if (!gameObject.activeSelf)
+        {
+            if(lifeImage != null && loopSprites != null && loopSprites.Length > 0)
+            {
+                lifeImage.sprite = loopSprites[0];
+            }
+            return;
+        }
+
         animationCoroutine = StartCoroutine(PlayLoopAnimation());
     }
 
@@ -38,6 +47,16 @@ public class LifeIconAnimator : MonoBehaviour
     {
         gameObject.SetActive(true);
         StopCurrentAnimation();
+
+          if (!gameObject.activeSelf)
+        {
+            if(lifeImage != null && hitSprites != null && hitSprites.Length > 0)
+            {
+                lifeImage.sprite = hitSprites[hitSprites.Length - 1];
+            }
+            return;
+        }
+
 
         animationCoroutine = StartCoroutine(PlayHitAnimation());
     }
