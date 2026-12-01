@@ -219,10 +219,12 @@ namespace ShiftHappens.Puzzles
         [SerializeField] private string standSymbolMaterial = "red carpet";
         [Tooltip("How many times bigger the stand's floor symbol is drawn than the model has it. 1: as modelled.")]
         [SerializeField] private float standSymbolScale = 1f;
-        [Tooltip("How many times bigger the symbol on top of every painting is drawn, together with the " +
-                 "little plate it sits on. It grows upwards from the plate's lower edge, so it does not " +
-                 "cover the picture. 1: as modelled. Needs the painting models imported with Read/Write on.")]
-        [SerializeField] private float paintingSymbolScale = 2.4f;
+        [Tooltip("The artist doubled the plate with the symbol on top of the paintings (painting1-4, " +
+                 "1/12), but the stand models with their painting still have the old small one. A plate " +
+                 "under 30% of its frame's width is drawn this many times bigger, growing upwards from " +
+                 "its lower edge, so every painting looks the same. 1: leave them as modelled. Needs the " +
+                 "models imported with Read/Write on.")]
+        [SerializeField] private float paintingSymbolScale = 2f;
 
         [Header("Props")]
         [Tooltip("Models put on cells for looks only, such as blocked cells the room model left " +
@@ -1791,12 +1793,13 @@ namespace ShiftHappens.Puzzles
             return true;
         }
 
-        // The paintings carry their symbol (the EMISSION material) on a small
-        // plate (a material called just "Material") on top of the frame, too
-        // small to read from the room's camera. Each painting model in the
-        // room, also the ones standing on a stand or waiting hidden, gets a
-        // bigger copy of the plate and the symbol drawn just in front of the
-        // modelled ones, grown upwards so the picture stays clear.
+        // The paintings carry their symbol (the EMISSION material) on a plate
+        // (a material called just "Material") on top of the frame. The artist
+        // has since made that plate twice as big in the painting models, but
+        // the stand models that show a painting already hung still have the
+        // old small one. Those get a bigger copy of the plate and the symbol
+        // drawn just in front of the modelled ones, grown upwards so the
+        // picture stays clear; a painting with the new plate is left alone.
         private void EnlargePaintingSymbols(Transform under)
         {
             if (under == null || paintingSymbolScale <= 1.01f) return;
@@ -1806,12 +1809,13 @@ namespace ShiftHappens.Puzzles
                 var mesh = filter != null ? filter.sharedMesh : null;
                 if (mesh == null || !mesh.isReadable) continue;
                 var mats = r.sharedMaterials;
-                int symbol = -1, plate = -1;
+                int symbol = -1, plate = -1, frame = -1;
                 for (int k = 0; k < mats.Length && k < mesh.subMeshCount; k++)
                 {
                     if (mats[k] == null) continue;
                     string n = mats[k].name;
                     if (n.StartsWith("emission", StringComparison.OrdinalIgnoreCase)) symbol = k;
+                    else if (n.StartsWith("gold", StringComparison.OrdinalIgnoreCase)) frame = k;
                     else if (n == "Material" || n.StartsWith("Material.", StringComparison.Ordinal) ||
                              n.StartsWith("Material (", StringComparison.Ordinal)) plate = k;
                 }
@@ -1827,6 +1831,14 @@ namespace ShiftHappens.Puzzles
                 }
                 Bounds group = Box(symbol);
                 if (plate >= 0) group.Encapsulate(Box(plate));
+
+                // Old plate or new one: measured against the frame, so the
+                // import's unit scale does not matter. Old plates are 18-26%
+                // of the frame's width, the new ones 35-52%.
+                Vector3 frameSize = frame >= 0 ? Box(frame).size : mesh.bounds.size;
+                float plateSide = Mathf.Max(group.size.x, group.size.y, group.size.z);
+                float frameSide = Mathf.Max(frameSize.x, frameSize.y, frameSize.z);
+                if (frameSide > 0f && plateSide / frameSide >= 0.3f) continue;
 
                 // The plate lies flat across its thinnest side; the symbol is
                 // on the side of it that faces the room.
