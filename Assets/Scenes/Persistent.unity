@@ -2000,7 +2000,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &784229095
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3564,7 +3564,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_05
+  firstChapterScene: Chapter_00
   menuSceneName: MainMenuScene
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
