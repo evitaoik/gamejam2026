@@ -320,6 +320,7 @@ MonoBehaviour:
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
   standSymbolScale: 2
+  paintingSymbolScale: 2.4
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -1745,7 +1746,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 30.4
+      value: 25.96
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1753,23 +1754,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 31.38
+      value: 35.6
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 17.94
+      value: 12.73
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1785,7 +1786,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_text
-      value: '"Every life is a room you rearrange until it finally makes sense."'
+      value: It was difficult at the time to understand the path that lay ahead of
+        me...
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_fontSize
@@ -1793,11 +1795,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_margin.x
-      value: 4.251952
+      value: -3.1668596
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_margin.y
-      value: 0.562027
+      value: 2.4536324
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_margin.z
@@ -3385,11 +3387,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 40.3
+      value: 41.72
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 17.94
+      value: 17.58
       objectReference: {fileID: 0}
     - target: {fileID: 470358123902974100, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3405,7 +3407,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_text
-      value: '"Look back gently. Every memory is a door you once walked through."'
+      value: My passion, painting, was always there. accompanying me through the
+        years.
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_fontSize
@@ -3413,7 +3416,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_margin.x
-      value: 4.251952
+      value: 0.95979977
       objectReference: {fileID: 0}
     - target: {fileID: 8422957080092998854, guid: 25edd035d2d508949b84a4503b33ab2f, type: 3}
       propertyPath: m_margin.y
@@ -4506,7 +4509,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 28.3
+      value: 25.94
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4514,23 +4517,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 30.09
+      value: 34.66
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -4538,7 +4541,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 90
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z

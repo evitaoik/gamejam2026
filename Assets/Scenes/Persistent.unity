@@ -803,7 +803,7 @@ Transform:
   m_GameObject: {fileID: 260380621}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 59.81, y: 19.132, z: 27.93}
+  m_LocalPosition: {x: 726.24, y: 139.36, z: 146.38}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2507,7 +2507,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3288494290014319540, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -0.000061035156
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3288494290014319540, guid: c86918d1457e65949ab410b09f1453b5, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -3149,7 +3149,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 494, y: 1.6000061}
+  m_AnchoredPosition: {x: 494, y: 1.5999756}
   m_SizeDelta: {x: 300, y: 80}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &1340478069
@@ -3564,7 +3564,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_00
+  firstChapterScene: Chapter_06
   menuSceneName: MainMenuScene
   chapterTransitionDelay: 2
 --- !u!114 &1368620331

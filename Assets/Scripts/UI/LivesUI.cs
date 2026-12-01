@@ -136,17 +136,22 @@ public class LivesUI : MonoBehaviour
     {
         currentLives = Mathf.Clamp(currentLives, 0, lifeIcons.Length);
 
-        if (!hasInitialized)
+
+        if (livesContainer == null || !livesContainer.activeSelf)
         {
             previousLives = currentLives;
+            hasInitialized = true;
+            return;
+        }
+
+        if (!hasInitialized)
+        {
             hasInitialized = true;
             RefreshAllLifeIcons(currentLives);
             return;
         }
 
-        Debug.Log(
-            $"Lives changed: {previousLives} -> {currentLives}",
-            this);
+        Debug.Log($"Lives changed: {previousLives} -> {currentLives}", this);
 
         if (currentLives < previousLives)
         {

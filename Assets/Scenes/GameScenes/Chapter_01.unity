@@ -1184,7 +1184,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 69.61001
+      value: 65.91
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1597,7 +1597,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 44.269997
+      value: 45.35
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3717,6 +3717,7 @@ MonoBehaviour:
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
   standSymbolScale: 2
+  paintingSymbolScale: 2.4
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -3792,8 +3793,8 @@ Transform:
   - {fileID: 1462171125}
   - {fileID: 1681975036}
   - {fileID: 1863130791}
-  - {fileID: 1233009077}
   - {fileID: 1901197878}
+  - {fileID: 1233009077}
   m_Father: {fileID: 876455209}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1150154504
@@ -4184,11 +4185,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 52.13
+      value: 48.86
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 20
+      value: 17.63
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -4212,8 +4213,11 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"What would life be if we had no courage to attempt anything?" - Vincent
-        van Gogh'
+      value: ... new tools an artist can use to create.
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_margin.w
+      value: 1.588831
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.x
@@ -5582,7 +5586,8 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"Nobody is born knowing where the lines go. You learn by moving them."'
+      value: "I can\u2019t remember the first time I picked up a pencil and started
+        drawing."
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.x
@@ -5863,7 +5868,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -24.32
+      value: -28.13
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -5891,11 +5896,16 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"Inspiration exists, but it has to find us working." - Pablo Picasso'
+      value: I decided to enroll in an art university. A better future or a wasted
+        one?
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_margin.y
+      value: 1.3254375
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.z
-      value: -9.604446
+      value: -9.308838
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_fontAsset
@@ -6150,11 +6160,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 29.63
+      value: 28.5
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 20.1
+      value: 17.82
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6178,11 +6188,15 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"The first painting is never the best one. It is the bravest."'
+      value: The University gave me new perspective and memories...
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_margin.w
+      value: 1.3429413
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.z
-      value: -5.6254196
+      value: -8.242485
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_fontAsset

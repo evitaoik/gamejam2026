@@ -608,11 +608,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 400.66
+      value: 401.59
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 76.6
+      value: 75.85
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -636,7 +636,8 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"We don''t make mistakes, just happy little accidents." - Bob Ross'
+      value: Balancing everyday life with my passion wasn't easy. I had to manage
+        everything just to make time for art.
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.w
@@ -645,6 +646,14 @@ PrefabInstance:
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.x
       value: 3.8564777
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_margin.y
+      value: -0.98496246
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_margin.z
+      value: -10.856377
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_fontAsset
@@ -1312,7 +1321,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 76
+      value: 75.31
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1336,7 +1345,7 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"A tidy home is a blank canvas for tomorrow."'
+      value: Problems can arise in all sort of places, some even at home.
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.w
@@ -5165,6 +5174,7 @@ MonoBehaviour:
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
   standSymbolScale: 2
+  paintingSymbolScale: 2.4
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -6264,7 +6274,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 100.48999
+      value: 103.04
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -6386,11 +6396,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 348.52
+      value: 347.98
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 76.58
+      value: 75.6
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6414,7 +6424,7 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"Life doesn''t wait for the paint to dry. Neither do the dishes."'
+      value: I still remember when I could finally afford a place of my own...
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.w
@@ -6426,7 +6436,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.z
-      value: -5.9609604
+      value: -7.480278
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_fontAsset

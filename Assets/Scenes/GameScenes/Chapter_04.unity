@@ -169,11 +169,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 21.57
+      value: -4.1349945
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.97629607
+      value: 0.8660254
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.x
@@ -181,7 +181,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.21643952
+      value: -0.5
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.z
@@ -189,11 +189,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 28.710022
+      value: 16.540009
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 11.129997
+      value: 10.623001
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -228,9 +228,25 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.8862745
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.972549
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294959864
+      objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
@@ -1168,6 +1184,7 @@ MonoBehaviour:
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
   standSymbolScale: 2
+  paintingSymbolScale: 2.4
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
@@ -1446,7 +1463,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 33.599976
+      value: 31.99
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3451,7 +3468,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.900002
+      value: 22.5
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4104,9 +4121,25 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: f2f791cdde8e9634e979a029f79958d1, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.8862745
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.972549
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: 9111060083855260766, guid: f2f791cdde8e9634e979a029f79958d1, type: 2}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294959864
+      objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
@@ -4343,7 +4376,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 59.900024
+      value: 56.89
       objectReference: {fileID: 0}
     - target: {fileID: 1511055134006914753, guid: 27fe05df8f51fee4a9a5903ee57fb7b5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4782,11 +4815,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 70.1
+      value: 68.59
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 18
+      value: 15.79
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -4810,7 +4843,11 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"Your own studio at last. Small, dusty and entirely yours."'
+      value: I had everything I needed to create.
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_margin.w
+      value: 2.0882034
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.x
@@ -4818,16 +4855,32 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.z
-      value: -7.2528305
+      value: -8.907127
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_fontAsset
       value: 
       objectReference: {fileID: 11400000, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.8862745
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.972549
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294959864
+      objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
@@ -5250,7 +5303,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 17.729996
+      value: 18.43
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5270,11 +5323,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -31.26001
+      value: -31.63
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 11.389999
+      value: 10.76
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -5298,8 +5351,8 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"To create one''s world in any of the arts takes courage." - Georgia
-        O''Keeffe'
+      value: I needed a place to create. A personal haven where I could express my
+        passion.
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.x
@@ -5307,16 +5360,32 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.z
-      value: -10.855522
+      value: -6.67025
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_fontAsset
       value: 
       objectReference: {fileID: 11400000, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.8862745
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.972549
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294959864
+      objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
@@ -7296,7 +7365,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 32.8
+      value: 32.6
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7320,7 +7389,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 18
+      value: 16.97
       objectReference: {fileID: 0}
     - target: {fileID: 4166020630431048449, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -7344,11 +7413,11 @@ PrefabInstance:
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_text
-      value: '"Light doesn''t change what''s there. It shows what was always there."'
+      value: New canvases and paints! The smell of turpentine filled the air...
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.x
-      value: 4.6769123
+      value: -1.3718548
       objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_margin.z
@@ -7359,9 +7428,25 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.8862745
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.972549
+      objectReference: {fileID: 0}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: -8727389561340517927, guid: ef5942471ee01d44a8df08c4997ebd94, type: 2}
+    - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294959864
+      objectReference: {fileID: 0}
     - target: {fileID: 5454979955005056851, guid: 716a835947a5f6d458875dc8b185d3e6, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
