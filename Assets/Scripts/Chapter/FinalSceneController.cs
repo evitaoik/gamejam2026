@@ -12,7 +12,7 @@ public class FinalSceneController : MonoBehaviour
     [Header("Credits Settings")]
     [SerializeField] private float showDelay = 5f;
     [SerializeField] private float heightOffset = 2f;
-    [SerializeField] private float distanceFromPlayer = 5f;
+    [SerializeField] private float distanceFromPlayer = 30f;
     [SerializeField] private float nextCreditDelay = 4f;
     [SerializeField] private float autoShowDelay = 10f;
     [SerializeField] private Button exitButton;
