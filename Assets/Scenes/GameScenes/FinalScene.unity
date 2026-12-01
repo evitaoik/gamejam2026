@@ -974,7 +974,7 @@ MonoBehaviour:
   - {fileID: 909023071}
   showDelay: 5
   heightOffset: 1
-  distanceFromPlayer: 4
+  distanceFromPlayer: 15
   nextCreditDelay: 4
   autoShowDelay: 10
   exitButton: {fileID: 1755221557}
@@ -1148,7 +1148,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -7, y: 57}
+  m_AnchoredPosition: {x: -7, y: 73.29}
   m_SizeDelta: {x: 258, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1755221557
