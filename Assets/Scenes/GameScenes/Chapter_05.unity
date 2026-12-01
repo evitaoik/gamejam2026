@@ -2547,7 +2547,7 @@ MonoBehaviour:
   matSpotBlinkSpeed: 1.2
   standSymbolColor: {r: 0.98, g: 0.86, b: 0.55, a: 1}
   standSymbolMaterial: red carpet
-  standSymbolScale: 2
+  standSymbolScale: 1
   cellProps: []
   paintOverModelMaterial: 
   paintOverWith: 
