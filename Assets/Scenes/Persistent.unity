@@ -803,7 +803,7 @@ Transform:
   m_GameObject: {fileID: 260380621}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 726.24, y: 139.36, z: 146.38}
+  m_LocalPosition: {x: 59.81, y: 19.132, z: 27.93}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3564,7 +3564,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5f5c9308d8bde54689a4ac94d46d114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
-  firstChapterScene: Chapter_06
+  firstChapterScene: Chapter_00
   menuSceneName: MainMenuScene
   chapterTransitionDelay: 2
 --- !u!114 &1368620331
