@@ -111,11 +111,29 @@ public class AudioManager : MonoBehaviour
 
         StopMusicTransitions();
 
-        currentMusicEntry = entry;
+        // Stop any pause/resume fade that might still affect volume
+        if (pauseAudioCoroutine != null)
+        {
+            StopCoroutine(pauseAudioCoroutine);
+            pauseAudioCoroutine = null;
+        }
 
+        // Stop all existing tracks
         musicSource.Stop();
         secondaryMusicSource.Stop();
         thirdMusicSource.Stop();
+
+        // FORCE RESET ALL VOLUMES BEFORE STARTING NEW TRACK
+        musicSource.volume = 0f;
+        secondaryMusicSource.volume = 0f;
+        thirdMusicSource.volume = 0f;
+
+        // Clear old clips
+        musicSource.clip = null;
+        secondaryMusicSource.clip = null;
+        thirdMusicSource.clip = null;
+
+        currentMusicEntry = entry;
 
         // MAIN STEM
         musicSource.clip = entry.mainStem;
@@ -173,7 +191,11 @@ public class AudioManager : MonoBehaviour
             )
         );
 
-        Debug.Log("Music started: " + id);
+        Debug.Log(
+    $"START VOLUMES | Main: {musicSource.volume} | " +
+    $"Secondary: {secondaryMusicSource.volume} | " +
+    $"Third: {thirdMusicSource.volume}"
+);
     }
 
 
@@ -191,9 +213,9 @@ public class AudioManager : MonoBehaviour
 
     private IEnumerator FadeOutMusicSequence()
     {
-        
 
-        Coroutine mainFade = StartCoroutine(
+
+        mainMusicCoroutine = StartCoroutine(
             FadeVolume(
                 musicSource,
                 0f,
@@ -201,7 +223,7 @@ public class AudioManager : MonoBehaviour
             )
         );
 
-        Coroutine secondaryFade = StartCoroutine(
+        secondaryMusicCoroutine = StartCoroutine(
             FadeVolume(
                 secondaryMusicSource,
                 0f,
@@ -209,7 +231,7 @@ public class AudioManager : MonoBehaviour
             )
         );
 
-        Coroutine thirdFade = StartCoroutine(
+        thirdMusicCoroutine = StartCoroutine(
             FadeVolume(
                 thirdMusicSource,
                 0f,
@@ -217,13 +239,13 @@ public class AudioManager : MonoBehaviour
             )
         );
 
-        
 
-        yield return mainFade;
-        yield return secondaryFade;
-        yield return thirdFade;
 
-      
+        yield return mainMusicCoroutine;
+        yield return secondaryMusicCoroutine;
+        yield return thirdMusicCoroutine;
+
+
 
         musicSource.Stop();
         secondaryMusicSource.Stop();
@@ -382,6 +404,45 @@ public class AudioManager : MonoBehaviour
             fadeOutCoroutine = null;
         }
     }
+
+    public void ResetMusicImmediately()
+    {
+        // Stop all music transitions and fades
+        StopMusicTransitions();
+
+        // Stop pause/resume volume fading
+        if (pauseAudioCoroutine != null)
+        {
+            StopCoroutine(pauseAudioCoroutine);
+            pauseAudioCoroutine = null;
+        }
+
+        // Stop all music sources
+        musicSource.Stop();
+        secondaryMusicSource.Stop();
+        thirdMusicSource.Stop();
+
+        // Force all volumes to zero
+        musicSource.volume = 0f;
+        secondaryMusicSource.volume = 0f;
+        thirdMusicSource.volume = 0f;
+
+        // Clear all clips
+        musicSource.clip = null;
+        secondaryMusicSource.clip = null;
+        thirdMusicSource.clip = null;
+
+        // Reset saved pause volumes
+        savedMainMusicVolume = 0f;
+        savedSecondaryMusicVolume = 0f;
+        savedThirdMusicVolume = 0f;
+
+        // Clear current track
+        currentMusicEntry = null;
+
+        Debug.Log("MUSIC RESET - All stems stopped and volumes set to 0.");
+    }
+
 
 
     //SFX METHODS
