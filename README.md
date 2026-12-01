@@ -4,7 +4,15 @@
 
 ![One Step at a Time](docs/cover.jpg)
 
-<!-- Add 1–3 screenshots or a GIF here, e.g. ![Screenshot](docs/screenshot_01.png) -->
+## Screenshots
+
+| | |
+|---|---|
+| ![Screenshot 1](docs/screenshots/screenshot_01.png) | ![Screenshot 2](docs/screenshots/screenshot_02.png) |
+| ![Screenshot 3](docs/screenshots/screenshot_03.png) | ![Screenshot 4](docs/screenshots/screenshot_04.png) |
+| ![Screenshot 5](docs/screenshots/screenshot_05.png) | ![Screenshot 6](docs/screenshots/screenshot_06.png) |
+| ![Screenshot 7](docs/screenshots/screenshot_07.png) | ![Screenshot 8](docs/screenshots/screenshot_08.png) |
+| ![Screenshot 9](docs/screenshots/screenshot_09.png) | ![Screenshot 10](docs/screenshots/screenshot_10.png) |
 
 ---
 
