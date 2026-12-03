@@ -129,7 +129,15 @@ Assets/
 
 ## Credits
 
-All music, sound effects, voice lines, art and code were made by the team during the jam.
+All music, art and code were made by the team during the jam.
+
+**Voice**
+
+Felicity is voiced by Laayn ([layillyn](https://layillyn.itch.io/)).
+
+**Sound effects**
+
+Some sound effects were sourced from [Pixabay](https://pixabay.com/sound-effects/) and edited and adapted for use in the game. All assets remain subject to their respective licenses.
 
 **Fonts**
 
